@@ -1923,9 +1923,17 @@
     .xm-heart[aria-pressed="true"] b { background: rgba(255, 255, 255, 0.22); color: #fff; }
     .xm-heart.pop svg { animation: xmHp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
     @keyframes xmHp { 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
-    .xt-h { position: absolute; top: 2px; left: calc(50% + 11px); display: inline-flex; align-items: center; gap: 2px; padding: 0 5px 0 4px; border-radius: 9999px; pointer-events: none;
-      font-size: 9.5px; font-weight: 800; line-height: 14px; color: #fff; background: #e11d48; box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.45); }
-        .xm-lhn { color: #e11d48; font-weight: 800; }
+    .xm-lrow { position: relative; }
+    .xm-lrow .xm-litem { padding-right: 64px; }
+    .xm-lheart { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 44px; padding: 6px 6px 4px; border-radius: 14px; cursor: pointer;
+      background: #fff1f2; border: 1.5px solid #fecdd3; color: #e11d48; font-family: inherit; transition: background 0.2s ease, transform 0.15s ease; }
+    .xm-lheart:hover { background: #ffe4e6; }
+    .xm-lheart:active { transform: translateY(-50%) scale(0.94); }
+    .xm-lheart svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+    .xm-lheart b { font-size: 12px; font-weight: 800; line-height: 1; }
+    .xm-lheart[aria-pressed="true"] { background: #e11d48; border-color: #e11d48; color: #fff; cursor: default; }
+    .xm-lheart[aria-pressed="true"] svg { fill: #fff; }
+    .xm-lheart.pop svg { animation: xmHp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
     /* ---------- 2D өндөр гацуур (400 чимэглэл, доош гүйлгэнэ) ---------- */
     .xm-tall { display: none; position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; z-index: 2; }
     .xm-modal.xm-tallm .xm-tall { display: block; }
@@ -1942,6 +1950,7 @@
     .xt-g svg { display: block; width: 100%; height: 100%; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 14%; }
     .xt-o:hover .xt-g svg, .xt-o:focus-visible .xt-g svg { transform: scale(1.18); }
     @keyframes xtSw { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    @media (max-width: 559px) { .xt-o .xt-g { width: 31px; height: 40px; } .xt-o .xt-n { padding: 0 4px; font-size: 9.5px; letter-spacing: 0; max-width: calc(100% + 4px); } }
     .xt-n { display: block; max-width: calc(100% - 4px); margin-top: 1px; padding: 0 6px; border-radius: 9999px; font-size: 10px; font-weight: 700; line-height: 15px; letter-spacing: 0.01em;
       color: #f8fafc; background: rgba(4, 22, 14, 0.62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     .xt-o:hover .xt-n, .xt-o:focus-visible .xt-n { background: rgba(255, 251, 235, 0.95); color: #14532d; }
@@ -5295,7 +5304,6 @@ service cloud.firestore {
         <div class="xm-msg" id="xm-card-msg"></div>
         <div class="xm-from" id="xm-card-from"></div>
         <div class="xm-date" id="xm-card-date"></div>
-        <button type="button" id="xm-card-heart" class="xm-heart" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><span class="xm-heart-t">Зүрх дарах</span><b id="xm-card-hn">0</b></button>
         <button type="button" class="xm-rclose" onclick="xmCloseReader()">Хаах</button>
       </div>
     </div>
@@ -5987,7 +5995,7 @@ service cloud.firestore {
        Бүх хэмжээ дэлгэцийн пикселээр: чимэглэл, нэр хаана ч ижил том; нарийн дэлгэц дээр мод өндөрсөнө. */
     var TALL = { W: 0, L: null, rendered: {}, focusTs: 0, bound: false };
     function tallLayout(W, cap) {
-      var mob = W < 560, cw = mob ? 58 : 68, rh = mob ? 64 : 70, cx = W / 2;
+      var mob = W < 560, cw = mob ? 52 : 68, rh = mob ? 58 : 70, cx = W / 2;
       var maxHW = Math.max(120, Math.min(W / 2 - 8, 430)), top0 = 104, R = rngf(1225);
       var tiers = [], yb = top0 + (mob ? 120 : 150);
       function hwAtY(y) {
@@ -5998,17 +6006,19 @@ service cloud.firestore {
       /* давхаргууд: дээрээ конус, доошоо бараг ижил өргөн (өндөр гацуур) */
       for (var n = 0; n < 400; n++) {
         /* дээрээ хурдан өргөсөж, доошоо аажмаар тэлнэ */
-        var cone = 36 + (yb - top0) * 0.52, full = maxHW * 0.8;
+        var cone = 36 + (yb - top0) * (mob ? 0.8 : 0.6), full = maxHW * (mob ? 0.92 : 0.8);
         var hw = (cone < full ? cone : Math.min(maxHW, full + (cone - full) * 0.045)) * (n > 2 ? 0.96 + R() * 0.05 : 1);
         var hh = n === 0 ? yb - top0 : Math.min(yb - top0, hw * 1.55);
         tiers.push({ top: yb - hh, bot: yb, hw: hw });
-        yb += Math.max(66, Math.min(150, hw * 0.42));
+        yb += Math.max(mob ? 58 : 66, Math.min(150, hw * (mob ? 0.36 : 0.42)));
         if (yb > 40000) break;
       }
       /* чимэглэлийн байрлал: дээрээс доош, мөр бүрт өргөнийг дүүргэнэ */
       var slots = [], y = top0 + 44, row = 0, lastY = y;
       while (slots.length < cap && y < 39000) {
-        var use = hwAtY(y) - (mob ? 24 : 28);
+        var use = hwAtY(y) - (mob ? 18 : 28);
+        /* оройн эхний мөрөнд дор хаяж 3 чимэглэл багтах хүртэл доошилно */
+        if (row === 0 && (use < 0 || Math.floor(2 * use / cw) + 1 < 3)) { y += 6; continue; }
         if (use >= 0) {
           var nn = Math.floor(2 * use / cw) + 1, odd = row % 2 === 1 && nn > 2, rowS = [];
           var sp = nn > 1 ? 2 * use / (nn - 1) : 0;
@@ -6166,13 +6176,6 @@ service cloud.firestore {
           host.appendChild(el); r = TALL.rendered[w.id] = { el: el, w: w, i: -1 };
         }
         r.w = w; rendered[w.id] = { el: r.el, w: w };
-        var hc = heartsOf(w);
-        if (r.hc !== hc) {
-          var hb = r.el.querySelector('.xt-h');
-          if (hc > 0) { if (!hb) { hb = document.createElement('span'); hb.className = 'xt-h'; r.el.appendChild(hb); } hb.textContent = '\u2665\uFE0E ' + hc; }
-          else if (hb) hb.parentNode.removeChild(hb);
-          r.el.setAttribute('aria-label', 'Хэнд: ' + String(w.to || '') + (hc ? ', ' + hc + ' зүрх' : '') + ' — талархал унших'); r.hc = hc;
-        }
         if (r.i !== i) { r.el.style.left = s.x + 'px'; r.el.style.top = s.y + 'px'; r.el.style.setProperty('--cw', s.w + 'px'); r.i = i; }
         if (TALL.focusTs && w.ts === TALL.focusTs) focusEl = r.el;
       });
@@ -6231,7 +6234,7 @@ service cloud.firestore {
     function saveHearted() { try { localStorage.setItem(HKEY, JSON.stringify(Object.keys(hearted).slice(-2000))); } catch (e) {} }
     function heartsOf(w) { return (w && typeof w.hearts === 'number' ? w.hearts : 0) + (heartBump[w.id] || 0); }
     function findWish(id) { var r = rendered[id]; if (r && r.w) return r.w; var f = null; allWishes().forEach(function (x) { if (x.id === id) f = x; }); return f; }
-    var readerId = null;
+    var readerId = null, popId = null;
     function paintReaderHeart() {
       var b = $('xm-card-heart'); if (!b || !readerId) return;
       var w = findWish(readerId), on = !!hearted[readerId];
@@ -6242,6 +6245,7 @@ service cloud.firestore {
     }
     function giveHeart(id) {
       var w = findWish(id); if (!w || hearted[id]) return;
+      popId = id;
       hearted[id] = 1; saveHearted();
       heartBump[id] = (heartBump[id] || 0) + 1;
       var b = $('xm-card-heart'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -6434,10 +6438,13 @@ service cloud.firestore {
       if (q) list = list.filter(function (w) { return (w.to + ' ' + w.from + ' ' + w.message).toLowerCase().indexOf(q) >= 0; });
       if (!list.length) { box.innerHTML = '<div class="xm-lempty">' + (q ? 'Хайлтад тохирох талархал алга.' : 'Одоогоор талархал өлгөөгүй байна. Эхнийх нь болоорой!') + '</div>'; return; }
       box.innerHTML = list.map(function (w) {
-        return '<button type="button" class="xm-litem" data-lid="' + h(w.id) + '">' +
+        var hc = heartsOf(w), on = !!hearted[w.id];
+        return '<div class="xm-lrow"><button type="button" class="xm-litem" data-lid="' + h(w.id) + '">' +
           '<span class="xm-lorn">' + ornSvg(w.style, /^#[0-9a-fA-F]{6}$/.test(w.color) ? w.color : '#e11d48', 34, 44) + '</span>' +
-          '<span class="xm-ltxt"><b>Хэнд: ' + h(w.to) + (heartsOf(w) ? ' <span class="xm-lhn">♥ ' + heartsOf(w) + '</span>' : '') + '</b><span>' + h(w.message) + '</span><small>— ' + h(w.from || 'Нэргүй') + (w.ts ? ' • ' + h(fmtDate(w.ts)) : '') + (mode === 'pick' ? ' • ' + h(TREES[treeOf(w)].name) : '') + '</small></span></button>';
+          '<span class="xm-ltxt"><b>Хэнд: ' + h(w.to) + '</b><span>' + h(w.message) + '</span><small>— ' + h(w.from || 'Нэргүй') + (w.ts ? ' • ' + h(fmtDate(w.ts)) : '') + (mode === 'pick' ? ' • ' + h(TREES[treeOf(w)].name) : '') + '</small></span></button>' +
+          '<button type="button" class="xm-lheart' + (popId === w.id ? ' pop' : '') + '" data-hid="' + h(w.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Зүрх дарсан' : 'Зүрх дарах') + ', нийт ' + hc + '">' + HEART_SVG + '<b>' + hc + '</b></button></div>';
       }).join('');
+      popId = null;
     }
     window.xmList = function (open) {
       var l = $('xm-list'); if (!l) return;
@@ -6700,9 +6707,11 @@ service cloud.firestore {
       $('xm-msg').addEventListener('input', function () { $('xm-msg-n').textContent = this.value.length; });
       $('xm-form').addEventListener('submit', submit);
       $('xm-list-q').addEventListener('input', renderList);
-      $('xm-card-heart').addEventListener('click', function () { if (readerId) giveHeart(readerId); });
       paintMusic();
-      $('xm-list-items').addEventListener('click', function (e) { var b = e.target.closest('[data-lid]'); if (b) openReader(b.getAttribute('data-lid')); });
+      $('xm-list-items').addEventListener('click', function (e) {
+        var hb = e.target.closest('[data-hid]'); if (hb) { giveHeart(hb.getAttribute('data-hid')); return; }
+        var b = e.target.closest('[data-lid]'); if (b) openReader(b.getAttribute('data-lid'));
+      });
       var host = $('xm-tree'); // гацуур солиход #xm-orn шинэчлэгддэг тул тогтмол svg дээр сонсоно
       host.addEventListener('click', function (e) { var g = e.target.closest('.xo'); if (g) lightOrnament(g); });
       host.addEventListener('keydown', function (e) {
