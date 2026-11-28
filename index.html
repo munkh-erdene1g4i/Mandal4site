@@ -1528,6 +1528,9 @@
        HEADER MINI FIR TREE BUTTON
        ========================================================================== */
     .xt-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .hb-chip .xt-mini { width: 18px; height: 21px; }
+    .hb-chip .qz-ico { width: 22px; height: 20px; }
+    .hb-chip { white-space: nowrap; }
     /* Мэдлэгийн сорил: хөдөлгөөнт тоглоомын гар */
     .qz-btn { cursor: pointer; text-decoration: none; white-space: nowrap; }
     .qz-ico { display: block; width: 26px; height: 24px; overflow: visible; }
@@ -2674,13 +2677,13 @@
       <!-- Top Utility Bar: Date & Weather -->
       <div class="w-full border-b border-slate-200/50 bg-white/35">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3 text-[11px] font-bold text-slate-600">
-          <div class="flex items-center gap-3 shrink-0">
             <span class="hidden sm:inline-flex items-center gap-1 text-slate-500">
               <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Сэлэнгэ • Мандал сум</span>
             </span>
-            <button type="button" onclick="openXmasTree()" class="xt-btn xl:hidden px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold" aria-label="Гацуур чимэглэх"><svg class="xt-mini" viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M22 22L40 45H4Z" fill="#15803d"/><path d="M22 13L36 33H8Z" fill="#16a34a"/><path d="M22 5L32 21H12Z" fill="#22c55e"/><path d="M4 45L40 45" stroke="#e8f5ff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><rect x="19" y="45" width="6" height="6" rx="1" fill="#92400e"/><circle class="xt-b" cx="16" cy="38" r="2.3" fill="#f43f5e"/><circle class="xt-b" cx="29" cy="40" r="2.3" fill="#fbbf24"/><circle class="xt-b" cx="22" cy="30" r="2.2" fill="#60a5fa"/><circle class="xt-b" cx="27" cy="22" r="2" fill="#f472b6"/><circle class="xt-b" cx="17" cy="23" r="2" fill="#fde047"/><path class="xt-star" d="M22 0.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L22 8.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fcd34d"/></svg><span>Гацуур чимэглэх</span></button>
-            <a href="game.html" class="qz-btn inline-flex items-center gap-1.5 xl:hidden px-2.5 py-0.5 rounded-full bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-800 text-[11px] font-extrabold" aria-label="Мэдлэгийн сорил"><svg class="qz-ico" viewBox="0 0 44 40" aria-hidden="true" focusable="false"><g class="qz-pad"><path d="M12 9h20c6 0 9.5 4 10.6 10.5l1.2 8.3c.6 4.2-2.2 7.2-5.6 7.2-2.4 0-3.9-1.3-5.2-3.4L31 28H13l-2 3.6C9.7 33.7 8.2 35 5.8 35 2.4 35-.4 32 .2 27.8l1.2-8.3C2.5 13 6 9 12 9z" fill="#8b5cf6" stroke="#5b21b6" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 11.5h18c3 0 5.4 1.6 6.6 4.2" fill="none" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><g class="qz-dpad"><rect x="9.5" y="15" width="4.2" height="12" rx="1.2" fill="#f5f3ff"/><rect x="5.6" y="18.9" width="12" height="4.2" rx="1.2" fill="#f5f3ff"/></g><circle class="qz-bt qz-b1" cx="33" cy="17" r="2.4" fill="#facc15"/><circle class="qz-bt qz-b2" cx="37.5" cy="21" r="2.4" fill="#f43f5e"/><circle class="qz-bt qz-b3" cx="28.5" cy="21" r="2.4" fill="#22d3ee"/><circle class="qz-bt qz-b4" cx="33" cy="25" r="2.4" fill="#4ade80"/></g><path class="qz-sp" d="M5 1l1 2.6 2.6 1-2.6 1L5 8.2l-1-2.6-2.6-1 2.6-1z" fill="#f59e0b"/><path class="qz-sp" d="M40 1l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#f472b6"/></svg><span>Мэдлэгийн сорил</span></a>
+          <div class="hb-chips grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center xl:hidden">
+            <button type="button" onclick="openXmasTree()" class="hb-chip xt-btn justify-center xl:hidden h-8 px-3 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold" aria-label="Гацуур чимэглэх"><svg class="xt-mini" viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M22 22L40 45H4Z" fill="#15803d"/><path d="M22 13L36 33H8Z" fill="#16a34a"/><path d="M22 5L32 21H12Z" fill="#22c55e"/><path d="M4 45L40 45" stroke="#e8f5ff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><rect x="19" y="45" width="6" height="6" rx="1" fill="#92400e"/><circle class="xt-b" cx="16" cy="38" r="2.3" fill="#f43f5e"/><circle class="xt-b" cx="29" cy="40" r="2.3" fill="#fbbf24"/><circle class="xt-b" cx="22" cy="30" r="2.2" fill="#60a5fa"/><circle class="xt-b" cx="27" cy="22" r="2" fill="#f472b6"/><circle class="xt-b" cx="17" cy="23" r="2" fill="#fde047"/><path class="xt-star" d="M22 0.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L22 8.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fcd34d"/></svg><span>Гацуур чимэглэх</span></button>
+            <a href="game.html" class="hb-chip qz-btn inline-flex items-center justify-center gap-1.5 xl:hidden h-8 px-3 rounded-full bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-800 text-[11px] font-extrabold" aria-label="Мэдлэгийн сорил"><svg class="qz-ico" viewBox="0 0 44 40" aria-hidden="true" focusable="false"><g class="qz-pad"><path d="M12 9h20c6 0 9.5 4 10.6 10.5l1.2 8.3c.6 4.2-2.2 7.2-5.6 7.2-2.4 0-3.9-1.3-5.2-3.4L31 28H13l-2 3.6C9.7 33.7 8.2 35 5.8 35 2.4 35-.4 32 .2 27.8l1.2-8.3C2.5 13 6 9 12 9z" fill="#8b5cf6" stroke="#5b21b6" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 11.5h18c3 0 5.4 1.6 6.6 4.2" fill="none" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><g class="qz-dpad"><rect x="9.5" y="15" width="4.2" height="12" rx="1.2" fill="#f5f3ff"/><rect x="5.6" y="18.9" width="12" height="4.2" rx="1.2" fill="#f5f3ff"/></g><circle class="qz-bt qz-b1" cx="33" cy="17" r="2.4" fill="#facc15"/><circle class="qz-bt qz-b2" cx="37.5" cy="21" r="2.4" fill="#f43f5e"/><circle class="qz-bt qz-b3" cx="28.5" cy="21" r="2.4" fill="#22d3ee"/><circle class="qz-bt qz-b4" cx="33" cy="25" r="2.4" fill="#4ade80"/></g><path class="qz-sp" d="M5 1l1 2.6 2.6 1-2.6 1L5 8.2l-1-2.6-2.6-1 2.6-1z" fill="#f59e0b"/><path class="qz-sp" d="M40 1l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#f472b6"/></svg><span>Мэдлэгийн сорил</span></a>
           </div>
         </div>
       </div>
@@ -2689,7 +2692,7 @@
       <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 sm:h-[72px] gap-3">
           <!-- Left: Shimmering School Logo & Clean Title -->
-          <a href="#home" class="flex items-center gap-2.5 sm:gap-3 group shrink-0" aria-label="Нүүр хуудас">
+          <a href="#home" class="flex items-center gap-2 sm:gap-3 group shrink-0" aria-label="Нүүр хуудас">
             <div class="relative shrink-0 group-hover:scale-105 transition-transform">
               <div class="logo-shimmer w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center">
                 <img
@@ -2734,11 +2737,11 @@
           <path d="M20 67 C36 62, 64 62, 82 68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
         </svg>
             </div>
-            <div class="hidden sm:flex flex-col leading-tight">
-              <span class="font-heading font-extrabold text-sm lg:text-[15px] text-slate-900 tracking-tight group-hover:text-indigo-700 transition-colors">
-                Мандал 4-р сургууль
+            <div class="max-[339px]:hidden flex flex-col leading-tight min-w-0">
+              <span class="font-heading font-extrabold text-[12.5px] sm:text-sm lg:text-[15px] text-slate-900 tracking-tight group-hover:text-indigo-700 transition-colors">
+                Мандал <span class="whitespace-nowrap">4-р</span><br class="sm:hidden" /> сургууль
               </span>
-              <span class="text-[10px] font-bold text-slate-500 tracking-wide">
+              <span class="hidden sm:inline text-[10px] font-bold text-slate-500 tracking-wide">
                 Ерөнхий боловсролын сургууль
               </span>
             </div>
@@ -2755,12 +2758,12 @@
           </nav>
 
           <!-- Right: Identically Styled Primary Action Buttons & Mobile Menu Toggle -->
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onclick="openAttendanceModal()"
-              class="btn-flow btn-schedule-shimmer px-3.5 sm:px-4.5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-[13px] font-heading font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              class="btn-flow btn-schedule-shimmer px-3 sm:px-4.5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-[13px] font-heading font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="max-[379px]:hidden w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
               <span class="sm:hidden xl:inline">Ирц</span>
@@ -2769,9 +2772,9 @@
 
             <button
               onclick="openScheduleChooser()"
-              class="btn-flow btn-schedule-shimmer px-3.5 sm:px-4.5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-[13px] font-heading font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              class="btn-flow btn-schedule-shimmer px-3 sm:px-4.5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-[13px] font-heading font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="max-[379px]:hidden w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span class="sm:hidden xl:inline">Хуваарь</span>
