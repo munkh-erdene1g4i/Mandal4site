@@ -400,3 +400,31 @@ body.in-game .site-home { display: none; }
 .page-head { padding-left: 0; }
 #leaderboard .page-head, #rules .page-head { margin-top: 52px; }
 #result .res-title { margin-top: 52px; }
+
+/* v8: Нүүр хуудасны Шилдэг 3 */
+.top3 { display: block; width: 100%; text-align: left; cursor: pointer; padding: 10px 10px 10px; border-radius: 22px; background: rgba(30,22,72,.55); border: 1px solid rgba(251,191,36,.35); animation: rise .5s .1s ease both; color: inherit; }
+.top3:active { transform: scale(.985); }
+.t3-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 8px; font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 14.5px; }
+.t3-go { font-family: 'Nunito', sans-serif; color: var(--accent2); font-size: 13.5px; font-weight: 800; }
+.t3-row { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px; align-items: end; }
+.t3 { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 7px 4px 8px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid var(--card-b); position: relative; overflow: hidden; }
+.t3.p1 { padding-top: 12px; background: linear-gradient(180deg, rgba(251,191,36,.28), rgba(251,191,36,.05)); border-color: rgba(251,191,36,.55); box-shadow: 0 0 24px rgba(251,191,36,.2); }
+.t3-m { font-size: 24px; line-height: 1; }
+.t3.p1 .t3-m { font-size: 30px; }
+.t3-n { margin-top: 3px; font-weight: 900; font-size: 13.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3-c { font-size: 11.5px; font-weight: 800; color: #a5f3fc; line-height: 1.2; }
+.t3-s { font-family: 'Unbounded', sans-serif; font-size: 13.5px; }
+.t3.p1 .t3-s { color: var(--gold); } .t3.p2 .t3-s { color: var(--silver); } .t3.p3 .t3-s { color: var(--bronze); }
+.t3.empty .t3-n { color: var(--muted); font-weight: 800; font-size: 12px; }
+.t3::after { content: ''; position: absolute; top: -50%; bottom: -50%; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%) skewX(-18deg); animation: shine 4s ease-in-out infinite; }
+.t3.p2::after { animation-delay: .5s; } .t3.p3::after { animation-delay: 1s; }
+@media (max-height: 760px) {
+  .top3 { padding: 8px; }
+  .t3-head { padding-bottom: 6px; font-size: 13.5px; }
+  .t3 { padding: 5px 4px 6px; }
+  .t3.p1 { padding-top: 8px; }
+  .t3-m { font-size: 20px; } .t3.p1 .t3-m { font-size: 25px; }
+}
+
+/* v8: Нүүр хуудас руу буцах — жижиг байшин */
+.site-home { width: 44px; height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; font-size: 20px; }

@@ -224,13 +224,14 @@
   let classFilter = 'Бүгд';
   function renderBest() {
     const b = Number(store.get('soril-best', '0'));
-    $('#my-best').textContent = b ? fmt(b) : '—';
+    const el = $('#my-best');
+    if (el) el.textContent = b ? fmt(b) : '—';
   }
   async function loadMeta() {
     try {
       const meta = await rpc('game_meta');
-      $('#stat-total').textContent = meta.total;
-      $('#stat-cats').textContent = meta.categories.length;
+      if ($('#stat-total')) $('#stat-total').textContent = meta.total;
+      if ($('#stat-cats')) $('#stat-cats').textContent = meta.categories.length;
       $('#cats-count').textContent = `${meta.categories.length} төрөл · ${meta.total} асуулт`;
       const chip = (c, i) => {
         const [ic, col] = catStyle(c.name);
@@ -251,11 +252,17 @@
   const isMe = (e) => e.name.toLowerCase() === store.get('soril-name').toLowerCase() && (e.class || '').toLowerCase() === store.get('soril-class').toLowerCase();
   const clsBadge = (c) => (c ? `<span class="cls-badge">${esc(c)}</span>` : '');
   function renderHomeTop3() {
-    const e = board[0];
-    $('#leader-txt').innerHTML = e
-      ? `🥇 ${esc(e.name)}${e.class ? ' · ' + esc(e.class) : ''} — <b>${fmt(e.score)}</b>`
-      : 'Анхны аварга нь та болоорой!';
+    const row = $('#top3-row');
+    if (!row) return;
+    // Тавцан шиг: 2-р — 1-р — 3-р
+    row.innerHTML = [[1, '🥈', 'p2'], [0, '🥇', 'p1'], [2, '🥉', 'p3']].map(([i, m, cls]) => {
+      const e = board[i];
+      return e
+        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span></span>`
+        : `<span class="t3 ${cls} empty"><span class="t3-m">${m}</span><span class="t3-n">Чи байж болно!</span><span class="t3-c">&nbsp;</span><span class="t3-s">—</span></span>`;
+    }).join('');
   }
+
   function renderBoard() {
     const classes = [...new Set(board.map((e) => e.class).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'mn', { numeric: true }));
     if (classFilter !== 'Бүгд' && !classes.includes(classFilter)) classFilter = 'Бүгд';

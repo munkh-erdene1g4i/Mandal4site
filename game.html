@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Unbounded:wght@600;800&display=swap&subset=cyrillic" rel="stylesheet" />
-  <link rel="stylesheet" href="soril-style.css?v=7" />
+  <link rel="stylesheet" href="soril-style.css?v=8" />
 </head>
 <body>
   <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><div class="grid"></div></div>
@@ -39,11 +39,10 @@
         </button>
         <p id="start-error" class="error" role="alert"></p>
 
-        <div class="stats">
-          <div class="stat"><i class="ic shine" style="--c:#22d3ee;--d:.2s">📚</i><b id="stat-total">1000</b><span>Асуултын сан</span></div>
-          <div class="stat"><i class="ic shine" style="--c:#a855f7;--d:.6s">🎯</i><b id="stat-cats">11</b><span>Хичээл</span></div>
-          <div class="stat"><i class="ic shine" style="--c:#fbbf24;--d:1s">⭐</i><b id="my-best">—</b><span>Миний шилдэг</span></div>
-        </div>
+        <button class="top3" data-go="leaderboard" type="button" aria-label="Топ 100 харах">
+          <span class="t3-head"><span>🏆 Шилдэг 3</span><span class="t3-go">Топ 100 →</span></span>
+          <span class="t3-row" id="top3-row"></span>
+        </button>
 
         <div class="cats">
           <div class="cats-head"><h2>Асуултын төрлүүд</h2><span id="cats-count">11 төрөл · 1000 асуулт</span></div>
@@ -51,11 +50,6 @@
           <div class="marquee rev"><div class="track" id="cat-row2"></div></div>
         </div>
 
-        <button class="leader-strip" data-go="leaderboard" id="leader-strip">
-          <i class="ic shine" style="--c:#fbbf24">🏆</i>
-          <span class="ls-txt" id="leader-txt">Топ 100 ранк</span>
-          <span class="ls-go">Топ 100 →</span>
-        </button>
       </div>
     </section>
 
@@ -169,10 +163,10 @@
     <button data-go="rules"><i class="shine">📖</i><span>Дүрэм</span></button>
   </nav>
 
-  <a id="site-home" class="site-home shine" href="index.html" aria-label="Сайтын нүүр хуудас руу буцах"><span class="sh-arrow">←</span><span class="sh-txt">Нүүр хуудас</span></a>
+  <a id="site-home" class="site-home" href="index.html" aria-label="Сайтын нүүр хуудас руу буцах" title="Нүүр хуудас">🏠</a>
   <button id="sound-btn" class="sound-btn" aria-label="Дуу">🔊</button>
   <div id="toast" class="toast" role="status"></div>
-  <script src="soril-config.js?v=7"></script>
-  <script src="soril-app.js?v=7"></script>
+  <script src="soril-config.js?v=8"></script>
+  <script src="soril-app.js?v=8"></script>
 </body>
 </html>
