@@ -1981,6 +1981,17 @@
       background: #fffbe6; box-shadow: 0 0 8px 3px rgba(253, 230, 138, 0.85); animation: xmSpark 0.85s ease-out forwards; }
     @keyframes xmSpark { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.2); } }
     .xt-o.xt-wait { visibility: hidden; }
+    .xm-burst { position: fixed; z-index: 51; width: 0; height: 0; pointer-events: none; }
+    .xm-burst > i { position: absolute; left: 0; top: 0; border-radius: 9999px; opacity: 0; will-change: transform, opacity; }
+    .xb-gl { width: 140px; height: 140px; margin: -70px 0 0 -70px; background: radial-gradient(closest-side, rgba(255, 252, 235, 1), rgba(253, 230, 138, 0.7) 32%, rgba(251, 191, 36, 0.2) 62%, rgba(251, 191, 36, 0) 100%);
+      animation: xbGl 1.8s ease-out forwards; }
+    .xb-ry { width: 170px; height: 170px; margin: -85px 0 0 -85px; background: repeating-conic-gradient(rgba(255, 246, 200, 0.9) 0deg 5deg, rgba(255, 246, 200, 0) 5deg 36deg);
+      -webkit-mask: radial-gradient(closest-side, transparent 28%, #000 36%, transparent 100%); mask: radial-gradient(closest-side, transparent 28%, #000 36%, transparent 100%);
+      animation: xbRy 1.8s ease-out forwards; }
+    .xb-rg { width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 3px solid #fde68a; animation: xbRg 0.8s ease-out forwards; }
+    @keyframes xbGl { 0% { opacity: 0; transform: scale(0.2); } 14% { opacity: 1; transform: scale(1.05); } 30% { opacity: 0.55; transform: scale(0.9); } 46% { opacity: 1; transform: scale(1.05); } 62% { opacity: 0.5; transform: scale(0.92); } 76% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+    @keyframes xbRy { 0% { opacity: 0; transform: scale(0.4) rotate(-30deg); } 20% { opacity: 1; } 70% { opacity: 0.6; } 100% { opacity: 0; transform: scale(1.15) rotate(40deg); } }
+    @keyframes xbRg { 0% { opacity: 1; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.6); } }
     .xm-lrow { position: relative; }
     .xm-lrow .xm-litem { padding-right: 64px; }
     .xm-lheart { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 44px; padding: 6px 6px 4px; border-radius: 14px; cursor: pointer;
@@ -6307,6 +6318,14 @@ service cloud.firestore {
       d.style.setProperty('--sy', (8 + Math.random() * 22).toFixed(1) + 'px');
       m.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 900);
     }
+    /* хэд анивчаад бүрэн алга болох гэрэл (өөрөө устдаг) */
+    function burstAt(target) {
+      var m = $('xm-modal'), r = target.getBoundingClientRect(); if (!m) return;
+      var d = document.createElement('div'); d.className = 'xm-burst';
+      d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+      d.innerHTML = '<i class="xb-gl"></i><i class="xb-ry"></i><i class="xb-rg"></i>';
+      m.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2000);
+    }
     function startFlight(wish) {
       if (reduceMotion() || !document.body.animate) return false;
       var src = document.querySelector('#xm-prev svg'); if (!src) return false;
@@ -6323,7 +6342,7 @@ service cloud.firestore {
       c.innerHTML = ornSvg(wish.style, wish.color, Math.round(r.width), Math.round(r.height));
       c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
       $('xm-modal').appendChild(c);
-      flashAt(src);
+      burstAt(src);
       c.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(0,-26px) scale(1.12)' }], { duration: 650, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)', fill: 'forwards' });
       var f = TALL.fly = { ts: wish.ts, el: c, r: r, t0: Date.now() };
       f.trail = setInterval(function () { var b = c.getBoundingClientRect(); spark(b.left + b.width / 2, b.top + b.height * 0.55); }, 70);
@@ -6352,7 +6371,7 @@ service cloud.firestore {
       an.onfinish = function () {
         clearInterval(f.trail);
         if (c.parentNode) c.parentNode.removeChild(c);
-        el.classList.remove('xt-wait'); el.classList.add('xt-new'); flashAt(g);
+        el.classList.remove('xt-wait'); el.classList.add('xt-new'); burstAt(g);
         setTimeout(function () { el.classList.remove('xt-new'); }, 5000);
       };
     }
