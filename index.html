@@ -654,6 +654,99 @@
     }
 
 
+
+    /* ==========================================================================
+       КАЛЕНДАРЧИЛСАН ТӨЛӨВЛӨГӨӨ — орчин үеийн agenda загвар (утсанд ээлтэй)
+       ========================================================================== */
+    .evc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .evc-kick { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 4px 11px; border-radius: 9999px; background: #f3e8ff; color: #7e22ce;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .evc-reset { flex-shrink: 0; padding: 8px 14px; border-radius: 9999px; background: #fdf4ff; color: #a21caf; border: 1px solid #f5d0fe; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .evc-reset:hover { background: #fae8ff; }
+    .evc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .evc-cal, .evc-agenda, .evc-head > div { min-width: 0; }
+    @media (min-width: 1024px) { .evc-grid { grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; } }
+    .evc-cal { background: rgba(255, 255, 255, 0.85); border: 1px solid #eef0f6; border-radius: 20px; padding: 12px; box-shadow: 0 10px 30px -24px rgba(79, 70, 229, 0.5); }
+    @media (min-width: 1024px) { .evc-cal { padding: 16px; position: sticky; top: 110px; } }
+    .evc-month { display: flex; align-items: center; gap: 6px; }
+    .evc-mlabel { flex: 1; text-align: center; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 14px; color: #0f172a; }
+    .evc-nav { width: 34px; height: 34px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #334155; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; }
+    .evc-nav:hover { border-color: #e879f9; color: #a21caf; }
+    .evc-today { height: 34px; padding: 0 11px; border-radius: 10px; border: 0; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .evc-today:hover { background: #e0e7ff; }
+    /* утас: хажуу тийш гүйдэг өдрийн тууз */
+    .evc-strip { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding: 10px 2px 2px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .evc-strip::-webkit-scrollbar { display: none; }
+    .evc-chip { flex: 0 0 auto; width: 48px; padding: 7px 0 6px; border-radius: 14px; border: 1px solid #edf0f5; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 1px;
+      scroll-snap-align: center; cursor: pointer; color: #0f172a; font-family: inherit; transition: background 0.2s ease, transform 0.15s ease; }
+    .evc-chip:active { transform: scale(0.95); }
+    .evc-chip .wd { font-size: 10.5px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+    .evc-chip .dn { font-family: 'Montserrat', sans-serif; font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .evc-chip .dt { width: 6px; height: 6px; border-radius: 9999px; background: transparent; }
+    .evc-chip.has .dt { background: #d946ef; }
+    .evc-chip.we .wd { color: #f43f5e; }
+    .evc-chip.past { opacity: 0.5; }
+    .evc-chip.today { border-color: #a5b4fc; background: #eef2ff; }
+    .evc-chip.today .dn { color: #4338ca; }
+    .evc-chip.sel { background: linear-gradient(135deg, #6366f1, #a855f7 60%, #ec4899); border-color: transparent; color: #fff; box-shadow: 0 10px 18px -10px rgba(168, 85, 247, 0.9); opacity: 1; }
+    .evc-chip.sel .wd { color: rgba(255, 255, 255, 0.85); }
+    .evc-chip.sel .dn { color: #fff; }
+    .evc-chip.sel.has .dt { background: #fde68a; }
+    .evc-mgrid { display: none; }
+    @media (min-width: 1024px) { .evc-strip { display: none; } .evc-mgrid { display: block; margin-top: 14px; } }
+    .evc-wd { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; margin-bottom: 6px; }
+    .evc-wd .we { color: #f43f5e; }
+    .evc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .evc-d { position: relative; height: 38px; border-radius: 11px; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 800; color: #334155; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: background 0.15s ease; }
+    .evc-d:hover { background: #f1f5f9; }
+    .evc-d .dt { width: 5px; height: 5px; border-radius: 9999px; background: transparent; }
+    .evc-d.has { background: #fdf4ff; color: #86198f; }
+    .evc-d.has .dt { background: #d946ef; }
+    .evc-d.past { color: #b6bfcc; }
+    .evc-d.past.has { background: #faf5fb; color: #c084c8; }
+    .evc-d.today { box-shadow: inset 0 0 0 2px #818cf8; color: #4338ca; }
+    .evc-d.sel { background: linear-gradient(135deg, #6366f1, #a855f7 60%, #ec4899); color: #fff; box-shadow: 0 8px 16px -10px rgba(168, 85, 247, 0.9); }
+    .evc-d.sel .dt { background: #fde68a; }
+    .evc-legend { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eef0f6; font-size: 11px; font-weight: 700; color: #64748b; }
+    .evc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .evc-legend i { width: 10px; height: 10px; border-radius: 4px; }
+    .lg-today { box-shadow: inset 0 0 0 2px #818cf8; } .lg-ev { background: #f5d0fe; }
+    /* agenda жагсаалт */
+    .evc-agenda { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 6px 2px 10px;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 30px), transparent 100%); }
+    .evc-agenda::-webkit-scrollbar { display: none; }
+    @media (hover: hover) and (pointer: fine) { .evc-agenda { cursor: grab; } .evc-agenda.evc-dragging { cursor: grabbing; user-select: none; } }
+    .evc-set { display: flex; flex-direction: column; gap: 12px; }
+    .evc-group { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; }
+    .evc-date { position: sticky; top: 0; align-self: start; text-align: center; padding-top: 2px; }
+    .evc-date .dn { display: block; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 24px; line-height: 1; color: #0f172a; }
+    .evc-date .mo { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 800; color: #64748b; }
+    .evc-date .wd { display: block; font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+    .evc-group.is-today .evc-date .dn { color: #4f46e5; }
+    .evc-list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .evc-rel { font-size: 11px; font-weight: 800; color: #64748b; margin-bottom: -2px; }
+    .evc-rel b { display: inline-block; padding: 2px 8px; border-radius: 9999px; background: #eef2ff; color: #4338ca; }
+    .evc-group.is-today .evc-rel b { background: #4f46e5; color: #fff; }
+    .evc-ev { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px 10px 15px; border-radius: 16px; background: #fff; border: 1px solid #eef0f6;
+      box-shadow: 0 8px 22px -20px rgba(15, 23, 42, 0.5); overflow: hidden; }
+    .evc-ev::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, #8b5cf6); }
+    .evc-time { flex-shrink: 0; min-width: 50px; padding-top: 1px; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 13px; color: var(--c, #8b5cf6); }
+    .evc-time small { display: block; font-family: inherit; font-size: 10px; font-weight: 700; color: #94a3b8; }
+    .evc-body { min-width: 0; flex: 1; }
+    .evc-title { font-weight: 800; font-size: 14px; line-height: 1.35; color: #0f172a; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .evc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #64748b; }
+    .evc-pill { padding: 2px 9px; border-radius: 9999px; background: var(--cb, #f3e8ff); color: var(--c, #7e22ce); font-size: 11px; font-weight: 800; }
+    .evc-loc { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+    .evc-loc svg { flex-shrink: 0; }
+    .evc-past .evc-ev { opacity: 0.6; }
+    .evc-more { align-self: center; margin-top: 2px; padding: 10px 18px; border-radius: 9999px; border: 1px solid #e9d5ff; background: #faf5ff; color: #7e22ce; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .evc-more:hover { background: #f3e8ff; }
+    .evc-empty { padding: 28px 16px; border-radius: 18px; border: 1px dashed #d8dee9; background: rgba(255, 255, 255, 0.75); text-align: center; color: #64748b; font-size: 13.5px; font-weight: 700; }
+    .evc-empty b { display: block; margin-bottom: 4px; color: #334155; font-size: 15px; }
+    @media (min-width: 1024px) { .evc-agenda { max-height: 400px; padding-right: 6px; } }
+    @media (max-width: 400px) { .evc-group { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .evc-date .dn { font-size: 22px; } .evc-ev { padding: 11px 12px 11px 14px; gap: 10px; } .evc-time { min-width: 44px; font-size: 12.5px; } }
+
     /* Ultra-lightweight GPU-only shimmer for navbar logo */
     .logo-shimmer {
       position: relative;
@@ -3085,100 +3178,32 @@
   </section>
 
   <section id="events-calendar" class="py-8 sm:py-12 relative">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="glass-card rounded-[2rem] p-5 sm:p-7 lg:p-8 shadow-xl reveal">
-        <div class="grid lg:grid-cols-12 gap-7 items-stretch">
-          <!-- LEFT: COMPACT INTERACTIVE MINI CALENDAR -->
-          <div class="lg:col-span-4 flex flex-col justify-between bg-white/75 rounded-2xl p-4 sm:p-5 border border-white shadow-sm">
-            <div>
-              <div class="flex items-center justify-end mb-1.5 min-h-[1rem]">
-                <button
-                  id="btn-reset-cal-date"
-                  onclick="clearSelectedCalendarDate()"
-                  class="hidden text-[11px] font-extrabold text-fuchsia-600 hover:underline cursor-pointer"
-                >
-                  Бүгдийг харах
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between mb-3 bg-slate-50/90 px-3 py-2 rounded-xl border border-slate-200/70">
-                <button
-                  onclick="changeCalendarMonth(-1)"
-                  aria-label="Өмнөх сар"
-                  class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:border-fuchsia-400 hover:text-fuchsia-600 flex items-center justify-center text-slate-700 font-bold transition-colors cursor-pointer"
-                >
-                  ‹
-                </button>
-                <span id="calendar-month-year" class="font-heading font-extrabold text-xs sm:text-sm text-slate-900">
-                  2026 оны 11-р сар
-                </span>
-                <button
-                  onclick="changeCalendarMonth(1)"
-                  aria-label="Дараагийн сар"
-                  class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:border-fuchsia-400 hover:text-fuchsia-600 flex items-center justify-center text-slate-700 font-bold transition-colors cursor-pointer"
-                >
-                  ›
-                </button>
-              </div>
-
-              <div class="grid grid-cols-7 text-center text-[11px] font-extrabold text-slate-500 mb-1">
-                <span>Да</span>
-                <span>Мя</span>
-                <span>Лх</span>
-                <span>Пү</span>
-                <span>Ба</span>
-                <span class="text-fuchsia-600">Бя</span>
-                <span class="text-rose-500">Ня</span>
-              </div>
-
-              <div id="mini-calendar-days" class="grid grid-cols-7 gap-1 text-center"></div>
-            </div>
-
-            <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-bold text-slate-500">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Өнөөдөр
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-fuchsia-500"></span> Үйл ажиллагаатай
-              </span>
-            </div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="evc glass-card rounded-[2rem] p-4 sm:p-7 lg:p-8 shadow-xl reveal">
+        <div class="evc-head">
+          <div class="min-w-0">
+            <span class="evc-kick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Сургуулийн хуанли</span>
+            <h2 id="horizontal-events-heading" class="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-slate-900 tracking-tight">Удахгүй болох <span class="text-gradient">үйл ажиллагаа</span></h2>
           </div>
+          <button type="button" id="btn-reset-cal-date" onclick="clearSelectedCalendarDate()" class="hidden evc-reset">Бүгдийг харах</button>
+        </div>
 
-          <!-- RIGHT: HORIZONTAL "УДАХГҮЙ БОЛОХ ҮЙЛ АЖИЛЛАГАА" STRIP -->
-          <div class="lg:col-span-8 flex flex-col justify-between min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-700 text-[11px] font-extrabold uppercase tracking-wider mb-1">
-                  <span>Сургуулийн хуанли</span>
-                </div>
-                <h2 id="horizontal-events-heading" class="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-slate-900 tracking-tight">
-                  Удахгүй болох <span class="text-gradient">үйл ажиллагаа</span>
-                </h2>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button
-                  onclick="scrollEventsHorizontal(-310)"
-                  aria-label="Зүүн тийш гүйлгэх"
-                  class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-fuchsia-400 hover:bg-fuchsia-50 text-slate-700 hover:text-fuchsia-600 flex items-center justify-center shadow-sm transition-all cursor-pointer font-bold text-lg"
-                >
-                  ‹
-                </button>
-                <button
-                  onclick="scrollEventsHorizontal(310)"
-                  aria-label="Баруун тийш гүйлгэх"
-                  class="w-10 h-10 rounded-xl btn-gradient flex items-center justify-center shadow-sm transition-all cursor-pointer font-bold text-lg"
-                >
-                  ›
-                </button>
-              </div>
+        <div class="evc-grid">
+          <aside class="evc-cal" aria-label="Сарын хуанли">
+            <div class="evc-month">
+              <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Өмнөх сар" class="evc-nav">‹</button>
+              <span id="calendar-month-year" class="evc-mlabel">2026 оны 11-р сар</span>
+              <button type="button" onclick="changeCalendarMonth(1)" aria-label="Дараагийн сар" class="evc-nav">›</button>
+              <button type="button" onclick="goCalendarToday()" class="evc-today">Өнөөдөр</button>
             </div>
-
-            <div
-              id="horizontal-events-track"
-              class="horizontal-events-track events-flow-mask flex flex-row items-stretch gap-4 overflow-x-auto pb-3 flex-1 select-none"
-            ></div>
-          </div>
+            <div id="cal-day-strip" class="evc-strip" role="listbox" aria-label="Өдөр сонгох"></div>
+            <div class="evc-mgrid">
+              <div class="evc-wd"><span>Да</span><span>Мя</span><span>Лх</span><span>Пү</span><span>Ба</span><span class="we">Бя</span><span class="we">Ня</span></div>
+              <div id="mini-calendar-days" class="evc-days"></div>
+              <div class="evc-legend"><span><i class="lg-today"></i>Өнөөдөр</span><span><i class="lg-ev"></i>Үйл ажиллагаатай</span></div>
+            </div>
+          </aside>
+          <div id="events-agenda" class="evc-agenda" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -8017,14 +8042,16 @@ service cloud.firestore {
     }
     function changeCalendarMonth(delta) {
       calMonth += delta; if (calMonth < 0) { calMonth = 11; calYear -= 1; } else if (calMonth > 11) { calMonth = 0; calYear += 1; }
-      renderMiniCalendar();
+      selectedCalDate = null; evcShowAll = false;
+      renderMiniCalendar(); renderHorizontalEvents();
     }
     function selectCalendarDate(isoDate) {
       selectedCalDate = selectedCalDate === isoDate ? null : isoDate;
       renderMiniCalendar(); renderHorizontalEvents();
     }
     function clearSelectedCalendarDate() {
-      selectedCalDate = null; renderMiniCalendar(); renderHorizontalEvents();
+      const t = new Date(); calYear = t.getFullYear(); calMonth = t.getMonth();
+      selectedCalDate = null; evcShowAll = false; renderMiniCalendar(); renderHorizontalEvents();
     }
     function scrollEventsHorizontal(offsetPx) {
       const track = document.getElementById('horizontal-events-track');
@@ -8073,52 +8100,182 @@ service cloud.firestore {
         default: return { dateBadge: 'bg-gradient-to-br from-violet-600 to-indigo-600', pill: 'bg-violet-100 text-violet-700' };
       }
     }
+    const EVC_WD = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+    const EVC_WD_SHORT = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
+    const EVC_COLORS = { 'Спорт': ['#f97316', '#ffedd5'], 'Уулзалт': ['#6366f1', '#e0e7ff'], 'Олимпиад': ['#0284c7', '#e0f2fe'], 'Соёл': ['#059669', '#d1fae5'], 'Урлаг': ['#db2777', '#fce7f3'] };
+    let evcShowAll = false;
+    function evcColor(cat) {
+      if (EVC_COLORS[cat]) return EVC_COLORS[cat];
+      const pal = [['#8b5cf6', '#ede9fe'], ['#0d9488', '#ccfbf1'], ['#ca8a04', '#fef9c3'], ['#e11d48', '#ffe4e6'], ['#2563eb', '#dbeafe']];
+      let h = 0; String(cat || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
+      return pal[h % pal.length];
+    }
+    function evcTodayIso() { const t = new Date(); return formatDateISO(t.getFullYear(), t.getMonth(), t.getDate()); }
+    function evcRel(iso, todayIso) {
+      const d = (Date.parse(iso + 'T00:00:00') - Date.parse(todayIso + 'T00:00:00')) / 86400000;
+      if (d === 0) return 'Өнөөдөр'; if (d === 1) return 'Маргааш'; if (d === -1) return 'Өчигдөр';
+      if (d > 1) return d + ' хоногийн дараа'; return Math.abs(d) + ' хоногийн өмнө';
+    }
+    function goCalendarToday() { const t = new Date(); calYear = t.getFullYear(); calMonth = t.getMonth(); selectedCalDate = null; evcShowAll = false; renderMiniCalendar(); renderHorizontalEvents(); }
+    function toggleAgendaAll() { evcShowAll = !evcShowAll; renderHorizontalEvents(); }
     function renderMiniCalendar() {
       const headerEl = document.getElementById('calendar-month-year');
       const daysContainer = document.getElementById('mini-calendar-days');
-      if (!headerEl || !daysContainer) return;
+      const strip = document.getElementById('cal-day-strip');
+      if (!headerEl) return;
       headerEl.textContent = `${calYear} оны ${MONGOLIAN_MONTHS[calMonth]}`;
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const startOffset = (firstDay + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const todayStr = formatDateISO(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
+      const todayStr = evcTodayIso();
       const eventDateSet = new Set(schoolEvents.map((ev) => ev.date));
-      let html = '';
-      for (let i = 0; i < startOffset; i++) html += `<div class="h-8"></div>`;
+      let grid = '', chips = '';
+      for (let i = 0; i < startOffset; i++) grid += `<span></span>`;
       for (let day = 1; day <= daysInMonth; day++) {
-        const isoDate = formatDateISO(calYear, calMonth, day);
-        const hasEvent = eventDateSet.has(isoDate), isToday = isoDate === todayStr, isSelected = isoDate === selectedCalDate;
-        let cls = 'relative h-8 w-full rounded-lg text-xs font-extrabold flex flex-col items-center justify-center transition-all cursor-pointer ';
-        if (isSelected) cls += 'btn-gradient text-white shadow-md scale-105';
-        else if (isToday) cls += 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-300';
-        else if (hasEvent) cls += 'bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200 hover:bg-fuchsia-100';
-        else cls += 'text-slate-700 hover:bg-slate-100';
-        const dot = hasEvent ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected || isToday ? 'bg-amber-300' : 'bg-fuchsia-500 animate-pulse'}"></span>` : `<span class="w-1.5 h-1.5 mt-0.5 opacity-0"></span>`;
-        html += `<button type="button" onclick="selectCalendarDate('${isoDate}')" title="${isoDate}${hasEvent?' (Үйл ажиллагаатай)':''}" class="${cls}"><span class="leading-none">${day}</span>${dot}</button>`;
+        const iso = formatDateISO(calYear, calMonth, day), dow = new Date(calYear, calMonth, day).getDay();
+        const cls = (eventDateSet.has(iso) ? ' has' : '') + (iso === todayStr ? ' today' : '') + (iso === selectedCalDate ? ' sel' : '') + (iso < todayStr ? ' past' : '');
+        const label = `${MONGOLIAN_MONTHS[calMonth]}ын ${day}, ${EVC_WD[dow]}${eventDateSet.has(iso) ? ', үйл ажиллагаатай' : ''}`;
+        grid += `<button type="button" class="evc-d${cls}" onclick="selectCalendarDate('${iso}')" aria-label="${label}" aria-pressed="${iso === selectedCalDate}"><span>${day}</span><i class="dt"></i></button>`;
+        chips += `<button type="button" role="option" data-iso="${iso}" class="evc-chip${cls}${dow === 0 || dow === 6 ? ' we' : ''}" onclick="selectCalendarDate('${iso}')" aria-label="${label}" aria-selected="${iso === selectedCalDate}"><span class="wd">${EVC_WD_SHORT[dow]}</span><span class="dn">${day}</span><i class="dt"></i></button>`;
       }
-      daysContainer.innerHTML = html;
+      if (daysContainer) daysContainer.innerHTML = grid;
+      if (strip) {
+        strip.innerHTML = chips;
+        const target = strip.querySelector('.sel') || strip.querySelector('.today') || strip.querySelector('.has:not(.past)');
+        if (target) requestAnimationFrame(() => { strip.scrollLeft = Math.max(0, target.offsetLeft - strip.clientWidth / 2 + target.offsetWidth / 2); });
+        else strip.scrollLeft = 0;
+      }
     }
     function renderHorizontalEvents() {
-      const trackEl = document.getElementById('horizontal-events-track');
+      const box = document.getElementById('events-agenda');
       const headingEl = document.getElementById('horizontal-events-heading');
       const resetBtn = document.getElementById('btn-reset-cal-date');
-      if (!trackEl) return;
-      const sorted = [...schoolEvents].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-      // Өнөөдрөөс хойших үйл ажиллагаа (өнгөрснийг харуулахгүй). Календарт өдөр сонговол тухайн өдрийнхийг харуулна.
-      const todayIsoEv = formatDateISO(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
-      let disp = sorted.filter((ev) => String(ev.date) >= todayIsoEv);
-      if (selectedCalDate) { disp = sorted.filter(ev => ev.date === selectedCalDate); headingEl.innerHTML = `<span class="text-gradient">${selectedCalDate}</span> өдрийн үйл ажиллагаа`; if (resetBtn) resetBtn.classList.remove('hidden'); }
-      else { headingEl.innerHTML = `Удахгүй болох <span class="text-gradient">үйл ажиллагаа</span>`; if (resetBtn) resetBtn.classList.add('hidden'); }
-      if (disp.length === 0) { trackEl.dataset.looped = 'false'; trackEl.innerHTML = `<div class="w-full p-8 rounded-2xl bg-white/80 text-center"><p class="font-heading font-bold text-sm text-slate-600">${selectedCalDate?'Сонгосон өдөр үйл ажиллагаа алга.':'Өнөөдрөөс хойш төлөвлөсөн үйл ажиллагаа одоогоор алга.'}</p></div>`; return; }
-      const markup = disp.map(ev => {
-        const p = ev.date.split('-'); const mo = MONGOLIAN_SHORT_MONTHS[Math.max(0, parseInt(p[1],10)-1)];
-        const cat = getEventCategoryGradient(ev.category || 'Соёл');
-        return `<article class="min-w-[265px] max-w-[305px] shrink-0 bg-white/90 hover:bg-white rounded-2xl p-5 border border-slate-200/85 hover:border-fuchsia-300 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
-            <div><div class="flex justify-between gap-3 mb-4"><div class="w-14 h-14 rounded-2xl ${cat.dateBadge} text-white flex flex-col items-center justify-center shadow-md"><span class="text-[10px] font-extrabold uppercase leading-none">${mo}</span><span class="font-heading font-black text-xl leading-tight mt-0.5">${p[2]}</span></div><span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${cat.pill}">${escapeHtml(ev.category)}</span></div><h3 class="font-heading font-extrabold text-base text-slate-900 leading-snug line-clamp-2 group-hover:text-fuchsia-600 transition-colors">${escapeHtml(ev.title)}</h3></div>
-            <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs font-bold text-slate-600"><div class="flex items-center gap-2"><span>Цаг: ${escapeHtml(ev.time)}</span></div><div class="flex items-center gap-2 truncate"><span class="truncate">${escapeHtml(ev.location)}</span></div></div></article>`;
+      if (!box) return;
+      const todayIso = evcTodayIso();
+      const key = (e) => String(e.date || '') + ' ' + String(e.time || '99:99');
+      const sorted = [...schoolEvents].filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ''))).sort((x, y) => key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0);
+      const now = new Date(), isCurMonth = calYear === now.getFullYear() && calMonth === now.getMonth();
+      const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+      let disp, emptyMsg, limit = 0;
+      if (selectedCalDate) {
+        const p = selectedCalDate.split('-'), dow = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+        disp = sorted.filter((e) => e.date === selectedCalDate);
+        headingEl.innerHTML = `<span class="text-gradient">${MONGOLIAN_MONTHS[+p[1] - 1]}ын ${+p[2]}</span>, ${EVC_WD[dow]}`;
+        emptyMsg = ['Энэ өдөр үйл ажиллагаа алга', 'Хуанлиас өөр өдөр сонгоно уу.'];
+        if (resetBtn) resetBtn.classList.remove('hidden');
+      } else if (isCurMonth) {
+        disp = sorted.filter((e) => e.date >= todayIso);
+        headingEl.innerHTML = `Удахгүй болох <span class="text-gradient">үйл ажиллагаа</span>`;
+        emptyMsg = ['Төлөвлөсөн үйл ажиллагаа алга', 'Шинэ үйл ажиллагаа нэмэгдэхээр энд харагдана.'];
+        limit = 40;
+        if (resetBtn) resetBtn.classList.add('hidden');
+      } else {
+        disp = sorted.filter((e) => String(e.date).startsWith(monthPrefix));
+        headingEl.innerHTML = `${calYear} оны <span class="text-gradient">${MONGOLIAN_MONTHS[calMonth]}</span>`;
+        emptyMsg = ['Энэ сард үйл ажиллагаа алга', 'Өөр сар сонгож үзнэ үү.'];
+        if (resetBtn) resetBtn.classList.remove('hidden');
+      }
+      box.dataset.loop = '0'; box.scrollTop = 0; evcFlow.holdUntil = performance.now() + 2500;
+      if (!disp.length) { box.innerHTML = `<div class="evc-empty"><b>${emptyMsg[0]}</b>${emptyMsg[1]}</div>`; return; }
+      const total = disp.length;
+      if (limit && total > limit) disp = disp.slice(0, limit);
+      const groups = [];
+      disp.forEach((e) => { const g = groups[groups.length - 1]; if (g && g.date === e.date) g.items.push(e); else groups.push({ date: e.date, items: [e] }); });
+      const pin = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      let html = groups.map((g) => {
+        const p = g.date.split('-'), dow = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+        const isToday = g.date === todayIso, isPast = g.date < todayIso;
+        const evs = g.items.map((e) => {
+          const c = evcColor(e.category || 'Соёл');
+          const t = String(e.time || '').trim();
+          return `<article class="evc-ev" style="--c:${c[0]};--cb:${c[1]}">
+              <div class="evc-time">${t ? escapeHtml(t) : '<small>Өдөржин</small>'}</div>
+              <div class="evc-body"><div class="evc-title">${escapeHtml(e.title || '')}</div>
+                <div class="evc-meta"><span class="evc-pill">${escapeHtml(e.category || 'Ерөнхий')}</span>${e.location ? `<span class="evc-loc">${pin}<span>${escapeHtml(e.location)}</span></span>` : ''}</div></div>
+            </article>`;
+        }).join('');
+        return `<div class="evc-group${isToday ? ' is-today' : ''}${isPast ? ' evc-past' : ''}">
+            <div class="evc-date"><span class="dn">${+p[2]}</span><span class="mo">${MONGOLIAN_SHORT_MONTHS[+p[1] - 1]}</span><span class="wd">${EVC_WD[dow]}</span></div>
+            <div class="evc-list"><div class="evc-rel"><b>${evcRel(g.date, todayIso)}</b></div>${evs}</div>
+          </div>`;
       }).join('');
-      if (!selectedCalDate && disp.length >= 2) { trackEl.dataset.looped = 'true'; trackEl.innerHTML = markup + markup; }
-      else { trackEl.dataset.looped = 'false'; trackEl.innerHTML = markup; }
+      box.innerHTML = `<div class="evc-set">${html}</div>`;
+      /* жагсаалт цонхноос урт бол давхарлаж, төгсгөлгүй доош урсгана */
+      requestAnimationFrame(() => {
+        const set = box.querySelector('.evc-set');
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (set && !reduce && set.offsetHeight > box.clientHeight + 20) {
+          box.insertAdjacentHTML('beforeend', `<div class="evc-set" aria-hidden="true">${html}</div>`);
+          box.dataset.loop = '1';
+        }
+        evcSetupFlow();
+      });
+    }
+    const evcFlow = { raf: 0, paused: false, resumeT: 0, inView: false, acc: 0, last: 0, bound: false, holdUntil: 0, vel: 0 };
+    function evcWrap(box) {
+      if (box.dataset.loop !== '1') return;
+      const set = box.querySelector('.evc-set'); if (!set) return;
+      const dist = set.offsetHeight + 12;
+      /* тогтвортой муж [1, dist+1): хоёр тийшээ төгсгөлгүй гүйлгэгдэнэ */
+      if (box.scrollTop >= dist + 1) box.scrollTop -= dist; else if (box.scrollTop < 1) box.scrollTop += dist;
+    }
+    function evcSetupFlow() {
+      const box = document.getElementById('events-agenda'); if (!box) return;
+      if (!evcFlow.bound) {
+        evcFlow.bound = true;
+        const pause = () => { evcFlow.paused = true; clearTimeout(evcFlow.resumeT); };
+        const resume = (ms) => { clearTimeout(evcFlow.resumeT); evcFlow.resumeT = setTimeout(() => { evcFlow.paused = false; evcKick(); }, ms); };
+        box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(); });
+        box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') resume(700); });
+        box.addEventListener('touchstart', pause, { passive: true });
+        box.addEventListener('touchend', () => resume(3000), { passive: true });
+        box.addEventListener('wheel', () => { pause(); resume(3000); }, { passive: true });
+        box.addEventListener('focusin', pause); box.addEventListener('focusout', () => resume(1500));
+        /* хулганаар чирж гүйлгэх + суллахад инерцээр үргэлжлэх */
+        let drag = null;
+        box.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          drag = { y: e.clientY, st: box.scrollTop, lastY: e.clientY, lastT: performance.now(), v: 0, moved: 0 };
+          evcFlow.vel = 0; pause();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          const now = performance.now(), dy = e.clientY - drag.lastY, dt = Math.max(8, now - drag.lastT);
+          drag.moved += Math.abs(dy);
+          if (drag.moved > 4) { box.classList.add('evc-dragging'); e.preventDefault(); }
+          box.scrollTop -= dy; evcWrap(box);
+          drag.v = drag.v * 0.6 + (-dy / dt) * 0.4; drag.lastY = e.clientY; drag.lastT = now;
+        });
+        window.addEventListener('pointerup', () => {
+          if (!drag) return;
+          box.classList.remove('evc-dragging');
+          evcFlow.vel = Math.max(-4, Math.min(4, drag.v)); // px/ms
+          drag = null; evcKick(); resume(2500);
+        });
+        box.addEventListener('click', (e) => { if (box.classList.contains('evc-dragging')) { e.preventDefault(); e.stopPropagation(); } }, true);
+        box.addEventListener('dragstart', (e) => e.preventDefault());
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { const was = evcFlow.inView; evcFlow.inView = es[0].isIntersecting; if (evcFlow.inView && !was) evcFlow.holdUntil = performance.now() + 2500; evcKick(); }, { threshold: 0.35 }).observe(box);
+        else evcFlow.inView = true;
+        document.addEventListener('visibilitychange', evcKick);
+      }
+      evcKick();
+    }
+    function evcKick() { if (!evcFlow.raf) { evcFlow.last = performance.now(); evcFlow.raf = requestAnimationFrame(evcStep); } }
+    function evcStep(t) {
+      evcFlow.raf = 0;
+      const box = document.getElementById('events-agenda');
+      if (!box || box.dataset.loop !== '1' || !evcFlow.inView || document.hidden) return;
+      const set = box.querySelector('.evc-set'), dt = Math.min(64, t - evcFlow.last); evcFlow.last = t;
+      if (Math.abs(evcFlow.vel) > 0.02) {
+        /* чирж шидсэний дараах инерц */
+        evcFlow.acc += evcFlow.vel * dt; evcFlow.vel *= Math.pow(0.94, dt / 16);
+        const st2 = Math.trunc(evcFlow.acc); if (st2) { box.scrollTop += st2; evcFlow.acc -= st2; }
+      } else if (!evcFlow.paused && t > evcFlow.holdUntil) {
+        evcFlow.acc += dt * 0.024; // ~24px/сек
+        if (evcFlow.acc >= 1) { const st = Math.floor(evcFlow.acc); box.scrollTop += st; evcFlow.acc -= st; }
+      }
+      evcWrap(box);
+      evcFlow.raf = requestAnimationFrame(evcStep);
     }
 
     /* ------------------------------------------------------------------------
@@ -11475,7 +11632,7 @@ ${bodyHtml}
       openAttendanceModal, closeAttendanceModal, openAttendanceImageModal, closeAttendanceImageModal, downloadAttendanceImage, setAttendanceEditShift, jumpToEditGrade, stepDraftField, toggleTotalEditor, setAttendanceToToday, shiftAttendanceWorkday, handleAttendanceDateChange, renderAttendanceContent, openAttendanceCodePrompt, closeAttendanceCodePrompt, verifyAttendanceCode, exitAttendanceEditMode, saveCurrentAttendanceDay, updateDraftField, updateDraftStudentName, updateDraftTeacher, openAttendanceNamesModal, closeAttendanceNamesModal, openAttendancePrintModal, closeAttendancePrintModal, selectPrintReportType, executeAttendancePrint,
 
       openDirectorModal, closeDirectorModal, setActiveObjective, downloadEventsExcelTemplate, handleEventsExcelUpload,
-      openScheduleLink, toggleMobileMenu, toggleGalleryDeck, updateFirebaseStorageMeter, handleSchoolPhotoFallback: window.handleSchoolPhotoFallback, handleImageError: window.handleImageError, clearSelectedCalendarDate, changeCalendarMonth, scrollEventsHorizontal, filterPosts, filterLessons, openLessonViewer, closeLessonViewer, handleSaveGoodLesson, startEditGoodLesson, cancelEditGoodLesson, deleteGoodLessonWithConfirm, refreshGoodLessonsFromFirestore, addEventCategory, removeEventCategory, addPostCategory, removePostCategory, handleFooterAdminClick, closePostReader, stepReaderImage, selectReaderImage, closeLightbox, navigateLightbox, setLightboxMediaMode, stepLightboxInnerPhoto, selectLightboxInnerPhoto, closeLoginModal, handleAdminLogin, togglePasswordVisibility, logoutAdmin, closeAdminDashboard, switchAdminTab, handleSaveScheduleUrl, testScheduleUrl, clearScheduleUrl, handleAddCalendarEvent, startEditEvent, cancelEditEvent, handleAddPost, startEditPost, cancelEditPost, handleMultipleMediaFiles, addMediaImageUrl, removePendingMediaImage, setPendingMediaCover, handleMediaVideoUrlChange, handleMediaVideoFile, clearPendingMediaVideo, handleAddGalleryPhoto, selectCalendarDate, openPostReader, openLightbox, deleteEventWithConfirm, deletePostWithConfirm, deletePhotoWithConfirm, copyFirestoreRules,
+      openScheduleLink, toggleMobileMenu, toggleGalleryDeck, updateFirebaseStorageMeter, handleSchoolPhotoFallback: window.handleSchoolPhotoFallback, handleImageError: window.handleImageError, clearSelectedCalendarDate, changeCalendarMonth, scrollEventsHorizontal, goCalendarToday, toggleAgendaAll, filterPosts, filterLessons, openLessonViewer, closeLessonViewer, handleSaveGoodLesson, startEditGoodLesson, cancelEditGoodLesson, deleteGoodLessonWithConfirm, refreshGoodLessonsFromFirestore, addEventCategory, removeEventCategory, addPostCategory, removePostCategory, handleFooterAdminClick, closePostReader, stepReaderImage, selectReaderImage, closeLightbox, navigateLightbox, setLightboxMediaMode, stepLightboxInnerPhoto, selectLightboxInnerPhoto, closeLoginModal, handleAdminLogin, togglePasswordVisibility, logoutAdmin, closeAdminDashboard, switchAdminTab, handleSaveScheduleUrl, testScheduleUrl, clearScheduleUrl, handleAddCalendarEvent, startEditEvent, cancelEditEvent, handleAddPost, startEditPost, cancelEditPost, handleMultipleMediaFiles, addMediaImageUrl, removePendingMediaImage, setPendingMediaCover, handleMediaVideoUrlChange, handleMediaVideoFile, clearPendingMediaVideo, handleAddGalleryPhoto, selectCalendarDate, openPostReader, openLightbox, deleteEventWithConfirm, deletePostWithConfirm, deletePhotoWithConfirm, copyFirestoreRules,
       renderAdminTreeWishes, deleteTreeWishWithConfirm, sendAdminPasswordReset,
       openFeedback, closeFeedback, restartFeedback, renderAdminFeedback, toggleFeedbackRead, deleteFeedbackWithConfirm
     });
