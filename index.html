@@ -1278,7 +1278,7 @@
     @keyframes mvDot { 0%, 100% { opacity: 0.25; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.35); } }
 
 
-    /* ---------- v3: 3D карт (алсын хараа / эрхэм зорилго / уриа) ---------- */
+    /* ---------- v3: 3D карт (алсын хараа / сургуулийн зорилго / уриа) ---------- */
     @property --rx { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
     @property --ry { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
     @property --hrx { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -1517,6 +1517,45 @@
     .mv-quote-text { color: #1e3a8a; }
     .mv-motto-l2 { background: linear-gradient(100deg, #2563eb 0%, #7c3aed 55%, #db2777 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     #mission-showcase.ms-off *, #mission-showcase.ms-off *::before, #mission-showcase.ms-off *::after { animation-play-state: paused !important; }
+
+
+    /* ---------- v10: үүл хэлбэртэй, хөвөгч карт (дэвсгэр хэвээр) ---------- */
+    #school-objectives-grid { row-gap: 84px; padding-top: 46px; padding-bottom: 36px; }
+    @media (min-width: 768px) { #school-objectives-grid { column-gap: 34px; } }
+    #mission-showcase .mv-c3d { filter: drop-shadow(0 16px 20px rgba(59, 130, 246, 0.2)) drop-shadow(0 2px 4px rgba(30, 64, 175, 0.08)); }
+    #mission-showcase .mv-c3d .mv-card { overflow: visible; border: 0; border-radius: 44px; padding: 1.6rem 1.5rem 1.5rem;
+      background: linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%); background-size: auto; box-shadow: none; }
+    #mission-showcase .mv-c3d .mv-card::after { display: none; }
+    #mission-showcase .mv-c3d .mv-num { color: #dbeafe; opacity: 1 !important; text-shadow: none; z-index: 1; }
+    .mv-puffs { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .mv-puffs i { position: absolute; border-radius: 9999px; background: #ffffff; animation: mvPuffB 5.5s ease-in-out infinite alternate; }
+    .mv-puffs i:nth-child(1) { width: 92px; height: 92px; left: 7%; top: -36px; animation-delay: -1s; }
+    .mv-puffs i:nth-child(2) { width: 132px; height: 132px; left: 27%; top: -58px; animation-delay: -3s; }
+    .mv-puffs i:nth-child(3) { width: 104px; height: 104px; left: 55%; top: -42px; animation-delay: -2s; }
+    .mv-puffs i:nth-child(4) { width: 70px; height: 70px; right: 5%; top: -22px; animation-delay: -4s; }
+    .mv-puffs i:nth-child(5) { width: 88px; height: 88px; left: 9%; bottom: -30px; background: #f2f7ff; animation-delay: -2.5s; }
+    .mv-puffs i:nth-child(6) { width: 116px; height: 116px; left: 38%; bottom: -44px; background: #f2f7ff; animation-delay: -0.5s; }
+    .mv-puffs i:nth-child(7) { width: 76px; height: 76px; right: 9%; bottom: -26px; background: #f2f7ff; animation-delay: -3.5s; }
+    .mv-puffs i:nth-child(8) { width: 66px; height: 66px; left: -20px; top: 34%; background: #fbfdff; animation-delay: -1.5s; }
+    .mv-puffs i:nth-child(9) { width: 60px; height: 60px; right: -18px; top: 52%; background: #f7faff; animation-delay: -4.5s; }
+    @keyframes mvPuffB { from { scale: 1; } to { scale: 1.07; } }
+    @media (max-width: 639px) {
+      .mv-puffs i:nth-child(8) { left: -10px; } .mv-puffs i:nth-child(9) { right: -8px; }
+    }
+    /* хөвөх: карт гулсаж орж ирээд, үүл шиг зөөлөн дээш доош хөвнө */
+    #mission-showcase .mv-c3d.mv-shown .mv-card { animation: mvSlideSoft 1.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards; }
+    #mission-showcase .mv-c3d.mv-shown { animation: mvCloudFloat 6.5s ease-in-out infinite; }
+    #mission-showcase .mv-c3d.mv-shown:nth-child(2) { animation-delay: -2.2s; }
+    #mission-showcase .mv-c3d.mv-shown:nth-child(3) { animation-delay: -4.4s; }
+    @keyframes mvCloudFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+    @media (prefers-reduced-motion: reduce) { .mv-puffs i, #mission-showcase .mv-c3d.mv-shown { animation: none !important; } }
+    /* ---------- v9: дэвсгэрийн хөдөлгөөн бага зэрэг хурдан ---------- */
+    .mission-v2 .mv-blob { animation-duration: 9s; }
+    .mission-v2 .mv-b2 { animation-duration: 10.5s; animation-delay: -3s; }
+    .mission-v2 .mv-b3 { animation-duration: 12s; animation-delay: -5s; }
+    .mission-v2 .mv-spark { animation-duration: 3s; }
+    .mission-v2 .mv-badge-star { animation-duration: 6s; }
+    .mv-c3d .mv-goal-text { font-style: normal; font-weight: 700; line-height: 1.6; }
     @media (max-width: 639px) { .mv-b3, .mv-s3, .mv-s4 { display: none; } }
     @media (prefers-reduced-motion: reduce) {
       .mv-blob, .mv-spark, .mv-badge::after, .mv-badge-star, .mv-ico, .mv-dots i, .mv-card::before, .mv-ring-fg { animation: none !important; }
@@ -1531,6 +1570,18 @@
     .hb-chip .xt-mini { width: 18px; height: 21px; }
     .hb-chip .qz-ico { width: 22px; height: 20px; }
     .hb-chip { white-space: nowrap; }
+
+    /* ---------- Админ самбар: утсан дээр бүхэлдээ гүйнэ, табууд дээр наалдана ---------- */
+    @media (max-width: 639px) {
+      #admin-dashboard-modal { padding: 0 !important; }
+      #admin-dashboard-modal > div { display: block; max-width: none; height: 100dvh; max-height: none; border-radius: 0; border: 0;
+        overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      #admin-dashboard-modal .admin-tabs { position: sticky; top: 0; z-index: 6; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+        padding: 8px 12px 0; box-shadow: 0 6px 12px -10px rgba(15, 23, 42, 0.35); }
+      #admin-dashboard-modal .admin-tabs::-webkit-scrollbar { display: none; }
+      #admin-dashboard-modal .admin-tabs > * { flex: 0 0 auto; white-space: nowrap; }
+      #admin-dashboard-modal .admin-content { overflow: visible; padding: 16px 14px calc(48px + env(safe-area-inset-bottom)); }
+    }
     /* Мэдлэгийн сорил: хөдөлгөөнт тоглоомын гар */
     .qz-btn { cursor: pointer; text-decoration: none; white-space: nowrap; }
     .qz-ico { display: block; width: 26px; height: 24px; overflow: visible; }
@@ -2878,13 +2929,14 @@
                 <svg class="mv-badge-star w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 <span>Бидний чиглэл</span>
               </div>
-              <h2 class="mv-quote font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl leading-snug max-w-3xl"><span class="ms-word" style="animation-delay:0.00s">Сургуулийн</span> <span class="ms-word mv-hl" style="animation-delay:0.12s">алсын</span> <span class="ms-word mv-hl" style="animation-delay:0.24s">хараа,</span> <span class="ms-word mv-hl" style="animation-delay:0.36s">эрхэм</span> <span class="ms-word mv-hl" style="animation-delay:0.48s">зорилго</span> <span class="ms-word" style="animation-delay:0.60s">ба</span> <span class="ms-word mv-hl" style="animation-delay:0.72s">уриа</span></h2>
+              <h2 class="mv-quote font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl leading-snug max-w-3xl"><span class="ms-word" style="animation-delay:0.00s">Сургуулийн</span> <span class="ms-word mv-hl" style="animation-delay:0.12s">алсын</span> <span class="ms-word mv-hl" style="animation-delay:0.24s">хараа,</span> <span class="ms-word mv-hl" style="animation-delay:0.48s">зорилго</span> <span class="ms-word" style="animation-delay:0.60s">ба</span> <span class="ms-word mv-hl" style="animation-delay:0.72s">уриа</span></h2>
               <span class="mv-underline" aria-hidden="true"></span>
             </div>
 
             <div id="school-objectives-grid" class="mv-grid3d grid md:grid-cols-3 gap-4 sm:gap-5 mt-8">
             <div class="mv-c3d" style="--i:0"><span class="mv-halo" aria-hidden="true"></span><span class="mv-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <div class="objective-card mv-card mv-indigo">
+                <span class="mv-puffs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="mv-clip" aria-hidden="true"><span class="mv-glow"></span></span>
                 <span class="mv-num" aria-hidden="true">01</span>
                 <div class="mv-row">
@@ -2903,6 +2955,7 @@
             </div>
             <div class="mv-c3d" style="--i:1"><span class="mv-halo" aria-hidden="true"></span><span class="mv-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <div class="objective-card mv-card mv-teal">
+                <span class="mv-puffs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="mv-clip" aria-hidden="true"><span class="mv-glow"></span></span>
                 <span class="mv-num" aria-hidden="true">02</span>
                 <div class="mv-row">
@@ -2912,15 +2965,16 @@
                   </div>
                   <div class="min-w-0">
                     <span class="mv-kicker">02</span>
-                    <h3 class="mv-title">Эрхэм зорилго</h3>
+                    <h3 class="mv-title">Сургуулийн зорилго</h3>
                   </div>
                 </div>
-                <p class="mv-text mv-quote-text">“Хүүхэд бүрт нас сэтгэхүйн онцлогт нь тохирсон суралцах, хөгжих боломжийг адил тэгш олгоно.”</p>
+                <p class="mv-text mv-quote-text mv-goal-text">Суралцагч бүрийн онцлог, хэрэгцээнд тохирсон чанартай ээлжит хичээлээр сурлагын чанараа ахиулж, бие даасан, хариуцлагатай, бусдыг хүндэтгэдэг, зөв дадалтай суралцагчийг хөгжүүлж, мэдлэг чадвар, хандлагад ахиц гаргана.</p>
                 <div class="mv-dots" aria-hidden="true"><i></i><i></i><i></i></div>
               </div>
             </div>
             <div class="mv-c3d" style="--i:2"><span class="mv-halo" aria-hidden="true"></span><span class="mv-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <div class="objective-card mv-card mv-amber">
+                <span class="mv-puffs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="mv-clip" aria-hidden="true"><span class="mv-glow"></span></span>
                 <span class="mv-num" aria-hidden="true">03</span>
                 <div class="mv-row">
@@ -4019,7 +4073,7 @@ service cloud.firestore {
       </div>
 
       <!-- 5 Navigation Tabs -->
-      <div class="flex flex-wrap border-b border-slate-200 bg-slate-50 px-4 sm:px-6 pt-3 gap-1.5 shrink-0">
+      <div class="admin-tabs flex flex-wrap border-b border-slate-200 bg-slate-50 px-4 sm:px-6 pt-3 gap-1.5 shrink-0">
         <button
           onclick="switchAdminTab('tab-schedule')"
           data-tab="tab-schedule"
@@ -4072,7 +4126,7 @@ service cloud.firestore {
       </div>
 
       <!-- Tab Content Area -->
-      <div class="p-6 sm:p-8 overflow-y-auto flex-1">
+      <div class="admin-content p-6 sm:p-8 overflow-y-auto flex-1">
         <!-- TAB 1: SCHEDULE URL -->
         <div id="tab-schedule" class="admin-tab-panel space-y-6">
           <div class="p-5 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border border-purple-100">
@@ -4762,6 +4816,10 @@ service cloud.firestore {
             </select>
             <span id="fb-admin-status" class="text-[11px] font-bold text-slate-500">Хүлээж байна...</span>
           </div>
+          <button type="button" id="fb-img-btn" onclick="downloadFeedbackImage()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer shadow">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-8 8"/></svg>
+            <span>Сүүлийн 30 хоногийнхыг зургаар татах</span>
+          </button>
           <div id="admin-feedback-list" class="space-y-2.5"></div>
         </div>
 
@@ -9196,6 +9254,104 @@ service cloud.firestore {
         </div>`;
       }).join('');
     }
+
+    /* ---- Админ: сүүлийн 30 хоногийн санал хүсэлтийг PNG зургаар татах ---- */
+    function fbWrap(ctx, text, maxW) {
+      const out = [];
+      String(text || '').split(/\r?\n/).forEach((par) => {
+        let line = '';
+        par.split(/\s+/).filter(Boolean).forEach((w0) => {
+          let w = w0;
+          const t = line ? line + ' ' + w : w;
+          if (ctx.measureText(t).width <= maxW) { line = t; return; }
+          if (line) out.push(line);
+          while (ctx.measureText(w).width > maxW) { let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > maxW) k--; out.push(w.slice(0, k)); w = w.slice(k); }
+          line = w;
+        });
+        out.push(line);
+      });
+      while (out.length > 1 && out[out.length - 1] === '') out.pop();
+      return out;
+    }
+    function fbRound(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function fbFmt(ts, withTime) {
+      const d = new Date(ts), z = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '.' + z(d.getMonth() + 1) + '.' + z(d.getDate()) + (withTime ? ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) : '');
+    }
+    async function downloadFeedbackImage() {
+      resetAdminIdleTimer();
+      const now = Date.now(), since = now - 30 * 24 * 3600 * 1000;
+      const rows = adminFeedback.filter((f) => f.ts && f.ts >= since).sort((a, b) => b.ts - a.ts);
+      if (!rows.length) { showToast('Сүүлийн 30 хоногт санал хүсэлт ирээгүй байна.', 'info'); return; }
+      const btn = fbEl('fb-img-btn'); if (btn) btn.disabled = true;
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      const W = 1080, PAD = 56, CW = W - PAD * 2, IN = 30, GAP = 18, MAXH = 4200, F = 'Nunito, "Segoe UI", Arial, sans-serif', HF = 'Montserrat, Nunito, Arial, sans-serif';
+      const CAT = { 'Санал': ['#e0f2fe', '#075985'], 'Хүсэлт': ['#ede9fe', '#5b21b6'], 'Талархал': ['#d1fae5', '#065f46'], 'Гомдол': ['#fef3c7', '#92400e'] };
+      const m = document.createElement('canvas').getContext('2d');
+      const cards = rows.map((f) => {
+        m.font = '600 27px ' + F; const lines = fbWrap(m, f.message, CW - IN * 2);
+        const who = '— ' + (f.name || 'Нэргүй') + (f.contact ? ' • ' + f.contact : '');
+        m.font = '700 22px ' + F; const whoL = fbWrap(m, who, CW - IN * 2);
+        return { f, lines, whoL, h: IN + 40 + 16 + lines.length * 40 + 14 + whoL.length * 30 + IN };
+      });
+      const counts = {}; rows.forEach((f) => { counts[f.category] = (counts[f.category] || 0) + 1; });
+      const HEAD = 300, HEAD2 = 130, FOOT = 90;
+      const pages = []; let cur = { cards: [], h: HEAD };
+      cards.forEach((c) => { if (cur.cards.length && cur.h + c.h + GAP + FOOT > MAXH) { pages.push(cur); cur = { cards: [], h: HEAD2 }; } cur.cards.push(c); cur.h += c.h + GAP; });
+      pages.push(cur);
+      const range = fbFmt(since) + ' – ' + fbFmt(now);
+      const blobs = [];
+      for (let pi = 0; pi < pages.length; pi++) {
+        const pg = pages[pi], H = Math.round(pg.h + FOOT), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const x = cv.getContext('2d');
+        const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef4ff'); bg.addColorStop(1, '#f8fafc'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        let y;
+        if (pi === 0) {
+          const hb = x.createLinearGradient(0, 0, W, 0); hb.addColorStop(0, '#1e3a8a'); hb.addColorStop(1, '#2563eb'); x.fillStyle = hb; x.fillRect(0, 0, W, 210);
+          x.fillStyle = '#fff'; x.font = '800 44px ' + HF; x.fillText('Санал хүсэлт', PAD, 82);
+          x.font = '700 26px ' + F; x.fillStyle = 'rgba(255,255,255,.88)'; x.fillText('Сүүлийн 30 хоног • ' + range, PAD, 128);
+          x.font = '700 22px ' + F; x.fillText('Мандал сумын ЕБ-ын 4-р сургууль', PAD, 170);
+          let cx = PAD; y = 236;
+          const chips = [['Нийт: ' + rows.length, '#1e293b', '#ffffff']].concat(Object.keys(counts).map((k) => [k + ': ' + counts[k], (CAT[k] || ['#e2e8f0', '#334155'])[1], (CAT[k] || ['#e2e8f0', '#334155'])[0]]));
+          x.font = '800 22px ' + F;
+          chips.forEach((ch) => { const w = x.measureText(ch[0]).width + 34; if (cx + w > W - PAD) { cx = PAD; y += 50; } x.fillStyle = ch[2]; fbRound(x, cx, y, w, 40, 20); x.fill(); x.strokeStyle = 'rgba(15,23,42,.08)'; x.stroke(); x.fillStyle = ch[1]; x.fillText(ch[0], cx + 17, y + 28); cx += w + 10; });
+          y = HEAD;
+        } else {
+          x.fillStyle = '#1e3a8a'; x.fillRect(0, 0, W, 96);
+          x.fillStyle = '#fff'; x.font = '800 30px ' + HF; x.fillText('Санал хүсэлт • ' + range, PAD, 60);
+          y = HEAD2;
+        }
+        pg.cards.forEach((c) => {
+          const f = c.f, cc = CAT[f.category] || ['#e2e8f0', '#334155'];
+          x.save(); x.shadowColor = 'rgba(15,23,42,.10)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#fff'; fbRound(x, PAD, y, CW, c.h, 22); x.fill(); x.restore();
+          x.fillStyle = cc[1]; fbRound(x, PAD, y, 8, c.h, 4); x.fill();
+          let yy = y + IN;
+          x.font = '800 21px ' + F; const cw = x.measureText(f.category).width + 30;
+          x.fillStyle = cc[0]; fbRound(x, PAD + IN, yy, cw, 36, 18); x.fill(); x.fillStyle = cc[1]; x.fillText(f.category, PAD + IN + 15, yy + 25);
+          x.font = '700 21px ' + F; x.fillStyle = '#64748b'; x.fillText(fbFmt(f.ts, true) + (f.read ? '' : '  • шинэ'), PAD + IN + cw + 14, yy + 25);
+          yy += 40 + 16;
+          x.font = '600 27px ' + F; x.fillStyle = '#0f172a'; c.lines.forEach((ln) => { yy += 32; x.fillText(ln, PAD + IN, yy); yy += 8; });
+          yy += 14; x.font = '700 22px ' + F; x.fillStyle = '#0f766e'; c.whoL.forEach((ln) => { yy += 24; x.fillText(ln, PAD + IN, yy); yy += 6; });
+          y += c.h + GAP;
+        });
+        x.font = '700 20px ' + F; x.fillStyle = '#94a3b8';
+        x.fillText('Татсан: ' + fbFmt(now, true) + (pages.length > 1 ? '   •   Хуудас ' + (pi + 1) + ' / ' + pages.length : ''), PAD, H - 38);
+        blobs.push(await new Promise((res) => cv.toBlob(res, 'image/png')));
+      }
+      const stamp = fbFmt(now).replace(/\./g, '-');
+      blobs.forEach((b, i) => setTimeout(() => {
+        if (!b) return;
+        const u = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = u; a.download = 'sanal-huselt-30-honog_' + stamp + (blobs.length > 1 ? '_' + (i + 1) : '') + '.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+      }, i * 600));
+      if (btn) btn.disabled = false;
+      showToast(rows.length + ' санал хүсэлтийг ' + (blobs.length > 1 ? blobs.length + ' зургаар' : 'зургаар') + ' татлаа.', 'success');
+    }
+    window.downloadFeedbackImage = downloadFeedbackImage;
     async function toggleFeedbackRead(id, read) {
       resetAdminIdleTimer();
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(id))) return;
