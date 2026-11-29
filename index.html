@@ -745,6 +745,22 @@
     .evc-empty { padding: 28px 16px; border-radius: 18px; border: 1px dashed #d8dee9; background: rgba(255, 255, 255, 0.75); text-align: center; color: #64748b; font-size: 13.5px; font-weight: 700; }
     .evc-empty b { display: block; margin-bottom: 4px; color: #334155; font-size: 15px; }
     @media (min-width: 1024px) { .evc-agenda { max-height: 400px; padding-right: 6px; } }
+    /* утас/таблет: үйл ажиллагаа хажуу тийш гүйнэ */
+    .evc-agenda.evc-h { flex-direction: row; align-items: flex-start; max-height: none; overflow-x: auto; overflow-y: hidden; gap: 12px; padding: 4px 2px 10px; overscroll-behavior-x: contain;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 26px), transparent 100%); }
+    .evc-h .evc-set { flex-direction: row; align-items: flex-start; gap: 12px; flex-shrink: 0; }
+    .evc-h .evc-group { flex: 0 0 auto; width: 260px; display: flex; flex-direction: column; gap: 8px; }
+    .evc-h .evc-date { position: static; display: flex; align-items: baseline; gap: 6px; text-align: left; padding: 0 2px; }
+    .evc-h .evc-date .dn { font-size: 22px; }
+    .evc-h .evc-date .mo, .evc-h .evc-date .wd { display: inline; margin: 0; font-size: 12px; }
+    .evc-h .evc-list { gap: 8px; }
+    .evc-h .evc-rel { position: absolute; }
+    .evc-h .evc-group { position: relative; }
+    .evc-h .evc-rel { top: 2px; right: 2px; margin: 0; }
+    .evc-h .evc-ev { min-height: 92px; }
+    @media (hover: hover) and (pointer: fine) { .evc-agenda.evc-h { cursor: grab; } }
+    @media (max-width: 400px) { .evc-h .evc-group { width: 236px; } }
+
     @media (max-width: 400px) { .evc-group { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .evc-date .dn { font-size: 22px; } .evc-ev { padding: 11px 12px 11px 14px; gap: 10px; } .evc-time { min-width: 44px; font-size: 12.5px; } }
 
     /* Ultra-lightweight GPU-only shimmer for navbar logo */
@@ -8112,9 +8128,11 @@ service cloud.firestore {
     }
     function evcTodayIso() { const t = new Date(); return formatDateISO(t.getFullYear(), t.getMonth(), t.getDate()); }
     function evcRel(iso, todayIso) {
-      const d = (Date.parse(iso + 'T00:00:00') - Date.parse(todayIso + 'T00:00:00')) / 86400000;
-      if (d === 0) return 'Өнөөдөр'; if (d === 1) return 'Маргааш'; if (d === -1) return 'Өчигдөр';
-      if (d > 1) return d + ' хоногийн дараа'; return Math.abs(d) + ' хоногийн өмнө';
+      const p1 = iso.split('-').map(Number), p0 = todayIso.split('-').map(Number);
+      const d = Math.round((Date.UTC(p1[0], p1[1] - 1, p1[2]) - Date.UTC(p0[0], p0[1] - 1, p0[2])) / 86400000);
+      if (!isFinite(d) || d < 0) return ''; // болоод өнгөрсөн бол бичиг гаргахгүй
+      if (d === 0) return 'Өнөөдөр'; if (d === 1) return 'Маргааш';
+      return d + ' хоногийн дараа';
     }
     function goCalendarToday() { const t = new Date(); calYear = t.getFullYear(); calMonth = t.getMonth(); selectedCalDate = null; evcShowAll = false; renderMiniCalendar(); renderHorizontalEvents(); }
     function toggleAgendaAll() { evcShowAll = !evcShowAll; renderHorizontalEvents(); }
@@ -8175,7 +8193,7 @@ service cloud.firestore {
         emptyMsg = ['Энэ сард үйл ажиллагаа алга', 'Өөр сар сонгож үзнэ үү.'];
         if (resetBtn) resetBtn.classList.remove('hidden');
       }
-      box.dataset.loop = '0'; box.scrollTop = 0; evcFlow.holdUntil = performance.now() + 2500;
+      box.dataset.loop = '0'; box.classList.toggle('evc-h', evcIsH()); box.scrollTop = 0; box.scrollLeft = 0; evcFlow.holdUntil = performance.now() + 2500;
       if (!disp.length) { box.innerHTML = `<div class="evc-empty"><b>${emptyMsg[0]}</b>${emptyMsg[1]}</div>`; return; }
       const total = disp.length;
       if (limit && total > limit) disp = disp.slice(0, limit);
@@ -8196,7 +8214,7 @@ service cloud.firestore {
         }).join('');
         return `<div class="evc-group${isToday ? ' is-today' : ''}${isPast ? ' evc-past' : ''}">
             <div class="evc-date"><span class="dn">${+p[2]}</span><span class="mo">${MONGOLIAN_SHORT_MONTHS[+p[1] - 1]}</span><span class="wd">${EVC_WD[dow]}</span></div>
-            <div class="evc-list"><div class="evc-rel"><b>${evcRel(g.date, todayIso)}</b></div>${evs}</div>
+            <div class="evc-list">${evcRel(g.date, todayIso) ? `<div class="evc-rel"><b>${evcRel(g.date, todayIso)}</b></div>` : ''}${evs}</div>
           </div>`;
       }).join('');
       box.innerHTML = `<div class="evc-set">${html}</div>`;
@@ -8204,7 +8222,8 @@ service cloud.firestore {
       requestAnimationFrame(() => {
         const set = box.querySelector('.evc-set');
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (set && !reduce && set.offsetHeight > box.clientHeight + 20) {
+        const over = box.classList.contains('evc-h') ? set.offsetWidth > box.clientWidth + 20 : set.offsetHeight > box.clientHeight + 20;
+        if (set && !reduce && over) {
           box.insertAdjacentHTML('beforeend', `<div class="evc-set" aria-hidden="true">${html}</div>`);
           box.dataset.loop = '1';
         }
@@ -8212,12 +8231,15 @@ service cloud.firestore {
       });
     }
     const evcFlow = { raf: 0, paused: false, resumeT: 0, inView: false, acc: 0, last: 0, bound: false, holdUntil: 0, vel: 0 };
+    function evcIsH() { return !!(window.matchMedia && window.matchMedia('(max-width: 1023px)').matches); }
+    function evcPos(box, v) { const k = box.classList.contains('evc-h') ? 'scrollLeft' : 'scrollTop'; if (v === undefined) return box[k]; box[k] = v; }
     function evcWrap(box) {
       if (box.dataset.loop !== '1') return;
       const set = box.querySelector('.evc-set'); if (!set) return;
-      const dist = set.offsetHeight + 12;
+      const dist = (box.classList.contains('evc-h') ? set.offsetWidth : set.offsetHeight) + 12;
       /* тогтвортой муж [1, dist+1): хоёр тийшээ төгсгөлгүй гүйлгэгдэнэ */
-      if (box.scrollTop >= dist + 1) box.scrollTop -= dist; else if (box.scrollTop < 1) box.scrollTop += dist;
+      const v = evcPos(box);
+      if (v >= dist + 1) evcPos(box, v - dist); else if (v < 1) evcPos(box, v + dist);
     }
     function evcSetupFlow() {
       const box = document.getElementById('events-agenda'); if (!box) return;
@@ -8235,16 +8257,17 @@ service cloud.firestore {
         let drag = null;
         box.addEventListener('pointerdown', (e) => {
           if (e.pointerType !== 'mouse' || e.button !== 0) return;
-          drag = { y: e.clientY, st: box.scrollTop, lastY: e.clientY, lastT: performance.now(), v: 0, moved: 0 };
+          const hz = box.classList.contains('evc-h');
+          drag = { hz, lastY: hz ? e.clientX : e.clientY, lastT: performance.now(), v: 0, moved: 0 };
           evcFlow.vel = 0; pause();
         });
         window.addEventListener('pointermove', (e) => {
           if (!drag) return;
-          const now = performance.now(), dy = e.clientY - drag.lastY, dt = Math.max(8, now - drag.lastT);
+          const cur = drag.hz ? e.clientX : e.clientY, now = performance.now(), dy = cur - drag.lastY, dt = Math.max(8, now - drag.lastT);
           drag.moved += Math.abs(dy);
           if (drag.moved > 4) { box.classList.add('evc-dragging'); e.preventDefault(); }
-          box.scrollTop -= dy; evcWrap(box);
-          drag.v = drag.v * 0.6 + (-dy / dt) * 0.4; drag.lastY = e.clientY; drag.lastT = now;
+          evcPos(box, evcPos(box) - dy); evcWrap(box);
+          drag.v = drag.v * 0.6 + (-dy / dt) * 0.4; drag.lastY = cur; drag.lastT = now;
         });
         window.addEventListener('pointerup', () => {
           if (!drag) return;
@@ -8260,6 +8283,7 @@ service cloud.firestore {
       }
       evcKick();
     }
+    if (window.matchMedia) { const mq = window.matchMedia('(max-width: 1023px)'); const f = () => { try { renderHorizontalEvents(); } catch (e) {} }; mq.addEventListener ? mq.addEventListener('change', f) : mq.addListener(f); }
     function evcKick() { if (!evcFlow.raf) { evcFlow.last = performance.now(); evcFlow.raf = requestAnimationFrame(evcStep); } }
     function evcStep(t) {
       evcFlow.raf = 0;
@@ -8269,10 +8293,10 @@ service cloud.firestore {
       if (Math.abs(evcFlow.vel) > 0.02) {
         /* чирж шидсэний дараах инерц */
         evcFlow.acc += evcFlow.vel * dt; evcFlow.vel *= Math.pow(0.94, dt / 16);
-        const st2 = Math.trunc(evcFlow.acc); if (st2) { box.scrollTop += st2; evcFlow.acc -= st2; }
+        const st2 = Math.trunc(evcFlow.acc); if (st2) { evcPos(box, evcPos(box) + st2); evcFlow.acc -= st2; }
       } else if (!evcFlow.paused && t > evcFlow.holdUntil) {
-        evcFlow.acc += dt * 0.024; // ~24px/сек
-        if (evcFlow.acc >= 1) { const st = Math.floor(evcFlow.acc); box.scrollTop += st; evcFlow.acc -= st; }
+        evcFlow.acc += dt * (box.classList.contains('evc-h') ? 0.032 : 0.024); // ~32 / 24 px/сек
+        if (evcFlow.acc >= 1) { const st = Math.floor(evcFlow.acc); evcPos(box, evcPos(box) + st); evcFlow.acc -= st; }
       }
       evcWrap(box);
       evcFlow.raf = requestAnimationFrame(evcStep);
