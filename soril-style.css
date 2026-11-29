@@ -428,3 +428,9 @@ body.in-game .site-home { display: none; }
 
 /* v8: Нүүр хуудас руу буцах — жижиг байшин */
 .site-home { width: 44px; height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; font-size: 20px; }
+
+/* v9: Шилдэг 3-ын дундаж хугацаа, татгалзсан тэмдэглэл */
+.t3-t { margin-top: 2px; font-size: 11px; font-weight: 800; color: #c7d2fe; background: rgba(255,255,255,.08); border-radius: 999px; padding: 1px 7px; }
+.pod .pt { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 800; color: #c7d2fe; background: rgba(255,255,255,.08); border-radius: 999px; padding: 2px 8px; }
+.note.reject { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.55); color: #fecaca; text-align: left; line-height: 1.45; }
+@media (max-height: 760px) { .t3-t { font-size: 10.5px; } }

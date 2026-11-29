@@ -258,8 +258,8 @@
     row.innerHTML = [[1, '🥈', 'p2'], [0, '🥇', 'p1'], [2, '🥉', 'p3']].map(([i, m, cls]) => {
       const e = board[i];
       return e
-        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span></span>`
-        : `<span class="t3 ${cls} empty"><span class="t3-m">${m}</span><span class="t3-n">Чи байж болно!</span><span class="t3-c">&nbsp;</span><span class="t3-s">—</span></span>`;
+        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span><span class="t3-t">⏱ ${(e.avgMs / 1000).toFixed(1)}с</span></span>`
+        : `<span class="t3 ${cls} empty"><span class="t3-m">${m}</span><span class="t3-n">Чи байж болно!</span><span class="t3-c">&nbsp;</span><span class="t3-s">—</span><span class="t3-t">&nbsp;</span></span>`;
     }).join('');
   }
 
@@ -275,7 +275,7 @@
     const top = [list[1], list[0], list[2]];
     $('#podium').innerHTML = list.length ? top.map((e, i) => {
       const p = [2, 1, 3][i];
-      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span></div>` : '<div></div>';
+      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pt">⏱ ${(e.avgMs / 1000).toFixed(1)}с</span></div>` : '<div></div>';
     }).join('') : '';
     $('#lb-list').innerHTML = list.slice(3).map((e) =>
       `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${e.correct} зөв · ${(e.avgMs / 1000).toFixed(1)}с</small></span><span class="sc">${fmt(e.score)}</span></li>`
@@ -616,6 +616,7 @@
     const note = $('#res-note');
     note.hidden = !r.note;
     note.textContent = r.note || '';
+    note.classList.toggle('reject', !!(r.note && r.note.startsWith('🚫')));
 
     const prevBest = Number(store.get('soril-best', '0'));
     if (r.score > prevBest) store.set('soril-best', String(r.score));
