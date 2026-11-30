@@ -133,6 +133,7 @@
     if (s.matchId !== G.matchId) return;
     const mi = s.me - 1, oi = 1 - mi;
     G.me = s.me; G.phase = s.phase;
+    if (s.opp && s.opp.name !== '?') G.opp = s.opp; else if (G.opp) s.opp = G.opp;
     $('#dg-me-av').textContent = initial(s.myName); $('#dg-me-name').textContent = s.myName; $('#dg-me-class').textContent = s.myClass;
     $('#dg-op-av').textContent = initial(s.opp.name); $('#dg-op-name').textContent = s.opp.name; $('#dg-op-class').textContent = s.opp.class;
     $('#dg-me-score').textContent = s.s[mi]; $('#dg-op-score').textContent = s.s[oi];
@@ -257,10 +258,16 @@
 
   // Эможи
   function floatEmoji(em, side) {
+    const src = $(side === 'me' ? '#dg-me-name' : '#dg-op-name');
+    const r = (src.offsetParent ? src : $(side === 'me' ? '#dg-me-bar' : '#dg-op-bar')).getBoundingClientRect();
     const el = document.createElement('span');
     el.className = 'f-emoji ' + side; el.textContent = em;
-    el.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+    el.style.left = Math.round(r.left + Math.min(r.width, 120) / 2) + 'px';
+    el.style.top = Math.round(r.top + r.height / 2) + 'px';
+    el.style.setProperty('--dx', (Math.random() * 70 - 35) + 'px');
     $('#dg-emoji-layer').appendChild(el);
+    const bar = $(side === 'me' ? '#dg-me-bar' : '#dg-op-bar');
+    bar.classList.remove('emo'); void bar.offsetWidth; bar.classList.add('emo');
     setTimeout(() => el.remove(), 2200);
   }
   let lastEmoji = 0;
@@ -284,6 +291,13 @@
     }
   });
   window.addEventListener('resize', () => { if (G && G.text) paintQ(); });
+  window.addEventListener('pagehide', () => {
+    if (!G || !tok()) return;
+    const C = window.SORIL_CONFIG || {}, key = C.SUPABASE_KEY;
+    const hd = { 'content-type': 'application/json', apikey: key };
+    if (key && !/^sb_/.test(key)) hd.Authorization = 'Bearer ' + key;
+    try { fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/duel_quit', { method: 'POST', keepalive: true, headers: hd, body: JSON.stringify({ p_token: tok() }) }); } catch {}
+  });
 
   $('#dg-quit').addEventListener('click', async () => {
     if (!G) return;
@@ -297,17 +311,26 @@
   // ───── Үр дүн ─────
   function endGame(s, msg) {
     if (!G) return;
+    if (s && (s.ended === 'left' || s.ended === 'quit') && s.winner === s.me && !G.leftShown) {
+      G.leftShown = true; G.phase = 'finished'; clearTimeout(G.timer); cancelAnimationFrame(G.raf); lockOptions();
+      const cd = $('#dg-count'); cd.hidden = false; cd.dataset.n = '';
+      cd.classList.add('left'); cd.innerHTML = '<div class="left-card"><b class="left-ic">🚪</b><p>Өрсөлдөгч тоглоомноос гарлаа</p><small>Та ялагч боллоо 🏆</small></div>';
+      Sound.gameOver(); vibrate([80, 60, 80]);
+      setTimeout(() => endGame(s), 2200);
+      return;
+    }
     const g = G; G = null;
+    if (s && g.opp && (!s.opp || s.opp.name === '?')) s.opp = g.opp;
     clearTimeout(g.timer); cancelAnimationFrame(g.raf);
     Sound.stopMusic();
-    $('#dg-count').hidden = true;
+    $('#dg-count').hidden = true; $('#dg-count').classList.remove('left');
     if (!s) { toast(msg || 'Тулаан дууслаа.', true); rejoin().then(() => show('home')); return; }
     const mi = s.me - 1, oi = 1 - mi;
     const win = s.winner === s.me, tie = s.winner === 0;
     $('#dr-banner').textContent = tie ? '🤝' : win ? '🏆' : '💪';
     $('#dr-title').textContent = tie ? 'Тэнцлээ!' : win ? 'Та яллаа!' : 'Энэ удаа ялагдлаа';
     $('#dr-title').className = 'res-title ' + (tie ? '' : win ? 'win' : 'lose');
-    $('#dr-reason').textContent = s.ended === 'left' ? (win ? 'Өрсөлдөгч холболтоо тасалсан' : 'Та холболтоо тасалсан') : s.ended === 'quit' ? (win ? 'Өрсөлдөгч тулаанаас гарсан' : 'Та тулаанаас гарсан') : '20 асуулт дууслаа';
+    $('#dr-reason').textContent = s.ended === 'left' || s.ended === 'quit' ? (win ? '🚪 Өрсөлдөгч тоглоомноос гарлаа — та ялагч боллоо' : s.ended === 'left' ? 'Та холболтоо тасалсан' : 'Та тулаанаас гарсан') : '20 асуулт дууслаа';
     $('#dr-me-av').textContent = initial(s.myName); $('#dr-me-name').textContent = s.myName; $('#dr-me-score').textContent = s.s[mi];
     $('#dr-op-av').textContent = initial(s.opp.name); $('#dr-op-name').textContent = s.opp.name; $('#dr-op-score').textContent = s.s[oi];
     const sum = (m) => { const c = (k) => m.filter((x) => x === k).length; return `🟩${c('G')} 🟨${c('Y')} 🟥${c('R')}`; };

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Unbounded:wght@600;800&display=swap&subset=cyrillic" rel="stylesheet" />
-  <link rel="stylesheet" href="soril-style.css?v=15" />
+  <link rel="stylesheet" href="soril-style.css?v=16" />
 </head>
 <body>
   <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><div class="grid"></div></div>
@@ -78,12 +78,12 @@
     <!-- ═════════ ТОП 100 ═════════ -->
     <section id="leaderboard" class="screen" data-nav="leaderboard">
       <div class="page lb-page">
-        <div class="page-head">
+        <div class="page-head lb-head">
           <h1>🏆 Топ 100</h1>
+          <div class="season-tabs" id="season-tabs"><button class="on" data-season="2">Улирал 2</button><button data-season="1">Улирал 1</button></div>
           <button class="icon-btn" id="lb-refresh" title="Шинэчлэх" aria-label="Шинэчлэх">↻</button>
         </div>
         <div id="lb-stats" class="lb-stats"></div>
-        <div class="season-tabs" id="season-tabs"><button class="on" data-season="2">🔥 Улирал 2</button><button data-season="1">📜 Улирал 1</button></div>
         <div id="podium" class="podium"></div>
         <div class="lb-scroll"><ol id="lb-list" class="lb-list"></ol></div>
         <p id="lb-empty" class="muted center" hidden>2-р улирал дөнгөж эхэллээ. Анхны байрыг эзлээрэй! 🚀</p>
@@ -139,18 +139,21 @@
     <!-- ═════════ ХАЛЗ ТУЛААН: ТОГЛОЛТ ═════════ -->
     <section id="duel-game" class="screen">
       <div class="game duel">
-        <header class="vs-bar">
-          <div class="vs-p me"><span class="av" id="dg-me-av">?</span><div><b id="dg-me-name"></b><small id="dg-me-class"></small></div><strong id="dg-me-score">0</strong></div>
-          <div class="vs-mid"><span class="vs">VS</span><small id="dg-qno">1/20</small><button class="dg-quit" id="dg-quit" type="button" aria-label="Тулаанаас гарах">✕ Гарах</button></div>
-          <div class="vs-p opp"><strong id="dg-op-score">0</strong><div><b id="dg-op-name"></b><small id="dg-op-class"></small></div><span class="av" id="dg-op-av">?</span></div>
-        </header>
-        <div class="marks"><div class="mrow" id="dg-marks-me"></div><div class="mrow" id="dg-marks-op"></div></div>
-        <div class="timebar" id="dg-timebar"><div id="dg-timefill"></div><span id="dg-timenum">15</span></div>
-        <div class="g-meta">
-          <span id="dg-cat" class="cat-pill"><i id="dg-cat-ic" class="shine">📘</i><span id="dg-cat-name">Хичээл</span></span>
-          <span class="q-no">№ <b id="dg-qnum">1</b><em class="qm" id="dg-qm-me"></em><em class="qm" id="dg-qm-op"></em></span>
+        <div class="pl-bar opp" id="dg-op-bar">
+          <span class="av" id="dg-op-av">?</span>
+          <div class="pl-info"><div class="pl-name"><b id="dg-op-name"></b><small id="dg-op-class"></small></div><div class="mrow" id="dg-marks-op"></div></div>
+          <strong id="dg-op-score">0</strong>
+        </div>
+        <div class="dg-row">
+          <button class="dg-quit" id="dg-quit" type="button" aria-label="Тулаанаас гарах">✕</button>
+          <div class="timebar" id="dg-timebar"><div id="dg-timefill"></div><span id="dg-timenum">15</span></div>
+          <small class="dg-qno" id="dg-qno">1/20</small>
         </div>
         <div class="q-card" id="dg-qcard">
+          <div class="g-meta q-top">
+            <span id="dg-cat" class="cat-pill"><i id="dg-cat-ic">📘</i><span id="dg-cat-name">Хичээл</span></span>
+            <span class="q-no">№ <b id="dg-qnum">1</b><em class="qm" id="dg-qm-me"></em><em class="qm" id="dg-qm-op"></em></span>
+          </div>
           <canvas id="dg-canvas" aria-label="Асуулт"></canvas>
           <div class="opp-state" id="dg-opp-state"></div>
         </div>
@@ -159,6 +162,11 @@
           <button class="opt" data-i="1"><span class="key">B</span><canvas></canvas></button>
           <button class="opt" data-i="2"><span class="key">C</span><canvas></canvas></button>
           <button class="opt" data-i="3"><span class="key">D</span><canvas></canvas></button>
+        </div>
+        <div class="pl-bar me" id="dg-me-bar">
+          <span class="av" id="dg-me-av">?</span>
+          <div class="pl-info"><div class="pl-name"><b id="dg-me-name"></b><small id="dg-me-class"></small></div><div class="mrow" id="dg-marks-me"></div></div>
+          <strong id="dg-me-score">0</strong>
         </div>
         <div class="emoji-bar" id="dg-emojis"><button>😂</button><button>👍</button><button>🔥</button><button>😮</button><button>😭</button><button>😎</button><button>🤯</button><button>👏</button></div>
         <div class="emoji-layer" id="dg-emoji-layer"></div>
@@ -296,7 +304,7 @@
   <div id="online-sheet" class="sheet" hidden>
     <div class="sheet-panel">
       <span class="sheet-grip"></span>
-      <h2>🟢 Онлайн тоглогчид <span id="on-count" class="on-count">0</span></h2>
+      <div class="sheet-head"><h2>🟢 Онлайн тоглогчид <span id="on-count" class="on-count">0</span></h2><button class="sheet-x" id="on-close" type="button" aria-label="Хаах">✕</button></div>
       <div id="on-list" class="on-list"></div>
     </div>
   </div>
@@ -323,9 +331,9 @@
   <a id="site-home" class="site-home" href="index.html" aria-label="Сайтын нүүр хуудас руу буцах" title="Нүүр хуудас">🏠</a>
   <button id="sound-btn" class="sound-btn" aria-label="Дуу">🔊</button>
   <div id="toast" class="toast" role="status"></div>
-  <script src="soril-config.js?v=15"></script>
-  <script src="soril-news.js?v=15"></script>
-  <script src="soril-app.js?v=15"></script>
-  <script src="soril-duel.js?v=15"></script>
+  <script src="soril-config.js?v=16"></script>
+  <script src="soril-news.js?v=16"></script>
+  <script src="soril-app.js?v=16"></script>
+  <script src="soril-duel.js?v=16"></script>
 </body>
 </html>

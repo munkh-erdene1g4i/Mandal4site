@@ -141,6 +141,7 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // Давтан дуудахад аюулгүй функцууд (төлөв өөрчлөхгүй) — сүлжээ тасарвал автоматаар дахин оролдоно
+  try { if (configured) { const l = document.createElement('link'); l.rel = 'preconnect'; l.href = new URL(CFG.SUPABASE_URL).origin; l.crossOrigin = ''; document.head.appendChild(l); } } catch {}
   const SAFE_RETRY = { game_meta: 2, get_leaderboard: 2, game_result: 3 };
   async function rpcOnce(fn, args) {
     if (!configured) throw new Error('config.js дотор Supabase-ийн URL болон түлхүүрээ оруулна уу.');
@@ -225,11 +226,12 @@
   }
   function openOnline() {
     if (!Presence.me) return openProfile(true);
-    const sh = $('#online-sheet'); renderOnline(Presence.last); sh.hidden = false; Presence.fast(true);
+    const sh = $('#online-sheet'); renderOnline(Presence.last && !Presence.last.lite ? Presence.last : null); sh.hidden = false; Presence.fast(true);
     requestAnimationFrame(() => sh.classList.add('open'));
   }
   function closeOnline() { const sh = $('#online-sheet'); if (sh.hidden) return; sh.classList.remove('open'); Presence.fast(false); setTimeout(() => (sh.hidden = true), 250); }
   $('#online-sheet').addEventListener('click', (e) => { if (e.target.id === 'online-sheet') closeOnline(); });
+  $('#on-close').addEventListener('click', closeOnline);
   $('#mode-solo').addEventListener('click', () => { closeSheet(); startGame(); });
   $('#mode-duel').addEventListener('click', () => { closeSheet(); if (window.SorilDuel) window.SorilDuel.open(); });
 
@@ -393,14 +395,16 @@
       restart(); return r;
     }
     async function ping() {
-      if (!me || busy) return;
+      if (!me || busy || (state && state.inFlight)) return;   // хариулт илгээж байх зуур сүлжээг чөлөөтэй үлдээнэ
       busy = true;
       try { last = await rpc('duel_ping', { p_token: me.token, p_mode: mode() }); subs.forEach((f) => { try { f(last); } catch (e) { console.error(e); } }); }
       catch (e) {
         if (/Холболт тасарсан/.test(e.message)) { const n = me ? me.name : store.get('soril-name'), c = me ? me.class : store.get('soril-class'); me = null; try { await join(n, c); } catch {} }
       } finally { busy = false; }
     }
-    function restart() { clearInterval(timer); timer = setInterval(ping, fastMode ? 2000 : 4000); ping(); }
+    // Тоглолтын үед 8с, нүүрэнд 4с, лобби/жагсаалт нээлттэй үед 2с тутам
+    function loop() { clearTimeout(timer); timer = setTimeout(async () => { await ping(); loop(); }, fastMode ? 2000 : mode() === 'solo' ? 8000 : 4000); }
+    function restart() { loop(); ping(); }
     return {
       join, ping, mode,
       get me() { return me; }, set me(v) { me = v; },
@@ -413,6 +417,7 @@
 
   // Нүүр дээрх "👤 нэр" ба "🟢 N онлайн"
   Presence.on((r) => {
+    if (r.lite) return;
     $('#who-name').textContent = `${r.me.name} · ${r.me.class}`;
     $('#who-count').textContent = (r.online || []).length + 1;
   });
@@ -470,7 +475,7 @@
   });
   $('#who-me').addEventListener('click', () => openProfile(true));
   $('#who-on').addEventListener('click', openOnline);
-  Presence.on((r) => { if (!$('#online-sheet').hidden) renderOnline(r); });
+  Presence.on((r) => { if (!r.lite && !$('#online-sheet').hidden) renderOnline(r); });
   (function intro() {
     const src = document.querySelector('.hero .book');
     if (src) $('#intro-book').appendChild(src.cloneNode(true));
@@ -734,6 +739,7 @@
     if (choice >= 0) $$('#options .opt')[choice].classList.add('pending');
     let r;
     state.inFlight = true;
+    const slowT = setTimeout(() => { if (state && state.inFlight) $('#game').classList.add('slow-net'); }, 900);
     try {
       try { r = await rpcOnce('submit_answer', { p_session: state.id, p_choice: choice }); }
       catch (e1) {
@@ -744,7 +750,7 @@
       if (!state) return;
     }
     catch (e) { setTimeout(() => recover(e.network ? 'Холболт тасарлаа, сэргээж байна…' : e.message), 600); return; }
-    finally { $$('#options .opt').forEach((b) => b.classList.remove('pending')); if (state) { state.inFlight = false; state.idleSince = Date.now(); } }
+    finally { clearTimeout(slowT); $('#game').classList.remove('slow-net'); $$('#options .opt').forEach((b) => b.classList.remove('pending')); if (state) { state.inFlight = false; state.idleSince = Date.now(); } }
     if (state) state.score = r.score;
     if (r.next && !r.next.done) {
       // Дараагийн асуулт хариутай хамт ирсэн — урьдчилан тайлна
