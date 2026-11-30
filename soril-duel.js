@@ -24,7 +24,6 @@
     $('#d-me-av').textContent = initial(P.me.name);
     $('#d-me-name').textContent = P.me.name;
     $('#d-me-class').textContent = P.me.class + ' анги';
-    $('#d-code-show').hidden = true; $('#d-code-row').hidden = false;
     $('#d-out').hidden = true;
     searchStart = Date.now();
     lobbyOn = true;
@@ -47,8 +46,8 @@
     }).join('') || '<p class="muted small d-empty">Одоогоор өөр хэн ч онлайн алга.</p>';
     const st = $('#d-status');
     if (idle.length) { st.className = 'radar-card found'; $('#d-status-text').textContent = `🟢 ${idle.length} тоглогч тулалдахад бэлэн — хүсэлт илгээгээрэй!`; }
-    else if (list.length) { st.className = 'radar-card'; $('#d-status-text').textContent = `🎯 ${list.length} хүн тоглож байна. Дуусахыг нь хүлээх эсвэл найздаа код өгөөрэй.`; }
-    else if (Date.now() - searchStart > 45000) { st.className = 'radar-card none'; $('#d-status-text').textContent = '😕 Онлайн тоглогч олдсонгүй. Түр хүлээх эсвэл найздаа код өгөөрэй.'; }
+    else if (list.length) { st.className = 'radar-card'; $('#d-status-text').textContent = `🎯 ${list.length} хүн тоглож байна. Тоглолт нь дуусмагц хүсэлт илгээх боломжтой.`; }
+    else if (Date.now() - searchStart > 45000) { st.className = 'radar-card none'; $('#d-status-text').textContent = '😕 Онлайн тоглогч олдсонгүй. Түр хүлээгээд дахин шалгаарай.'; }
     else { st.className = 'radar-card'; $('#d-status-text').textContent = '🔍 Тоглогч хайж байна…'; }
 
     const o = r.outgoing, out = $('#d-out');
@@ -59,8 +58,6 @@
       out.hidden = false; out.className = 'd-out bad'; out.innerHTML = `❌ <b>${esc(o.to)}</b> хүсэлтийг татгалзлаа.`;
     } else out.hidden = true;
 
-    if (r.me && r.me.code) { $('#d-code').textContent = r.me.code; $('#d-code-show').hidden = false; $('#d-code-row').hidden = true; }
-    else { $('#d-code-show').hidden = true; $('#d-code-row').hidden = false; }
   }
 
   $('#d-list').addEventListener('click', async (e) => {
@@ -73,24 +70,6 @@
   });
   document.addEventListener('click', async (e) => {
     if (e.target.id === 'd-out-cancel' && tok()) { try { await rpc('duel_cancel', { p_token: tok() }); } catch {} P.ping(); }
-  });
-  $('#d-code-host').addEventListener('click', async () => {
-    if (!tok()) return;
-    try { const r = await rpc('duel_host_code', { p_token: tok() }); $('#d-code').textContent = r.code; $('#d-code-show').hidden = false; $('#d-code-row').hidden = true; }
-    catch (ex) { toast(ex.message, true); }
-  });
-  $('#d-code-cancel').addEventListener('click', async () => {
-    if (!tok()) return;
-    try { await rpc('duel_cancel', { p_token: tok() }); } catch {}
-    $('#d-code-show').hidden = true; $('#d-code-row').hidden = false;
-  });
-  $('#d-code-in').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
-  $('#d-code-join').addEventListener('click', async () => {
-    const code = $('#d-code-in').value.trim();
-    if (!/^\d{4}$/.test(code)) { toast('4 оронтой кодоо оруулна уу.', true); return; }
-    if (!tok()) return;
-    try { const r = await rpc('duel_join_code', { p_token: tok(), p_code: code }); startGame(r.matchId); }
-    catch (ex) { toast(ex.message, true); }
   });
   $('#duel-exit').addEventListener('click', async () => {
     if (tok()) { try { await rpc('duel_cancel', { p_token: tok() }); } catch {} }

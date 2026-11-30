@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Unbounded:wght@600;800&display=swap&subset=cyrillic" rel="stylesheet" />
-  <link rel="stylesheet" href="soril-style.css?v=14" />
+  <link rel="stylesheet" href="soril-style.css?v=15" />
 </head>
 <body>
   <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><div class="grid"></div></div>
@@ -30,7 +30,7 @@
             <p id="school-name" class="school-name" hidden></p>
             <h1 class="title">Мэдлэгийн <span class="grad">Сорил</span></h1>
             <span class="season shine">✦ УЛИРАЛ 2 ✦</span>
-            <div class="who"><button class="who-me" id="who-me" type="button">👤 <b id="who-name">Нэвтрэх</b></button><button class="who-on" data-go="duel-online" type="button">🟢 <b id="who-count">0</b> онлайн</button></div>
+            <div class="who"><button class="who-me" id="who-me" type="button">👤 <b id="who-name">Нэвтрэх</b></button><button class="who-on" id="who-on" type="button">🟢 <b id="who-count">0</b> онлайн</button></div>
           </div>
         </div>
 
@@ -104,13 +104,13 @@
         <div class="page-head"><h1>📖 Дүрэм</h1></div>
         <div class="rule-list">
           <div class="rule"><i class="shine">⏱</i><div><b>Хурдан хариул</b><p>Асуулт бүрт 30 секунд. Хурдан хариулах тусам оноо их (100–1000).</p></div></div>
-          <div class="rule"><i class="shine">📈</i><div><b>Дээшээ яв</b><p>5 зөв хариулт тутамд түвшин ахина. Түвшин бүр оноог +10% нэмж, хугацааг 1 сек богиносгоно (хамгийн багадаа 15 сек).</p></div></div>
+          <div class="rule"><i class="shine">📈</i><div><b>Дээшээ яв</b><p>5 зөв хариулт тутамд түвшин ахина. Түвшин бүр оноог +10% нэмж, хугацааг 1 сек богиносгоно (хамгийн багадаа 5 сек).</p></div></div>
           <div class="rule"><i class="shine">🔥</i><div><b>Дараалал</b><p>Дараалан зөв хариулбал оноо ×1.5 хүртэл өснө.</p></div></div>
           <div class="rule"><i class="shine">💥</i><div><b>Нэг алдаа = төгсгөл</b><p>Буруу хариулах, хугацаа дуусах үед тоглоом дуусна. Дараа нь нэр, ангиа бичээд ранкд орно.</p></div></div>
           <div class="rule"><i class="shine">🧩</i><div><b>Сэтгэх даалгавар</b><p>10 асуулт тутамд тоглолт бүрт шинээр зохиогддог бодлого гарна. Цээжилж болохгүй — бодож хариулна!</p></div></div>
           <div class="rule"><i class="shine">🔀</i><div><b>Давтагдахгүй</b><p>Асуултууд тоглолт бүрт санамсаргүй холилдоно. Нэг тоглолтод нэг асуулт дахин гарахгүй.</p></div></div>
           <div class="rule"><i class="shine">🛟</i><div><b>Тусламж</b><p>Ганцаарчилсан тоглолт бүрт ✂️ 50/50 (2 буруу хариултыг арилгана) болон ⏱ +15 секунд тус бүр нэг удаа ашиглана.</p></div></div>
-          <div class="rule"><i class="shine">⚔️</i><div><b>Халз тулаан</b><p>Онлайн тоглогч эсвэл 4 оронтой кодоор найзтайгаа 1:1. 20 асуулт, асуулт бүрт 15 секунд. Түрүүлж зөв = 🟩 10 оноо, хоцорч зөв = 🟨 5, буруу = 🟥 0. Их оноотой нь ялна.</p></div></div>
+          <div class="rule"><i class="shine">⚔️</i><div><b>Халз тулаан</b><p>Онлайн байгаа тоглогч руу хүсэлт илгээж 1:1 тулална. 20 асуулт, асуулт бүрт 15 секунд. Түрүүлж зөв = 🟩 10 оноо, хоцорч зөв = 🟨 5, буруу = 🟥 0. Их оноотой нь ялна.</p></div></div>
           <div class="rule"><i class="shine">🚫</i><div><b>Шударга тогло</b><p>Өөр апп, таб руу шилжвэл тоглоом дуусна. Зөв хариултын дундаж хугацаа 11 секундээс удаан бол ранкд орохгүй.</p></div></div>
         </div>
         <p class="dev-credit">Хөгжүүлэгч: Мэдээлэл зүйн багш <b>Э.Мөнхэрдэнэ</b></p>
@@ -132,15 +132,6 @@
           <div id="d-out" class="d-out" hidden></div>
           <h3 class="d-h">👥 Онлайн тоглогчид <span id="d-count">0</span><small class="d-legend">🟢 Онлайн · 🎯 Тоглож байна</small></h3>
           <div id="d-list" class="d-list"></div>
-          <div class="card code-card">
-            <h3>🔢 Найзтайгаа кодоор тулах</h3>
-            <div id="d-code-show" class="code-show" hidden><span>Найздаа энэ кодыг хэл:</span><b id="d-code">0000</b><button class="btn ghost small" id="d-code-cancel" type="button">Цуцлах</button></div>
-            <div class="code-row" id="d-code-row">
-              <button class="btn ghost" id="d-code-host" type="button">Код үүсгэх</button>
-              <input id="d-code-in" inputmode="numeric" maxlength="4" placeholder="0000" />
-              <button class="btn primary" id="d-code-join" type="button">Нэгдэх</button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -207,17 +198,13 @@
         </header>
 
         <div class="timebar"><div id="timebar-fill"></div><span id="timer-num">30</span></div>
-        <div class="lifelines">
-          <button class="ll" id="ll-fifty" type="button"><i>✂️</i><span>50/50</span></button>
-          <button class="ll" id="ll-time" type="button"><i>⏱</i><span>+15 сек</span></button>
-        </div>
-
-        <div class="g-meta">
-          <span id="cat-pill" class="cat-pill"><i id="cat-icon" class="shine">📘</i><span id="cat-name">Хичээл</span></span>
-          <span class="q-no">№ <b id="q-index">1</b></span>
-        </div>
 
         <div class="q-card" id="q-card">
+          <div class="q-glow" aria-hidden="true"></div>
+          <div class="g-meta q-top">
+            <span id="cat-pill" class="cat-pill"><i id="cat-icon">📘</i><span id="cat-name">Хичээл</span></span>
+            <span class="q-no">№ <b id="q-index">1</b></span>
+          </div>
           <canvas id="q-canvas" aria-label="Асуулт"></canvas>
           <div id="streak" class="streak" hidden>🔥 <b>×2</b></div>
           <div id="speed-tag" class="speed-tag"></div>
@@ -230,6 +217,10 @@
           <button class="opt" data-i="3"><span class="key">D</span><canvas></canvas></button>
         </div>
         <div id="float-points" class="float-points"></div>
+        <div class="lifelines">
+          <button class="ll" id="ll-fifty" type="button"><i>✂️</i><span>50/50</span></button>
+          <button class="ll" id="ll-time" type="button"><i>⏱</i><span>+15 сек</span></button>
+        </div>
       </div>
       <div id="levelup" class="levelup" hidden><div><small>ТҮВШИН АХИЛАА</small><b id="levelup-num">2</b><span>Оноо +10% · Хугацаа −1с</span></div></div>
       <div id="cover" class="cover" hidden><div><b>Тоглолт нуугдлаа</b><p>Буцаж ирээрэй.</p></div></div>
@@ -302,12 +293,20 @@
     </form>
   </div>
 
+  <div id="online-sheet" class="sheet" hidden>
+    <div class="sheet-panel">
+      <span class="sheet-grip"></span>
+      <h2>🟢 Онлайн тоглогчид <span id="on-count" class="on-count">0</span></h2>
+      <div id="on-list" class="on-list"></div>
+    </div>
+  </div>
+
   <div id="play-sheet" class="sheet" hidden>
     <div class="sheet-panel">
       <span class="sheet-grip"></span>
       <h2>Тоглох төрлөө сонго</h2>
       <button class="mode-card solo" id="mode-solo" type="button"><i>🎯</i><span><b>Ганцаарчилсан</b><small>Алдахгүй л бол дээшээ · Топ 100 ранк</small></span></button>
-      <button class="mode-card duel" id="mode-duel" type="button"><i>⚔️</i><span><b>Халз тулаан</b><small>Онлайн тоглогч эсвэл найзтайгаа 1:1 · 20 асуулт</small></span></button>
+      <button class="mode-card duel" id="mode-duel" type="button"><i>⚔️</i><span><b>Халз тулаан</b><small>Онлайн тоглогчтой 1:1 · 20 асуулт</small></span></button>
       <p id="start-error" class="error" role="alert"></p>
     </div>
   </div>
@@ -324,9 +323,9 @@
   <a id="site-home" class="site-home" href="index.html" aria-label="Сайтын нүүр хуудас руу буцах" title="Нүүр хуудас">🏠</a>
   <button id="sound-btn" class="sound-btn" aria-label="Дуу">🔊</button>
   <div id="toast" class="toast" role="status"></div>
-  <script src="soril-config.js?v=14"></script>
-  <script src="soril-news.js?v=14"></script>
-  <script src="soril-app.js?v=14"></script>
-  <script src="soril-duel.js?v=14"></script>
+  <script src="soril-config.js?v=15"></script>
+  <script src="soril-news.js?v=15"></script>
+  <script src="soril-app.js?v=15"></script>
+  <script src="soril-duel.js?v=15"></script>
 </body>
 </html>

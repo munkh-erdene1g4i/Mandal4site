@@ -789,7 +789,7 @@ html, body { touch-action: manipulation; }
 .c3 i { font-style: normal; font-size: 22px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .c3 b { font-size: 11.5px; line-height: 1.1; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .c3 small { font-size: 10px; color: rgba(255,255,255,.75); font-weight: 700; }
-@media (max-height: 700px) { .cats3d { height: 80px; } .cats3d .ring { height: 68px; top: 5px; } .c3 i { font-size: 19px; } .c3 small { display: none; } }
+@media (max-height: 700px) { .cats3d { height: 84px; } .cats3d .ring { height: 72px; top: 5px; } .c3 i { font-size: 18px; } .c3 b { -webkit-line-clamp: 1; font-size: 11px; } .c3 small { font-size: 9.5px; } }
 
 /* ── Нүүрний дээд: нэр + онлайн ── */
 .who { display: flex; justify-content: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
@@ -848,3 +848,71 @@ html, body { touch-action: manipulation; }
 .d-row.playing .nm small { color: #fcd34d; }
 .d-busy { flex: none; width: 34px; text-align: center; font-size: 18px; }
 .d-empty { text-align: center; padding: 10px; }
+
+/* ═════════════════════ v15 ═════════════════════ */
+/* ── Онлайн тоглогчдын нэрс ── */
+.on-count { display: inline-grid; place-items: center; min-width: 28px; height: 26px; padding: 0 8px; margin-left: 6px; border-radius: 999px; background: #16a34a; font-size: 14px; vertical-align: middle; }
+.on-list { max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
+.on-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--card-b); flex: none; }
+.on-row.me { border-color: rgba(74,222,128,.5); background: rgba(74,222,128,.1); }
+.on-row b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.on-row small { color: #a5f3fc; font-weight: 800; font-size: 12.5px; flex: none; }
+.on-row em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--muted); flex: none; }
+.on-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.on-row .dot.g { background: #4ade80; box-shadow: 0 0 8px #4ade80; } .on-row .dot.y { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+/* ── Топ 3: хариулсан асуултын тоо ── */
+.pod .pq { display: block; margin-top: 3px; font-size: 12px; font-weight: 900; color: #86efac; }
+.nt-q { margin: -4px 0 4px 40px; font-size: 12px; font-weight: 800; color: #86efac; }
+
+/* ── Асуулт-хариултын шинэ хуудас (зөвхөн transform/opacity хөдөлгөөн) ── */
+#game::before, #game::after { content: ''; position: fixed; width: 70vmax; height: 70vmax; border-radius: 50%; pointer-events: none; z-index: -1; filter: blur(60px); opacity: .32; will-change: transform; }
+#game::before { left: -30vmax; top: -25vmax; background: radial-gradient(circle, var(--cat, #7c5cff), transparent 65%); animation: aur1 14s ease-in-out infinite alternate; }
+#game::after { right: -30vmax; bottom: -30vmax; background: radial-gradient(circle, #3b82f6, transparent 65%); animation: aur2 18s ease-in-out infinite alternate; }
+@keyframes aur1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+@keyframes aur2 { to { transform: translate(-16vmax, -12vmax) scale(1.1); } }
+#game .game { perspective: none; gap: 9px; }
+
+#game .timebar { box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+#game .timebar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.3) 50%, transparent 70%); animation: barShine 2.2s linear infinite; pointer-events: none; }
+@keyframes barShine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+#game .q-card { overflow: hidden; padding: 42px 14px 18px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--cat) 55%, transparent); border-top-width: 1px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--cat) 20%, rgba(30,22,72,.85)), rgba(18,12,48,.85) 70%);
+  box-shadow: 0 14px 40px rgba(0,0,0,.4), 0 0 30px color-mix(in srgb, var(--cat) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.18); }
+.q-glow { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; margin: -80% 0 0 -80%; pointer-events: none; opacity: .22;
+  background: conic-gradient(from 0deg, transparent, var(--cat), transparent 30%, transparent 50%, #60a5fa, transparent 80%); animation: spin 9s linear infinite; }
+#game .q-card > canvas { position: relative; }
+.q-top { position: absolute; left: 10px; right: 12px; top: 9px; z-index: 1; }
+#game .cat-pill { padding: 3px 11px 3px 3px; gap: 6px; font-size: 12.5px; max-width: 78%; box-shadow: none; animation: none; }
+#game .cat-pill i { width: 22px; height: 22px; font-size: 12.5px; }
+#game .q-no { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.25); }
+#game .streak { top: auto; bottom: 8px; right: 14px; }
+#game .speed-tag { top: auto; bottom: 8px; left: 14px; }
+
+#game .q-card.enter { animation: qIn15 .45s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes qIn15 { from { opacity: 0; transform: translateX(36px) scale(.96); } to { opacity: 1; transform: none; } }
+#game .q-card.enter .q-top { animation: topIn .4s .15s ease both; }
+@keyframes topIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+#game .opt { border-radius: 16px; border: 1px solid rgba(255,255,255,.12); border-left: 4px solid var(--oc); overflow: hidden;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--oc) 14%, rgba(30,22,72,.75)), rgba(22,16,54,.75) 60%);
+  box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.1); }
+#game .opt .key { background: linear-gradient(135deg, var(--oc), color-mix(in srgb, var(--oc) 50%, #1e1650)); color: #120b2e; box-shadow: 0 3px 8px color-mix(in srgb, var(--oc) 40%, transparent); }
+#game .opt::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); transform: translateX(-110%); }
+#game .opt.enter { animation: optIn15 .4s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i, 0) * 55ms + 100ms); }
+#game .opt.enter::after { animation: optSheen .9s ease both; animation-delay: calc(var(--i, 0) * 55ms + 380ms); }
+@keyframes optIn15 { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes optSheen { to { transform: translateX(110%); } }
+#game .opt:active:not(:disabled) { transform: translateY(3px) scale(.99); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+#game .opt.correct { background: linear-gradient(100deg, rgba(34,197,94,.45), rgba(22,101,52,.5)); border-color: var(--good); box-shadow: 0 0 0 2px rgba(74,222,128,.6), 0 0 26px rgba(74,222,128,.45); animation: okPop .45s ease; }
+#game .opt.correct .key, #game .opt.wrong .key { color: #fff; }
+#game .opt.correct .key { background: var(--good); } #game .opt.wrong .key { background: var(--bad); }
+@keyframes okPop { 40% { transform: scale(1.03); } }
+#game .opt.wrong { background: linear-gradient(100deg, rgba(239,68,68,.45), rgba(127,29,29,.5)); border-color: var(--bad); box-shadow: 0 0 22px rgba(239,68,68,.4); }
+#game .opt.dim { opacity: .35; transform: scale(.98); }
+
+#game .lifelines { margin-top: auto; padding-top: 2px; }
+#game .ll { height: 40px; border-radius: 13px; }
+@media (max-height: 700px) { #game .ll { height: 34px; font-size: 13px; } #game .q-card { padding-top: 38px; } }
+@media (prefers-reduced-motion: reduce) { #game::before, #game::after, .q-glow, #game .timebar::after { animation: none; } }

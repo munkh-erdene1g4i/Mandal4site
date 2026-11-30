@@ -202,7 +202,6 @@
     if (!b) return;
     Sound.unlock(); Sound.click();
     if (b.dataset.go === 'play') openSheet();
-    else if (b.dataset.go === 'duel-online') { if (window.SorilDuel) window.SorilDuel.open(); }
     else show(b.dataset.go);
   });
   // Анхны товшилтоор дуу асаж, цэсний аялгуу эхэлнэ (браузерын шаардлага)
@@ -217,6 +216,20 @@
   function openSheet() { const sh = $('#play-sheet'); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('open')); }
   function closeSheet() { const sh = $('#play-sheet'); if (!sh || sh.hidden) return; sh.classList.remove('open'); setTimeout(() => (sh.hidden = true), 250); }
   $('#play-sheet').addEventListener('click', (e) => { if (e.target.id === 'play-sheet') closeSheet(); });
+  // Онлайн тоглогчдын нэрс
+  function renderOnline(r) {
+    const me = Presence.me; if (!me) return;
+    const list = [{ name: me.name, class: me.class, mode: 'me' }].concat((r && r.online) || []);
+    $('#on-count').textContent = list.length;
+    $('#on-list').innerHTML = list.map((p) => `<div class="on-row${p.mode === 'me' ? ' me' : ''}"><span class="dot ${p.mode === 'idle' || p.mode === 'me' ? 'g' : 'y'}"></span><b>${esc(p.name)}</b><small>${esc(p.class)}</small>${p.mode === 'me' ? '<em>та</em>' : p.mode !== 'idle' ? '<em>🎯</em>' : ''}</div>`).join('');
+  }
+  function openOnline() {
+    if (!Presence.me) return openProfile(true);
+    const sh = $('#online-sheet'); renderOnline(Presence.last); sh.hidden = false; Presence.fast(true);
+    requestAnimationFrame(() => sh.classList.add('open'));
+  }
+  function closeOnline() { const sh = $('#online-sheet'); if (sh.hidden) return; sh.classList.remove('open'); Presence.fast(false); setTimeout(() => (sh.hidden = true), 250); }
+  $('#online-sheet').addEventListener('click', (e) => { if (e.target.id === 'online-sheet') closeOnline(); });
   $('#mode-solo').addEventListener('click', () => { closeSheet(); startGame(); });
   $('#mode-duel').addEventListener('click', () => { closeSheet(); if (window.SorilDuel) window.SorilDuel.open(); });
 
@@ -339,7 +352,7 @@
     row.innerHTML = [[1, '🥈', 'p2'], [0, '🥇', 'p1'], [2, '🥉', 'p3']].map(([i, m, cls]) => {
       const e = board[i];
       return e
-        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span><span class="t3-t">⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></span>`
+        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span><span class="t3-t">✅ ${e.correct || 0} асуулт · ⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></span>`
         : `<span class="t3 ${cls} empty"><span class="t3-m">${m}</span><span class="t3-n">Чи байж болно!</span><span class="t3-c">&nbsp;</span><span class="t3-s">—</span><span class="t3-t">&nbsp;</span></span>`;
     }).join('');
   }
@@ -351,7 +364,7 @@
     const top = [list[1], list[0], list[2]];
     $('#podium').innerHTML = list.length ? top.map((e, i) => {
       const p = [2, 1, 3][i];
-      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pt">⏱ ${((e.avgMs || 0) / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></div>` : '<div></div>';
+      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pq">✅ ${e.correct || 0} асуулт</span><span class="pt">⏱ ${((e.avgMs || 0) / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></div>` : '<div></div>';
     }).join('') : '';
     $('#lb-list').innerHTML = list.slice(3).map((e) =>
       `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${e.correct} зөв · ⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1} оролдлого</small></span><span class="sc">${fmt(e.score)}</span></li>`
@@ -456,6 +469,8 @@
     } catch (ex) { err.textContent = ex.message; }
   });
   $('#who-me').addEventListener('click', () => openProfile(true));
+  $('#who-on').addEventListener('click', openOnline);
+  Presence.on((r) => { if (!$('#online-sheet').hidden) renderOnline(r); });
   (function intro() {
     const src = document.querySelector('.hero .book');
     if (src) $('#intro-book').appendChild(src.cloneNode(true));
@@ -480,7 +495,7 @@
     if (t3) rpc('get_season_info').then((i) => {
       const m = ['🥇', '🥈', '🥉'];
       t3.innerHTML = (i.s1_top3 || []).length
-        ? `<p class="nt-h">🏆 1-р улирлын аваргууд</p>` + i.s1_top3.map((e, k) => `<div class="nt-row r${k + 1}"><span>${m[k]}</span><b>${esc(e.name)}</b><em>${esc(e.class)}</em><strong>${fmt(e.score)}</strong></div>`).join('')
+        ? `<p class="nt-h">🏆 1-р улирлын аваргууд</p>` + i.s1_top3.map((e, k) => `<div class="nt-row r${k + 1}"><span>${m[k]}</span><b>${esc(e.name)}</b><em>${esc(e.class)}</em><strong>${fmt(e.score)}</strong></div>${e.correct ? `<div class="nt-q">✅ ${e.correct} асуултад зөв хариулсан</div>` : ''}`).join('')
         : '<span class="muted small">1-р улирлын мэдээлэл алга.</span>';
     }).catch(() => { t3.innerHTML = ''; });
   }
