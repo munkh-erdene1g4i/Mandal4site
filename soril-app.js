@@ -68,6 +68,36 @@
       levelUp() { if (!ctx) return; const t = ctx.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => tone(mtof(m), t + i * 0.07, 0.22, 'square', 0.28)); tone(mtof(88), t + 0.5, 0.6, 'triangle', 0.3); },
       click() { if (!ctx) return; tone(660, ctx.currentTime, 0.05, 'triangle', 0.25); },
       start() { if (!ctx) return; const t = ctx.currentTime; tone(220, t, 0.5, 'sawtooth', 0.15, sfx, 880); [72, 79].forEach((m, i) => tone(mtof(m), t + 0.35 + i * 0.1, 0.25, 'square', 0.25)); },
+      // Цэсний намуухан аялгуу: удаан аккордууд + хонхны аялгуу
+      ambient(want) {
+        if (!want) { if (this._amb) { clearInterval(this._amb); this._amb = null; if (this._ambG) this._ambG.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.6); } return; }
+        this.unlock(); if (!ctx || this._amb) return;
+        if (!this._ambG) {
+          this._ambG = ctx.createGain(); this._ambG.gain.value = 0.0001;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+          this._ambG.connect(lp); lp.connect(master);
+        }
+        this._ambG.gain.setTargetAtTime(0.07, ctx.currentTime, 1.2);
+        const prog = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
+        let bar = 0;
+        const pad = (m, t, dur, vol) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = mtof(m);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(this._ambG); o.start(t); o.stop(t + dur + 0.1);
+        };
+        const play = () => {
+          const t = ctx.currentTime + 0.05, ch = prog[bar++ % prog.length];
+          ch.forEach((m, i) => pad(m + 12, t + i * 0.08, 5.2, i === 0 ? 0.5 : 0.32));
+          pad(ch[0], t, 5.4, 0.45);
+          // хонхны жижиг аялгуу
+          [0, 1.2, 2.6].forEach((dt, i) => { const m = ch[(i + bar) % 4] + 24; const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'triangle'; o.frequency.value = mtof(m); g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.12, t + dt + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 1.6); o.connect(g); g.connect(this._ambG); o.start(t + dt); o.stop(t + dt + 1.7); });
+        };
+        play(); this._amb = setInterval(play, 4800);
+      },
+      emoji() { if (!ctx) return; const t = ctx.currentTime; tone(880, t, 0.08, 'sine', 0.25); tone(1320, t + 0.06, 0.12, 'sine', 0.2); },
       toggle() { on = !on; try { localStorage.setItem('soril-sound', on ? 'on' : 'off'); } catch {} this.unlock(); if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05); return on; },
       get on() { return on; },
     };
@@ -103,6 +133,9 @@
     'Англи хэл': ['🔤', '#6366f1'],
     'Мэдээлэл зүй': ['💻', '#14b8a6'],
     'Нийгэм судлал': ['🏛️', '#f43f5e'],
+    'Монгол уламжлал': ['🏕️', '#f59e0b'],
+    'Эрүүл мэнд': ['❤️', '#ef4444'],
+    'Ёс зүй': ['🤝', '#8b5cf6'],
   };
   const catStyle = (c) => CAT_STYLE[c] || ['📘', '#7c5cff'];
 
@@ -149,10 +182,15 @@
   }
 
   // ───── Навигаци ─────
+  const MENU_SCREENS = ['home', 'leaderboard', 'news', 'rules', 'result', 'duel', 'duel-result'];
+  let audioReady = false;
   function show(id) {
+    closeSheet();
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
-    document.body.classList.toggle('in-game', id === 'game');
-    document.body.classList.toggle('in-result', id === 'result');
+    document.body.classList.toggle('in-game', id === 'game' || id === 'duel-game');
+    document.body.classList.toggle('in-result', id === 'result' || id === 'duel' || id === 'duel-result');
+    if (audioReady) Sound.ambient(MENU_SCREENS.includes(id));
+    if (window.Presence) Presence.ping();
     $$('#tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.go === id));
     window.scrollTo(0, 0);
     if (id === 'leaderboard') loadLeaderboard();
@@ -163,9 +201,24 @@
     const b = e.target.closest('[data-go]');
     if (!b) return;
     Sound.unlock(); Sound.click();
-    if (b.dataset.go === 'play') startGame();
+    if (b.dataset.go === 'play') openSheet();
+    else if (b.dataset.go === 'duel-online') { if (window.SorilDuel) window.SorilDuel.open(); }
     else show(b.dataset.go);
   });
+  // Анхны товшилтоор дуу асаж, цэсний аялгуу эхэлнэ (браузерын шаардлага)
+  document.addEventListener('pointerdown', () => {
+    if (audioReady) return;
+    audioReady = true; Sound.unlock();
+    const cur = document.querySelector('.screen.active');
+    if (cur && MENU_SCREENS.includes(cur.id)) Sound.ambient(true);
+  }, { capture: true });
+
+  // ───── Тоглох цэс: Ганцаарчилсан / Халз тулаан ─────
+  function openSheet() { const sh = $('#play-sheet'); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('open')); }
+  function closeSheet() { const sh = $('#play-sheet'); if (!sh || sh.hidden) return; sh.classList.remove('open'); setTimeout(() => (sh.hidden = true), 250); }
+  $('#play-sheet').addEventListener('click', (e) => { if (e.target.id === 'play-sheet') closeSheet(); });
+  $('#mode-solo').addEventListener('click', () => { closeSheet(); startGame(); });
+  $('#mode-duel').addEventListener('click', () => { closeSheet(); if (window.SorilDuel) window.SorilDuel.open(); });
 
   // ───── Canvas дээр текст зурах (хуулах боломжгүй) ─────
   function drawText(canvas, text, { size = 28, min = 14, weight = 800, color = '#f3f1ff', align = 'center', noise = false } = {}) {
@@ -222,7 +275,6 @@
 
   // ───── Нүүр, ранк ─────
   let board = [];
-  let classFilter = 'Бүгд';
   function renderBest() {
     const b = Number(store.get('soril-best', '0'));
     const el = $('#my-best');
@@ -234,24 +286,43 @@
       if ($('#stat-total')) $('#stat-total').textContent = meta.total;
       if ($('#stat-cats')) $('#stat-cats').textContent = meta.categories.length;
       $('#cats-count').textContent = `${meta.categories.length} төрөл · ${meta.total} асуулт`;
-      const chip = (c, i) => {
+      // 3D цагираг: карт бүр цилиндр дээр байрлаж, цагираг бүхэлдээ эргэнэ
+      const cats = meta.categories, n = cats.length;
+      const cardW = 96, gap = 10;
+      const radius = Math.round((cardW + gap) / 2 / Math.tan(Math.PI / n));
+      $('#cat-ring').style.setProperty('--r', radius + 'px');
+      $('#cat-ring').innerHTML = cats.map((c, i) => {
         const [ic, col] = catStyle(c.name);
-        return `<span class="cat-chip" style="--c:${col}"><i class="ic shine" style="--c:${col};--d:${(i * 0.37) % 3}s">${ic}</i><span><b>${esc(c.name)}</b><small>${c.count} асуулт</small></span></span>`;
-      };
-      const cats = meta.categories;
-      const half = Math.ceil(cats.length / 2);
-      const row = (list, off) => { const h = list.map((c, i) => chip(c, i + off)).join(''); return h + h; }; // давхарласнаар тасралтгүй гүйнэ
-      $('#cat-row1').innerHTML = row(cats.slice(0, half), 0);
-      $('#cat-row2').innerHTML = row(cats.slice(half), half);
+        return `<div class="c3" style="--c:${col};--a:${(360 / n) * i}deg"><i class="shine" style="--d:${(i * 0.37) % 3}s">${ic}</i><b>${esc(c.name)}</b><small>${c.count} асуулт</small></div>`;
+      }).join('');
     } catch (e) { toast(e.message, true); }
   }
+  let lbSeason = 2;
   async function loadLeaderboard() {
+    if (lbSeason === 1) {
+      const info = rpc('get_season_info').catch(() => null);
+      try { board = await rpc('get_leaderboard_s1'); } catch { return; }
+      renderBoard();
+      const i = await info;
+      const ls = $('#lb-stats');
+      if (ls && i) ls.innerHTML = `<span>📜 1-р улирал · <b>${fmt(i.s1_games)}</b> тоглолт</span><span>👥 <b>${fmt(i.s1_players)}</b> оролцогч</span>`;
+      return;
+    }
     const st = rpc('get_stats').catch(() => null);
     try { board = await rpc('get_leaderboard'); } catch { return; }
     renderHomeTop3();
     renderBoard();
     renderStats(await st);
   }
+  $('#season-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-season]');
+    if (!b) return;
+    lbSeason = Number(b.dataset.season);
+    $$('#season-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    $('#lb-empty').textContent = lbSeason === 1 ? '1-р улиралд оролцогч бүртгэгдээгүй.' : '2-р улирал дөнгөж эхэллээ. Анхны байрыг эзлээрэй! 🚀';
+    $('#podium').innerHTML = ''; $('#lb-list').innerHTML = ''; $('#lb-stats').innerHTML = '';
+    loadLeaderboard();
+  });
   function renderStats(st) {
     if (!st) return;
     const games = `🎮 ${fmt(st.games)} тоглолт`;
@@ -274,30 +345,122 @@
   }
 
   function renderBoard() {
-    const classes = [...new Set(board.map((e) => e.class).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'mn', { numeric: true }));
-    if (classFilter !== 'Бүгд' && !classes.includes(classFilter)) classFilter = 'Бүгд';
-    $('#class-filter').innerHTML = classes.length
-      ? ['Бүгд', ...classes].map((c) => `<button class="${c === classFilter ? 'on' : ''}" data-cls="${esc(c)}">${c === 'Бүгд' ? 'Бүгд' : esc(c) + ' анги'}</button>`).join('')
-      : '';
-    const list = classFilter === 'Бүгд' ? board : board.filter((e) => e.class === classFilter);
+    const list = board;
     $('#lb-empty').hidden = list.length > 0;
     const medals = ['🥇', '🥈', '🥉'];
     const top = [list[1], list[0], list[2]];
     $('#podium').innerHTML = list.length ? top.map((e, i) => {
       const p = [2, 1, 3][i];
-      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pt">⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></div>` : '<div></div>';
+      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pt">⏱ ${((e.avgMs || 0) / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></div>` : '<div></div>';
     }).join('') : '';
     $('#lb-list').innerHTML = list.slice(3).map((e) =>
       `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${e.correct} зөв · ⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1} оролдлого</small></span><span class="sc">${fmt(e.score)}</span></li>`
     ).join('');
   }
-  $('#class-filter').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-cls]');
-    if (!b) return;
-    classFilter = b.dataset.cls;
-    renderBoard();
-  });
   $('#lb-refresh').addEventListener('click', loadLeaderboard);
+
+  function deviceId() {
+    let id = store.get('soril-device');
+    if (!id || id.length < 16) {
+      const a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+      id = Array.from(a, (x) => x.toString(16).padStart(2, '0')).join('');
+      store.set('soril-device', id);
+    }
+    return id;
+  }
+
+  // ───── Онлайн байдал: апп-д орсон хүн бүр "Онлайн" / "Тоглож байна" ─────
+  const Presence = (() => {
+    let me = null, timer = null, busy = false, last = null, fastMode = false;
+    const subs = [];
+    const mode = () => { const c = document.querySelector('.screen.active'); return c && (c.id === 'game' || c.id === 'duel-game') ? 'solo' : 'idle'; };
+    async function join(name, cls) {
+      const r = await rpc('duel_join', { p_name: name, p_class: cls });
+      me = r; store.set('soril-name', r.name); store.set('soril-class', r.class);
+      restart(); return r;
+    }
+    async function ping() {
+      if (!me || busy) return;
+      busy = true;
+      try { last = await rpc('duel_ping', { p_token: me.token, p_mode: mode() }); subs.forEach((f) => { try { f(last); } catch (e) { console.error(e); } }); }
+      catch (e) {
+        if (/Холболт тасарсан/.test(e.message)) { const n = me ? me.name : store.get('soril-name'), c = me ? me.class : store.get('soril-class'); me = null; try { await join(n, c); } catch {} }
+      } finally { busy = false; }
+    }
+    function restart() { clearInterval(timer); timer = setInterval(ping, fastMode ? 2000 : 4000); ping(); }
+    return {
+      join, ping, mode,
+      get me() { return me; }, set me(v) { me = v; },
+      get last() { return last; },
+      on(f) { subs.push(f); },
+      fast(v) { fastMode = !!v; if (me) restart(); },
+    };
+  })();
+  window.Presence = Presence;
+
+  // Нүүр дээрх "👤 нэр" ба "🟢 N онлайн"
+  Presence.on((r) => {
+    $('#who-name').textContent = `${r.me.name} · ${r.me.class}`;
+    $('#who-count').textContent = (r.online || []).length + 1;
+  });
+  // Ирсэн хүсэлт: тоглолтын үеэс бусад үед л харуулна
+  let invShown = null;
+  const invDismissed = new Set();
+  const PLAYING = ['game', 'duel-game'];
+  Presence.on((r) => {
+    const cur = (document.querySelector('.screen.active') || {}).id;
+    if (r.matchId && cur !== 'duel-game' && window.SorilDuel) { hideInvite(); window.SorilDuel.startGame(r.matchId); return; }
+    const inc = (r.incoming || []).filter((x) => !invDismissed.has(x.id));
+    if (PLAYING.includes(cur) || $('#intro') && !$('#intro').hidden) { hideInvite(); return; }
+    if (inc.length && (!invShown || invShown.id !== inc[0].id)) {
+      invShown = inc[0];
+      $('#d-inv-name').textContent = inc[0].name; $('#d-inv-class').textContent = inc[0].class;
+      $('#d-invite').hidden = false; Sound.emoji(); vibrate([60, 40, 60]);
+    } else if (!inc.length) hideInvite();
+  });
+  function hideInvite() { invShown = null; $('#d-invite').hidden = true; }
+  $('#d-inv-yes').addEventListener('click', async () => {
+    if (!invShown || !Presence.me) return;
+    const id = invShown.id; hideInvite();
+    try { const r = await rpc('duel_respond', { p_token: Presence.me.token, p_invite: id, p_accept: true }); if (window.SorilDuel) window.SorilDuel.startGame(r.matchId); }
+    catch (ex) { toast(ex.message, true); invDismissed.add(id); }
+  });
+  $('#d-inv-no').addEventListener('click', async () => {
+    if (!invShown || !Presence.me) return;
+    const id = invShown.id; invDismissed.add(id); hideInvite();
+    try { await rpc('duel_respond', { p_token: Presence.me.token, p_invite: id, p_accept: false }); } catch {}
+  });
+
+  // Интро → нэр, анги
+  function openProfile(force) {
+    const intro = $('#intro');
+    intro.hidden = false; intro.classList.remove('done');
+    $('#pf-name').value = store.get('soril-name'); $('#pf-class').value = store.get('soril-class');
+    intro.classList.toggle('quick', !!force);
+  }
+  $('#profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#pf-name').value.trim().replace(/\s+/g, ' ');
+    const cls = $('#pf-class').value.trim().replace(/\s+/g, '').toUpperCase();
+    const err = $('#pf-error');
+    if (name.length < 2) { err.textContent = 'Нэрээ бичнэ үү (2-20 тэмдэгт).'; return; }
+    if (!cls) { err.textContent = 'Ангиа бичнэ үү (жишээ нь 8А).'; return; }
+    err.textContent = '';
+    document.activeElement && document.activeElement.blur();
+    try {
+      if (Presence.me && (Presence.me.name !== name || Presence.me.class !== cls)) { try { await rpcOnce('duel_quit', { p_token: Presence.me.token }); } catch {} Presence.me = null; }
+      if (!Presence.me) await Presence.join(name, cls);
+      store.set('soril-name', name); store.set('soril-class', cls);
+      const intro = $('#intro'); intro.classList.add('done'); setTimeout(() => (intro.hidden = true), 450);
+      audioReady = true; Sound.unlock(); Sound.ambient(true);
+    } catch (ex) { err.textContent = ex.message; }
+  });
+  $('#who-me').addEventListener('click', () => openProfile(true));
+  (function intro() {
+    const src = document.querySelector('.hero .book');
+    if (src) $('#intro-book').appendChild(src.cloneNode(true));
+    openProfile(false);
+  })();
 
   // ───── Шинэчлэл ─────
   const NEWS = Array.isArray(window.SORIL_NEWS) ? window.SORIL_NEWS : [];
@@ -308,8 +471,18 @@
       <article class="news-card${i === 0 ? ' latest' : ''}">
         <div class="news-head"><span class="news-date">📅 ${esc(n.date)}</span>${i === 0 ? '<span class="news-new">ШИНЭ</span>' : ''}</div>
         ${n.title ? `<h3>${esc(n.title)}</h3>` : ''}
+        ${n.lead ? `<p class="news-lead">${esc(n.lead)}</p>` : ''}
+        ${n.top3 ? '<div class="news-top3" data-top3="1"><span class="muted small">Ачааллаж байна…</span></div>' : ''}
+        ${n.gift ? `<div class="news-gift">${esc(n.gift)}</div>` : ''}
         <ul>${(n.items || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       </article>`).join('') : '<p class="muted center">Одоогоор шинэчлэл алга.</p>';
+    const t3 = box.querySelector('[data-top3]');
+    if (t3) rpc('get_season_info').then((i) => {
+      const m = ['🥇', '🥈', '🥉'];
+      t3.innerHTML = (i.s1_top3 || []).length
+        ? `<p class="nt-h">🏆 1-р улирлын аваргууд</p>` + i.s1_top3.map((e, k) => `<div class="nt-row r${k + 1}"><span>${m[k]}</span><b>${esc(e.name)}</b><em>${esc(e.class)}</em><strong>${fmt(e.score)}</strong></div>`).join('')
+        : '<span class="muted small">1-р улирлын мэдээлэл алга.</span>';
+    }).catch(() => { t3.innerHTML = ''; });
   }
   function markNewsSeen() {
     if (NEWS[0]) store.set('soril-news-seen', NEWS[0].date);
@@ -344,8 +517,31 @@
     } finally { starting = false; }
   }
 
+  // ───── Тусламж (тоглолт бүрт нэг удаа) ─────
+  function resetLifelines() { ['#ll-fifty', '#ll-time'].forEach((sel) => { const b = $(sel); b.disabled = false; b.classList.remove('used'); }); }
+  async function lifeline(kind) {
+    if (!state || !state.active || state.locked) return;
+    const btn = $(kind === 'fifty' ? '#ll-fifty' : '#ll-time');
+    if (btn.classList.contains('used')) return;
+    btn.disabled = true;
+    try {
+      const r = await rpcOnce('use_lifeline', { p_session: state.id, p_kind: kind });
+      btn.classList.add('used');
+      if (kind === 'fifty') {
+        (r.hide || []).forEach((i) => { const o = $$('#options .opt')[i]; o.classList.add('gone'); o.disabled = true; });
+        Sound.click(); toast('✂️ 2 буруу хариулт арилгалаа');
+      } else {
+        state.limit += r.addMs || 15000;
+        Sound.levelUp(); toast('⏱ +15 секунд нэмэгдлээ');
+      }
+    } catch (ex) { btn.disabled = false; toast(ex.message, true); }
+  }
+  $('#ll-fifty').addEventListener('click', () => lifeline('fifty'));
+  $('#ll-time').addEventListener('click', () => lifeline('time'));
+
   // Өмнөх тоглолтын асуулт, өнгө, оноог бүрэн арилгана
   function resetGameUI() {
+    resetLifelines();
     $('#score').textContent = '0';
     $('#lvl-num').textContent = '1';
     $('#streak').hidden = true;
@@ -358,16 +554,16 @@
     $('#cover').hidden = true;
     $('#float-points').className = 'float-points';
     $('#timebar-fill').style.transform = 'scaleX(1)';
-    $('.timebar').classList.remove('warn', 'danger');
+    $('#game .timebar').classList.remove('warn', 'danger');
     const clear = (c) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); };
     clear($('#q-canvas'));
-    $$('.opt').forEach((b) => { b.className = 'opt'; b.disabled = true; b.style.transform = ''; clear(b.querySelector('canvas')); });
+    $$('#options .opt').forEach((b) => { b.className = 'opt'; b.disabled = true; b.style.transform = ''; clear(b.querySelector('canvas')); });
   }
 
   function paintQuestion() {
     const q = state.q;
     drawText($('#q-canvas'), q.text, { size: window.innerWidth < 420 ? 25 : 29, min: 15, noise: true });
-    $$('.opt').forEach((btn, i) => drawText(btn.querySelector('canvas'), q.opts[i], { size: 19, min: 12, weight: 800, align: 'left' }));
+    $$('#options .opt').forEach((btn, i) => drawText(btn.querySelector('canvas'), q.opts[i], { size: 19, min: 12, weight: 800, align: 'left' }));
   }
 
   async function nextQuestion() {
@@ -441,8 +637,10 @@
     $('#q-index').textContent = q.index;
     $('#speed-tag').textContent = '';
     $('#q-card').classList.remove('shake');
-    $$('.opt').forEach((b) => { b.className = 'opt'; b.disabled = false; });
+    $$('#options .opt').forEach((b, i) => { b.className = 'opt'; b.disabled = false; b.style.setProperty('--i', i); });
+    ['#ll-fifty', '#ll-time'].forEach((sel) => { const b = $(sel); b.disabled = b.classList.contains('used'); });
     paintQuestion();
+    animateIn($('#q-card'), $$('#options .opt'));
     Sound.setLevel(state.correct);
     state.start = performance.now();
     state.lastSec = null;
@@ -454,7 +652,7 @@
 
   function tick() {
     cancelAnimationFrame(state.raf);
-    const fill = $('#timebar-fill'), num = $('#timer-num'), bar = $('.timebar');
+    const fill = $('#timebar-fill'), num = $('#timer-num'), bar = $('#game .timebar');
     const loop = () => {
       if (!state || !state.active) return;
       const left = Math.max(0, state.limit - (performance.now() - state.start));
@@ -473,7 +671,7 @@
   }
 
   function reveal(choice, correctIndex, correct) {
-    $$('.opt').forEach((b, i) => {
+    $$('#options .opt').forEach((b, i) => {
       b.disabled = true;
       if (i === correctIndex) b.classList.add('correct');
       else if (i === choice && !correct) b.classList.add('wrong');
@@ -481,6 +679,25 @@
     });
   }
 
+  // Асуулт + хариултын орох хөдөлгөөн (зөвхөн transform/opacity — гацахгүй)
+  function animateIn(card, opts) {
+    card.classList.remove('enter'); opts.forEach((o) => o.classList.remove('enter'));
+    void card.offsetWidth;
+    card.classList.add('enter'); opts.forEach((o) => o.classList.add('enter'));
+  }
+  // Зөв хариулт дээр оч цацрах
+  function burst(el, color = '#4ade80') {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const box = document.createElement('div'); box.className = 'burst';
+    box.style.left = r.left + r.width / 2 + 'px'; box.style.top = r.top + r.height / 2 + 'px';
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('i'); const a = (i / 14) * Math.PI * 2, d = 40 + Math.random() * 50;
+      p.style.setProperty('--x', Math.cos(a) * d + 'px'); p.style.setProperty('--y', Math.sin(a) * d + 'px'); p.style.background = i % 3 ? color : '#fde047';
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 800);
+  }
   function floatText(text, color) {
     const fp = $('#float-points');
     fp.className = 'float-points';
@@ -497,8 +714,9 @@
     const clickAt = performance.now();
     state.idleSince = Date.now();
     cancelAnimationFrame(state.raf);
-    $$('.opt').forEach((b) => (b.disabled = true));
-    if (choice >= 0) $$('.opt')[choice].classList.add('pending');
+    $$('#options .opt').forEach((b) => (b.disabled = true));
+    ['#ll-fifty', '#ll-time'].forEach((sel) => ($(sel).disabled = true));
+    if (choice >= 0) $$('#options .opt')[choice].classList.add('pending');
     let r;
     state.inFlight = true;
     try {
@@ -511,7 +729,7 @@
       if (!state) return;
     }
     catch (e) { setTimeout(() => recover(e.network ? 'Холболт тасарлаа, сэргээж байна…' : e.message), 600); return; }
-    finally { $$('.opt').forEach((b) => b.classList.remove('pending')); if (state) { state.inFlight = false; state.idleSince = Date.now(); } }
+    finally { $$('#options .opt').forEach((b) => b.classList.remove('pending')); if (state) { state.inFlight = false; state.idleSince = Date.now(); } }
     if (state) state.score = r.score;
     if (r.next && !r.next.done) {
       // Дараагийн асуулт хариутай хамт ирсэн — урьдчилан тайлна
@@ -535,6 +753,7 @@
         setTimeout(() => { if (state && state.id === sid) (r.next ? showQuestion(r.next) : nextQuestion()); }, wait);
       }
       floatText('+' + fmt(r.points), '#4ade80');
+      if (choice >= 0) burst($$('#options .opt')[choice]);
       $('#speed-tag').textContent = r.elapsed < 3000 ? '⚡ Аянга шиг!' : r.elapsed < 6000 ? '🚀 Хурдан!' : '';
       Sound.correct();
       vibrate(25);
@@ -652,15 +871,28 @@
     const prevBest = Number(store.get('soril-best', '0'));
     if (r.score > prevBest) store.set('soril-best', String(r.score));
 
-    const form = $('#save-form');
-    form.hidden = !r.eligible;
-    if (r.eligible) {
-      $('#save-head').innerHTML = r.projectedRank <= 100
-        ? `🎯 Та ойролцоогоор <b>${r.projectedRank}</b>-р байрт орно!`
-        : `💪 Таны оноо ойролцоогоор <b>${r.projectedRank}</b>-р байр`;
-      $('#name').value = store.get('soril-name');
-      $('#class').value = store.get('soril-class');
-      $('#save-btn').disabled = false;
+    $('#save-form').hidden = true;
+    if (r.eligible) autoSave();
+  }
+
+  async function autoSave() {
+    if (!result) return;
+    const name = store.get('soril-name'), cls = store.get('soril-class');
+    const box = $('#saved-box');
+    box.hidden = false; box.classList.remove('pending', 'bad');
+    if (!name || !cls) { box.innerHTML = '⚠️ Нэр, анги бүртгэгдээгүй тул ранкд хадгалагдсангүй.'; return; }
+    box.innerHTML = '⏳ Ранкд хадгалж байна…';
+    try {
+      const r = await rpc('finish_game', { p_session: result.id, p_name: name, p_class: cls, p_device: deviceId() });
+      box.innerHTML = r.improved
+        ? `✅ Ранкд автоматаар хадгалагдлаа! Та <b>${r.rank}</b>-р байрт байна.${r.rank <= 100 ? ' 🎉' : ''}<small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`
+        : `✅ Таны өмнөх оноо (${fmt(r.best)}) илүү өндөр тул хэвээр. Байр: <b>${r.rank}</b><small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`;
+      if (r.improved && r.rank <= 100) { confetti(); Sound.fanfare(); }
+      result = null;
+      loadLeaderboard();
+    } catch (ex) {
+      box.classList.add('bad');
+      box.innerHTML = `⚠️ ${esc(ex.message)}<small>Нүүр хуудасны 👤 товчоор нэрээ өөрчилж болно.</small>`;
     }
   }
 
@@ -677,7 +909,7 @@
     $('#save-btn').disabled = true;
     document.activeElement && document.activeElement.blur();
     try {
-      const r = await rpc('finish_game', { p_session: result.id, p_name: name, p_class: cls });
+      const r = await rpc('finish_game', { p_session: result.id, p_name: name, p_class: cls, p_device: deviceId() });
       store.set('soril-name', name);
       store.set('soril-class', cls);
       $('#save-form').hidden = true;
@@ -727,7 +959,6 @@
   }
 
   // ───── Бусад үйлдлүүд ─────
-  $('#play-btn').addEventListener('click', startGame);
   $('#again').addEventListener('click', startGame);
   $('#quit').addEventListener('click', () => {
     if (!confirm('Тоглолтоос гарах уу? Оноо хадгалагдахгүй.')) return;
@@ -749,13 +980,7 @@
     if (k !== undefined && !e.ctrlKey && !e.metaKey) answer(k);
   });
   ['contextmenu', 'copy', 'cut', 'dragstart'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
-  // Давхар товшилтоор томрохоос сэргийлнэ (iOS)
-  let lastTouch = 0;
-  document.addEventListener('touchend', (e) => {
-    const now = Date.now();
-    if (now - lastTouch < 350 && e.target.tagName !== 'INPUT') e.preventDefault();
-    lastTouch = now;
-  }, { passive: false });
+  // Давхар товшилтоор томрохыг CSS (touch-action: manipulation) хориглоно — хурдан товшилтыг залгихгүй
   window.addEventListener('resize', () => { if (state && state.q) paintQuestion(); });
 
   const sb = $('#sound-btn');
@@ -768,6 +993,8 @@
   logo.addEventListener('error', logoFail);
   if (logo.complete && !logo.naturalWidth) logoFail();
   if (CFG.SCHOOL_NAME) { const sn = $('#school-name'); sn.textContent = CFG.SCHOOL_NAME; sn.hidden = false; }
+
+  window.SorilAPI = { rpc, rpcOnce, decode, drawText, show, toast, Sound, esc, store, $, $$, catStyle, vibrate, fmt, sleep, animateIn, burst, openSheet, Presence, openProfile };
 
   if (!configured) toast('config.js дотор Supabase-ийн URL болон түлхүүрээ оруулна уу.', true);
   renderBest();
