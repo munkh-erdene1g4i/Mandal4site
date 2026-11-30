@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Unbounded:wght@600;800&display=swap&subset=cyrillic" rel="stylesheet" />
-  <link rel="stylesheet" href="soril-style.css?v=9" />
+  <link rel="stylesheet" href="soril-style.css?v=12" />
 </head>
 <body>
   <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><div class="grid"></div></div>
@@ -40,7 +40,7 @@
         <p id="start-error" class="error" role="alert"></p>
 
         <button class="top3" data-go="leaderboard" type="button" aria-label="Топ 100 харах">
-          <span class="t3-head"><span>🏆 Шилдэг 3</span><span class="t3-go">Топ 100 →</span></span>
+          <span class="t3-head"><span>🏆 Шилдэг 3 <small id="home-stats" class="t3-stats"></small></span><span class="t3-go">Топ 100 →</span></span>
           <span class="t3-row" id="top3-row"></span>
         </button>
 
@@ -60,10 +60,19 @@
           <h1>🏆 Топ 100</h1>
           <button class="icon-btn" id="lb-refresh" title="Шинэчлэх" aria-label="Шинэчлэх">↻</button>
         </div>
+        <div id="lb-stats" class="lb-stats"></div>
         <div id="class-filter" class="filter"></div>
         <div id="podium" class="podium"></div>
         <div class="lb-scroll"><ol id="lb-list" class="lb-list"></ol></div>
         <p id="lb-empty" class="muted center" hidden>Одоогоор хэн ч ранкд ороогүй байна. Анхны байрыг эзлээрэй!</p>
+      </div>
+    </section>
+
+    <!-- ═════════ ШИНЭЧЛЭЛ ═════════ -->
+    <section id="news" class="screen" data-nav="news">
+      <div class="page news-page">
+        <div class="page-head"><h1>📢 Шинэчлэл</h1></div>
+        <div id="news-list" class="news-list"></div>
       </div>
     </section>
 
@@ -76,8 +85,9 @@
           <div class="rule"><i class="shine">📈</i><div><b>Дээшээ яв</b><p>5 зөв хариулт тутамд түвшин ахина. Түвшин бүр оноог +10% нэмж, хугацааг 1 сек богиносгоно (хамгийн багадаа 15 сек).</p></div></div>
           <div class="rule"><i class="shine">🔥</i><div><b>Дараалал</b><p>Дараалан зөв хариулбал оноо ×1.5 хүртэл өснө.</p></div></div>
           <div class="rule"><i class="shine">💥</i><div><b>Нэг алдаа = төгсгөл</b><p>Буруу хариулах, хугацаа дуусах үед тоглоом дуусна. Дараа нь нэр, ангиа бичээд ранкд орно.</p></div></div>
+          <div class="rule"><i class="shine">🧩</i><div><b>Сэтгэх даалгавар</b><p>10 асуулт тутамд тоглолт бүрт шинээр зохиогддог бодлого гарна. Цээжилж болохгүй — бодож хариулна!</p></div></div>
           <div class="rule"><i class="shine">🔀</i><div><b>Давтагдахгүй</b><p>Асуултууд тоглолт бүрт санамсаргүй холилдоно. Нэг тоглолтод нэг асуулт дахин гарахгүй.</p></div></div>
-          <div class="rule"><i class="shine">🚫</i><div><b>Шударга тогло</b><p>Өөр апп, таб руу шилжвэл тоглоом дуусна. Зөв хариултын дундаж хугацаа 11 секундээс удаан бол ранкд орохгүй.</p></div></div>
+          <div class="rule"><i class="shine">🚫</i><div><b>Шударга тогло</b><p>Өөр апп, таб руу шилжвэл тоглоом дуусна. Зөв хариултын дундаж хугацаа 11 секундээс удаан, эсвэл робот, программ ашигласан шинж илэрвэл ранкд орохгүй.</p></div></div>
         </div>
       </div>
     </section>
@@ -160,13 +170,15 @@
     <button data-go="home" class="active"><i class="shine">🏠</i><span>Нүүр</span></button>
     <button data-go="play" class="tab-play"><i class="shine">▶</i><span>Тоглох</span></button>
     <button data-go="leaderboard"><i class="shine">🏆</i><span>Топ 100</span></button>
+    <button data-go="news" class="tab-news"><i class="shine">📢</i><span>Шинэ</span><em id="news-dot" class="news-dot" hidden></em></button>
     <button data-go="rules"><i class="shine">📖</i><span>Дүрэм</span></button>
   </nav>
 
   <a id="site-home" class="site-home" href="index.html" aria-label="Сайтын нүүр хуудас руу буцах" title="Нүүр хуудас">🏠</a>
   <button id="sound-btn" class="sound-btn" aria-label="Дуу">🔊</button>
   <div id="toast" class="toast" role="status"></div>
-  <script src="soril-config.js?v=9"></script>
-  <script src="soril-app.js?v=9"></script>
+  <script src="soril-config.js?v=12"></script>
+  <script src="soril-news.js?v=12"></script>
+  <script src="soril-app.js?v=12"></script>
 </body>
 </html>

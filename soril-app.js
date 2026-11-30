@@ -157,6 +157,7 @@
     window.scrollTo(0, 0);
     if (id === 'leaderboard') loadLeaderboard();
     if (id === 'home') { renderBest(); loadLeaderboard(); }
+    if (id === 'news') { renderNews(); markNewsSeen(); }
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
@@ -245,9 +246,18 @@
     } catch (e) { toast(e.message, true); }
   }
   async function loadLeaderboard() {
+    const st = rpc('get_stats').catch(() => null);
     try { board = await rpc('get_leaderboard'); } catch { return; }
     renderHomeTop3();
     renderBoard();
+    renderStats(await st);
+  }
+  function renderStats(st) {
+    if (!st) return;
+    const games = `🎮 ${fmt(st.games)} тоглолт`;
+    const hs = $('#home-stats'); if (hs) hs.textContent = games;
+    const ls = $('#lb-stats');
+    if (ls) ls.innerHTML = `<span>🎮 Нийт <b>${fmt(st.games)}</b> тоглолт</span><span>👥 Ранкд <b>${fmt(st.players)}</b> оролцогч</span>`;
   }
   const isMe = (e) => e.name.toLowerCase() === store.get('soril-name').toLowerCase() && (e.class || '').toLowerCase() === store.get('soril-class').toLowerCase();
   const clsBadge = (c) => (c ? `<span class="cls-badge">${esc(c)}</span>` : '');
@@ -258,7 +268,7 @@
     row.innerHTML = [[1, '🥈', 'p2'], [0, '🥇', 'p1'], [2, '🥉', 'p3']].map(([i, m, cls]) => {
       const e = board[i];
       return e
-        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span><span class="t3-t">⏱ ${(e.avgMs / 1000).toFixed(1)}с</span></span>`
+        ? `<span class="t3 ${cls}"><span class="t3-m">${m}</span><span class="t3-n">${esc(e.name)}</span><span class="t3-c">${esc(e.class || '')}</span><span class="t3-s">${fmt(e.score)}</span><span class="t3-t">⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></span>`
         : `<span class="t3 ${cls} empty"><span class="t3-m">${m}</span><span class="t3-n">Чи байж болно!</span><span class="t3-c">&nbsp;</span><span class="t3-s">—</span><span class="t3-t">&nbsp;</span></span>`;
     }).join('');
   }
@@ -275,10 +285,10 @@
     const top = [list[1], list[0], list[2]];
     $('#podium').innerHTML = list.length ? top.map((e, i) => {
       const p = [2, 1, 3][i];
-      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pt">⏱ ${(e.avgMs / 1000).toFixed(1)}с</span></div>` : '<div></div>';
+      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span><span class="s">${fmt(e.score)}</span><span class="pt">⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1}</span></div>` : '<div></div>';
     }).join('') : '';
     $('#lb-list').innerHTML = list.slice(3).map((e) =>
-      `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${e.correct} зөв · ${(e.avgMs / 1000).toFixed(1)}с</small></span><span class="sc">${fmt(e.score)}</span></li>`
+      `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${e.correct} зөв · ⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1} оролдлого</small></span><span class="sc">${fmt(e.score)}</span></li>`
     ).join('');
   }
   $('#class-filter').addEventListener('click', (e) => {
@@ -288,6 +298,27 @@
     renderBoard();
   });
   $('#lb-refresh').addEventListener('click', loadLeaderboard);
+
+  // ───── Шинэчлэл ─────
+  const NEWS = Array.isArray(window.SORIL_NEWS) ? window.SORIL_NEWS : [];
+  function renderNews() {
+    const box = $('#news-list');
+    if (!box) return;
+    box.innerHTML = NEWS.length ? NEWS.map((n, i) => `
+      <article class="news-card${i === 0 ? ' latest' : ''}">
+        <div class="news-head"><span class="news-date">📅 ${esc(n.date)}</span>${i === 0 ? '<span class="news-new">ШИНЭ</span>' : ''}</div>
+        ${n.title ? `<h3>${esc(n.title)}</h3>` : ''}
+        <ul>${(n.items || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </article>`).join('') : '<p class="muted center">Одоогоор шинэчлэл алга.</p>';
+  }
+  function markNewsSeen() {
+    if (NEWS[0]) store.set('soril-news-seen', NEWS[0].date);
+    const dot = $('#news-dot'); if (dot) dot.hidden = true;
+  }
+  (function newsDot() {
+    const dot = $('#news-dot');
+    if (dot && NEWS[0] && store.get('soril-news-seen') !== NEWS[0].date) dot.hidden = false;
+  })();
 
   // ───── Тоглолт ─────
   let state = null;
@@ -652,9 +683,16 @@
       $('#save-form').hidden = true;
       const box = $('#saved-box');
       box.hidden = false;
+      if (r.pending) {
+        box.classList.add('pending');
+        box.innerHTML = `⏳ Таны оноо (${fmt(r.score)}) ${fmt(r.threshold)}-аас дээш тул багш шалгаж баталгаажуулсны дараа ранкд гарна.<small>${esc(name)} · ${esc(cls)} анги — багштайгаа уулзаарай 🙂</small>`;
+        result = null;
+        return;
+      }
+      box.classList.remove('pending');
       box.innerHTML = r.improved
-        ? `✅ Хадгалагдлаа! Та <b>${r.rank}</b>-р байрт байна.${r.rank <= 100 ? ' 🎉' : ''}<small>${esc(name)} · ${esc(cls)} анги</small>`
-        : `✅ Таны өмнөх оноо (${fmt(r.best)}) илүү өндөр тул хэвээр үлдлээ. Байр: <b>${r.rank}</b><small>${esc(name)} · ${esc(cls)} анги</small>`;
+        ? `✅ Хадгалагдлаа! Та <b>${r.rank}</b>-р байрт байна.${r.rank <= 100 ? ' 🎉' : ''}<small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`
+        : `✅ Таны өмнөх оноо (${fmt(r.best)}) илүү өндөр тул хэвээр үлдлээ. Байр: <b>${r.rank}</b><small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`;
       if (r.improved && r.rank <= 100) { confetti(); Sound.fanfare(); }
       result = null;
       loadLeaderboard();
