@@ -114,7 +114,7 @@
     } finally { if (G) G.busy = false; }
     if (!G) return;
     if (s) render(s);
-    if (G && G.phase !== 'finished') { clearTimeout(G.timer); G.timer = setTimeout(poll, 700); }
+    if (G && G.phase !== 'finished') { clearTimeout(G.timer); G.timer = setTimeout(poll, 900); }
   }
 
   const markCls = { G: 'g', Y: 'y', R: 'r', '-': 'm', '': '' };

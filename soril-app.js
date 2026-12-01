@@ -386,25 +386,34 @@
 
   // ───── Онлайн байдал: апп-д орсон хүн бүр "Онлайн" / "Тоглож байна" ─────
   const Presence = (() => {
-    let me = null, timer = null, busy = false, last = null, fastMode = false;
+    let me = null, timer = null, busy = false, last = null, fastMode = false, hash = null, list = [];
     const subs = [];
     const mode = () => { const c = document.querySelector('.screen.active'); return c && (c.id === 'game' || c.id === 'duel-game') ? 'solo' : 'idle'; };
     async function join(name, cls) {
+      hash = null; list = [];
       const r = await rpc('duel_join', { p_name: name, p_class: cls });
       me = r; store.set('soril-name', r.name); store.set('soril-class', r.class);
       restart(); return r;
     }
     async function ping() {
       if (!me || busy || (state && state.inFlight)) return;   // хариулт илгээж байх зуур сүлжээг чөлөөтэй үлдээнэ
+      if (document.hidden) return;                             // дэлгэц унтарсан/өөр апп дээр бол илгээхгүй
       busy = true;
-      try { last = await rpc('duel_ping', { p_token: me.token, p_mode: mode() }); subs.forEach((f) => { try { f(last); } catch (e) { console.error(e); } }); }
+      try {
+        const m = mode();
+        const r = await rpc('duel_ping', { p_token: me.token, p_mode: m, p_hash: m === 'solo' ? null : hash });
+        if (!r.lite) { if (r.online) { list = r.online; hash = r.hash; } else r.online = list; }   // өөрчлөгдөөгүй бол хуучин жагсаалт
+        last = r;
+        subs.forEach((f) => { try { f(last); } catch (e) { console.error(e); } }); }
       catch (e) {
         if (/Холболт тасарсан/.test(e.message)) { const n = me ? me.name : store.get('soril-name'), c = me ? me.class : store.get('soril-class'); me = null; try { await join(n, c); } catch {} }
       } finally { busy = false; }
     }
     // Тоглолтын үед 8с, нүүрэнд 4с, лобби/жагсаалт нээлттэй үед 2с тутам
-    function loop() { clearTimeout(timer); timer = setTimeout(async () => { await ping(); loop(); }, fastMode ? 2000 : mode() === 'solo' ? 8000 : 4000); }
+    function loop() { clearTimeout(timer); timer = setTimeout(async () => { await ping(); loop(); }, fastMode ? 3000 : mode() === 'solo' ? 20000 : 10000); }
     function restart() { loop(); ping(); }
+    // Апп руу буцаж ирэхэд шууд шинэчилнэ
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && me) restart(); });
     return {
       join, ping, mode,
       get me() { return me; }, set me(v) { me = v; },
@@ -524,7 +533,9 @@
     Sound.unlock();
     try {
       await document.fonts.load('800 28px Nunito').catch(() => {});
+      const t0 = performance.now();
       const s = await rpc('start_game', {});
+      if (s.first) s.first.__srv = t0 + (performance.now() - t0) / 2;   // сервер асуултыг олгосон агшин (ойролцоогоор)
       state = { id: s.sessionId, active: false, locked: false, raf: null, correct: 0, level: 1, score: 0, endReason: null };
       resetGameUI();
       show('game');
@@ -590,7 +601,8 @@
     if (!state) return;
     let q;
     for (let i = 0; i < 3; i++) {
-      try { q = await rpc('next_question', { p_session: state.id }); break; }
+      const t0 = performance.now();
+      try { q = await rpc('next_question', { p_session: state.id }); if (q) q.__srv = t0 + (performance.now() - t0) / 2; break; }
       catch (e) {
         if (!state) return;
         if (!e.network || i === 2) return recover(e.message);
@@ -662,7 +674,7 @@
     paintQuestion();
     animateIn($('#q-card'), $$('#options .opt'));
     Sound.setLevel(state.correct);
-    state.start = performance.now();
+    state.start = Math.min(performance.now(), q.__srv || Infinity);
     state.lastSec = null;
     state.active = true;
     state.idleSince = 0;
@@ -769,8 +781,12 @@
       const sid = state.id;
       if (r.last) setTimeout(() => { if (state && state.id === sid) finish(); }, 1300);
       else {
-        // Сервер асуултын цагийг яг 1с (түвшин ахихад 1.8с)-ийн дараанаас тоолдог — бид ч яг тэр үед харуулна
-        const wait = Math.max(0, clickAt + (r.levelUp ? 1800 : 1000) - performance.now());
+        // Сервер асуултын цагийг хариултыг хүлээж авснаас хойш 1с (түвшин ахихад 1.8с)-ээс тоолдог.
+        // Сүлжээ удаан байсан ч дэлгэцийн таймер серверийнхтэй яг ижил явна (тоглогч хуурагдахгүй).
+        const now = performance.now();
+        const srvStart = clickAt + (now - clickAt) / 2 + (r.levelUp ? 1800 : 1000);
+        if (r.next) r.next.__srv = srvStart;
+        const wait = Math.max(0, srvStart - now);
         setTimeout(() => { if (state && state.id === sid) (r.next ? showQuestion(r.next) : nextQuestion()); }, wait);
       }
       floatText('+' + fmt(r.points), '#4ade80');
@@ -783,12 +799,13 @@
         setTimeout(() => levelUp(r.level), 350);
       }
     } else {
-      state.endReason = r.reason === 'timeout' ? 'Хугацаа дууссан' : 'Буруу хариулсан';
+      const lateNet = r.reason === 'timeout' && choice >= 0;
+      state.endReason = lateNet ? 'Хариулт хугацаандаа ирсэнгүй (сүлжээ удаан)' : r.reason === 'timeout' ? 'Хугацаа дууссан' : 'Буруу хариулсан';
       state.gameOver = true;
       const sid = state.id;
       setTimeout(() => { if (state && state.id === sid) finish(); }, 2000);
       try {
-        floatText(r.reason === 'timeout' ? '⏱ Хугацаа дууслаа' : '✗ Буруу', '#f87171');
+        floatText(lateNet ? '📶 Сүлжээ удаан — хугацаа хэтэрлээ' : r.reason === 'timeout' ? '⏱ Хугацаа дууслаа' : '✗ Буруу', '#f87171');
         $('#q-card').classList.add('shake');
       } catch {}
       Sound.wrong();
