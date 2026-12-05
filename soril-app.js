@@ -114,7 +114,7 @@
   }
 
   // ───── Хувилбар ─────
-  const APP_VERSION = 'v20', APP_DATE = '2026.12.05';
+  const APP_VERSION = 'v21', APP_DATE = '2026.12.05';
   // Сул утас/компьютер дээр хүнд эффектүүдийг унтраана (гацахгүй)
   try {
     const lowCpu = (navigator.hardwareConcurrency || 8) <= 4, lowMem = (navigator.deviceMemory || 8) <= 3;

@@ -1,9 +1,9 @@
-// 🐍 ОНЛАЙН ТАЛБАР — могой, дусал, нэрс, рекорд. Бүх тооцоог сервер хийнэ, энд зөвхөн зурна.
+// 🐍 ОНЛАЙН ТАЛБАР — могой, дусал, нэрс, рекорд, мөргөлдөөнөөр халз тулаан. Бүх тооцоог сервер хийнэ, энд зөвхөн зурна.
 (() => {
   'use strict';
   const A = window.SorilAPI;
   if (!A) return;
-  const { show, toast, Sound, esc, store, $, vibrate, fmt } = A;
+  const { show, toast, Sound, esc, store, $, $$, vibrate, fmt, drawText, catStyle } = A;
   const CFG = window.SORIL_CONFIG || {};
   const BASE = (CFG.ARENA_URL || '').replace(/\/+$/, '');
   const WS_URL = BASE ? BASE.replace(/^http/, 'ws') + '/ws' : '';
@@ -20,7 +20,7 @@
   const spacingOf = (r) => r * 0.82;
 
   let ws = null, me = null, R = 1500, running = false, raf = 0, lastFrame = 0;
-  let snakes = new Map(), dots = new Map(), best = 0, own = true, sendT = 0, lastSent = null, target = null;
+  let snakes = new Map(), dots = new Map(), best = 0, own = true, sendT = 0, lastSent = null, target = null, duel = null;
   let cam = { x: 0, y: 0, z: 1 };
   const cv = () => $('#ar-canvas');
   let ctx = null, W = 0, H = 0, DPR = 1;
@@ -67,7 +67,7 @@
   }
   function connect(name, cls) {
     close(true);
-    snakes = new Map(); dots = new Map(); me = null;
+    snakes = new Map(); dots = new Map(); me = null; hideDuel();
     let sock;
     try { sock = new WebSocket(WS_URL); } catch { setStatus('⚠️ Холбогдож чадсангүй.', true); return; }
     ws = sock;
@@ -75,7 +75,7 @@
     sock.onmessage = (e) => { if (ws === sock) onMsg(JSON.parse(e.data)); };
     sock.onclose = (e) => {
       if (ws !== sock) return;
-      ws = null; running = false;
+      ws = null; running = false; hideDuel();
       if ($('#arena').classList.contains('active')) setStatus(e.reason && e.code >= 4000 ? '⚠️ ' + e.reason : '📴 Холболт тасарлаа.', true, true);
     };
   }
@@ -95,7 +95,7 @@
   }
 
   function mkSnake(o) {
-    const s = { id: o.id, name: o.n, cls: o.c, col: PAL[o.col % PAL.length], len: o.len, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, path: [] };
+    const s = { id: o.id, name: o.n, cls: o.c, col: PAL[o.col % PAL.length], len: o.len, f: o.f || 0, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, path: [] };
     const p = o.path || [];
     for (let i = 0; i < p.length; i += 2) s.path.push(p[i], p[i + 1]);
     if (p.length >= 2) { s.x = s.tx = p[p.length - 2]; s.y = s.ty = p[p.length - 1]; }
@@ -105,9 +105,9 @@
 
   function onMsg(m) {
     if (m.t === 's') {
-      for (const [id, x, y, a, len] of m.p) {
+      for (const [id, x, y, a, len, f] of m.p) {
         const s = snakes.get(id); if (!s) continue;
-        s.tx = x; s.ty = y; s.ta = a / 100;
+        s.tx = x; s.ty = y; s.ta = a / 100; s.f = f || 0;
         if (s.len !== len) { if (id === me && len > s.len) grew(len); s.len = len; }
       }
       if (m.da) for (const [id, x, y, v, c] of m.da) dots.set(id, { x, y, v, c, born: performance.now() });
@@ -127,6 +127,7 @@
     } else if (m.t === 'j') { mkSnake(m.p); hud(); }
     else if (m.t === 'l') { snakes.delete(m.id); hud(); }
     else if (m.t === 'err') { setStatus('⚠️ ' + m.m, true, true); }
+    else if (m.t && m.t[0] === 'd') onDuel(m);
   }
 
   function grew(len) {
@@ -165,6 +166,20 @@
   }
   let ptr = false;
   function bindInput() {
+    // Доод талын залуур (жойстик)
+    const joy = $('#ar-joy'), knob = $('#ar-knob');
+    let jp = false;
+    const jmove = (e) => {
+      const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy), max = r.width / 2 - 18;
+      if (d > 6) { target = Math.atan2(dy, dx); send(); }
+      const k = d > max ? max / d : 1;
+      knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    };
+    joy.addEventListener('pointerdown', (e) => { jp = true; joy.setPointerCapture(e.pointerId); joy.classList.add('on'); jmove(e); e.preventDefault(); });
+    joy.addEventListener('pointermove', (e) => { if (jp) jmove(e); });
+    const jend = () => { jp = false; joy.classList.remove('on'); knob.style.transform = ''; };
+    joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
     const c = cv();
     c.addEventListener('pointerdown', (e) => { ptr = true; c.setPointerCapture(e.pointerId); aim(e.clientX, e.clientY); });
     c.addEventListener('pointermove', (e) => { if (ptr || e.pointerType === 'mouse') aim(e.clientX, e.clientY); });
@@ -272,6 +287,8 @@
     for (const [s, body] of bodies) {
       const r = radiusOf(s.len), [c1, c2, c3] = s.col;
       const spA = sphere(c1, c2, c3), spB = sphere(c3 === c1 ? c1 : c2, '#ffffff', c1);
+      if (s.f === 1) portal(g, s.x, s.y, r, now);
+      g.globalAlpha = s.f === 2 ? 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(now / 90)) : 1;
       for (let i = body.length - 1; i >= 1; i--) {
         const [x, y] = body[i]; if (x < vx0 - 30 || x > vx1 + 30 || y < vy0 - 30 || y > vy1 + 30) continue;
         const rr = r * (i > body.length - 4 ? 0.75 + 0.08 * (body.length - i) : 1);
@@ -290,7 +307,28 @@
       g.font = `800 ${Math.max(11, 12 / Math.max(0.7, z))}px Nunito, sans-serif`; g.textAlign = 'center';
       g.fillStyle = s.id === me ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.5)';
       g.fillText(s.name, hx, hy - hr - 8);
+      g.globalAlpha = 1;
+      if (s.f === 1) { g.font = '900 13px Nunito, sans-serif'; g.fillStyle = 'rgba(233,213,255,.9)'; g.fillText('⚔️ ХАЛЗ ТУЛААН', hx, hy - hr - 24); }
     }
+  }
+
+  // Тулалдаж буй могойн эргэн тойронд портал шиг гэрэл
+  const portalSprite = (() => {
+    const s = 128, c = document.createElement('canvas'); c.width = c.height = s;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.25, 'rgba(192,132,252,.45)'); gr.addColorStop(0.6, 'rgba(56,189,248,.22)'); gr.addColorStop(1, 'rgba(56,189,248,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, s, s); return c;
+  })();
+  function portal(g, x, y, r, now) {
+    const R1 = r * 5 * (1 + 0.06 * Math.sin(now / 200));
+    g.drawImage(portalSprite, x - R1, y - R1, R1 * 2, R1 * 2);
+    g.lineWidth = 3; g.setLineDash([r * 0.9, r * 0.6]);
+    for (let k = 0; k < 2; k++) {
+      g.strokeStyle = k ? 'rgba(56,189,248,.85)' : 'rgba(216,180,254,.9)';
+      g.lineDashOffset = (k ? 1 : -1) * now / 25;
+      g.beginPath(); g.arc(x, y, r * (2.6 + k * 0.9), 0, Math.PI * 2); g.stroke();
+    }
+    g.setLineDash([]);
   }
 
   function drawMini() {
@@ -302,13 +340,102 @@
     g.strokeStyle = 'rgba(244,63,94,.6)'; g.lineWidth = 1.5; g.stroke();
     const k = (s / 2 - 4) / R;
     for (const sn of snakes.values()) {
+      if (sn.f === 1) { g.fillStyle = `rgba(192,132,252,${0.35 + 0.25 * Math.sin(performance.now() / 200)})`; g.beginPath(); g.arc(s / 2 + sn.x * k, s / 2 + sn.y * k, 6, 0, Math.PI * 2); g.fill(); }
       g.fillStyle = sn.id === me ? '#fff' : sn.col[0];
       g.beginPath(); g.arc(s / 2 + sn.x * k, s / 2 + sn.y * k, sn.id === me ? 3.2 : 2.2, 0, Math.PI * 2); g.fill();
     }
   }
 
+  // ───── Халз тулаан (мөргөлдөөнөөр) ─────
+  let dTimer = 0;
+  function hideDuel() { duel = null; cancelAnimationFrame(dTimer); const el = $('#ar-duel'); if (el) { el.hidden = true; el.className = 'ar-duel'; } }
+  function duelHead() {
+    const o = duel.opp, mine = snakes.get(me);
+    return `<div class="ad-vs"><span class="ad-p me"><b>${esc(mine ? mine.name : 'Та')}</b><em id="ad-s-me">${duel.s[0]}</em></span><i>⚔️</i><span class="ad-p op"><em id="ad-s-op">${duel.s[1]}</em><b>${esc(o.n)}</b></span></div>`;
+  }
+  function countdown(ms, sel) {
+    const end = performance.now() + ms; cancelAnimationFrame(dTimer);
+    const loop = () => {
+      const left = Math.max(0, end - performance.now()), bar = $(sel + ' i'), num = $(sel + ' b');
+      if (!bar) return;
+      bar.style.transform = `scaleX(${left / ms})`; num.textContent = Math.ceil(left / 1000);
+      if (left > 0) dTimer = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  function onDuel(m) {
+    const el = $('#ar-duel');
+    if (m.t === 'duel') {
+      duel = { id: m.id, opp: m.opp, n: m.n, s: [0, 0], chooser: m.chooser === me };
+      el.hidden = false; el.className = 'ar-duel in';
+      Sound.levelUp(); vibrate([60, 40, 120]);
+      const cats = [''].concat(m.cats || []);
+      el.innerHTML = `<div class="ad-card">${duelHead()}
+        <p class="ad-title">${duel.chooser ? `Та <b>${esc(m.opp.n)}</b>-г мөргөлөө! Сэдвээ сонго` : `<b>${esc(m.opp.n)}</b> таныг мөргөлөө! Сэдэв сонгож байна…`}</p>
+        <div class="ad-timer" id="ad-t"><i></i><b>10</b></div>
+        ${duel.chooser ? `<div class="ad-cats">${cats.map((c) => { const [ic, col] = c ? catStyle(c) : ['🎲', '#7c5cff']; return `<button type="button" data-dc="${esc(c)}" style="--c:${col}"><i>${ic}</i>${esc(c || 'Холимог')}</button>`; }).join('')}</div>`
+          : '<div class="ad-wait"><span></span><span></span><span></span></div>'}
+        <p class="ad-note">${NQ_TXT} Ялагч нь нөгөөгийнхөө үндсэн 5-аас бусад бүх бөөрөнхийг авна.</p></div>`;
+      countdown(m.ms, '#ad-t');
+    } else if (!duel) return;
+    else if (m.t === 'dcat') {
+      const [ic] = catStyle(m.cat);
+      const box = el.querySelector('.ad-card');
+      box.innerHTML = `${duelHead()}<p class="ad-title">${m.cat === 'Холимог' ? '🎲' : ic} Сэдэв: <b>${esc(m.cat)}</b></p><div class="ad-wait"><span></span><span></span><span></span></div>`;
+    } else if (m.t === 'dq') {
+      duel.i = m.i; duel.answered = false;
+      const [ic] = catStyle(m.cat);
+      el.querySelector('.ad-card').innerHTML = `${duelHead()}
+        <div class="ad-qtop"><span>${ic} ${esc(m.cat)}</span><span>${m.i + 1}/${m.n}</span></div>
+        <div class="ad-timer" id="ad-t"><i></i><b>12</b></div>
+        <canvas class="ad-q" id="ad-q"></canvas>
+        <div class="ad-opts">${m.o.map((_, i) => `<button type="button" class="ad-o" data-do="${i}"><span>${'ABCD'[i]}</span><canvas></canvas></button>`).join('')}</div>
+        <p class="ad-st" id="ad-st"></p>`;
+      requestAnimationFrame(() => {
+        drawText($('#ad-q'), m.q, { size: 22, min: 13, noise: true });
+        $$('#ar-duel .ad-o canvas').forEach((c, i) => drawText(c, m.o[i], { size: 16, min: 11, weight: 800, align: 'left' }));
+      });
+      countdown(m.ms, '#ad-t');
+      Sound.tick(false);
+    } else if (m.t === 'dopp') { const st = $('#ad-st'); if (st && !duel.answered) st.textContent = '✓ Өрсөлдөгч хариулчихлаа — яараарай!'; }
+    else if (m.t === 'dr') {
+      cancelAnimationFrame(dTimer);
+      duel.s = m.s;
+      $$('#ar-duel .ad-o').forEach((b, i) => { b.disabled = true; b.classList.add(i === m.ok ? 'ok' : i === m.c ? 'bad' : 'dim'); });
+      const st = $('#ad-st');
+      if (st) st.textContent = (m.me ? '✅ Зөв' : m.c < 0 ? '⏱ Хугацаа дууслаа' : '❌ Буруу') + ' · Өрсөлдөгч: ' + (m.opp ? '✅' : '❌');
+      const a = $('#ad-s-me'), b = $('#ad-s-op'); if (a) { a.textContent = m.s[0]; b.textContent = m.s[1]; }
+      if (m.me) Sound.correct(); else Sound.wrong();
+    } else if (m.t === 'dend') {
+      cancelAnimationFrame(dTimer);
+      const win = m.res === 'win', draw = m.res === 'draw';
+      const why = m.why === 'left' ? 'Өрсөлдөгч талбараас гарлаа.' : m.why === 'error' ? 'Асуулт ачаалж чадсангүй — тулаан тооцогдсонгүй.' : `Оноо ${m.s[0]} : ${m.s[1]}`;
+      el.querySelector('.ad-card').innerHTML = `<div class="ad-end ${win ? 'win' : draw ? 'draw' : 'lose'}"><i>${win ? '🏆' : draw ? '🤝' : '💔'}</i>
+        <b>${win ? 'Та яллаа!' : draw ? 'Тэнцлээ' : 'Ялагдлаа'}</b>
+        <p>${win ? (m.gain ? `+${m.gain} бөөрөнхий авлаа! 🐍` : 'Өрсөлдөгч тань илүү бөөрөнхийгүй байжээ') : draw ? 'Хэн ч бөөрөнхий алдсангүй' : (m.gain ? `${m.gain} бөөрөнхий алдлаа` : 'Танд алдах бөөрөнхий байсангүй')}</p>
+        <small>${esc(why)}</small></div>`;
+      if (win) { Sound.fanfare(); vibrate([30, 40, 30, 40, 80]); } else if (!draw) Sound.gameOver();
+      const id = duel.id;
+      setTimeout(() => { if (duel && duel.id === id) hideDuel(); }, 2800);
+      hud();
+    }
+  }
+  const NQ_TXT = '5 асуултад хамт хариулна.';
+  $('#ar-duel').addEventListener('click', (e) => {
+    if (!duel || !ws) return;
+    const c = e.target.closest('[data-dc]');
+    if (c && duel.chooser) { ws.send(JSON.stringify({ t: 'cat', c: c.dataset.dc })); $$('#ar-duel [data-dc]').forEach((b) => (b.disabled = true)); c.classList.add('sel'); Sound.click(); return; }
+    const o = e.target.closest('[data-do]');
+    if (o && !duel.answered && !o.disabled) {
+      duel.answered = true;
+      ws.send(JSON.stringify({ t: 'ans', i: duel.i, c: Number(o.dataset.do) }));
+      $$('#ar-duel .ad-o').forEach((b) => (b.disabled = true)); o.classList.add('pick'); Sound.click();
+      const st = $('#ad-st'); if (st) st.textContent = '⏳ Өрсөлдөгчийг хүлээж байна…';
+    }
+  });
+
   // ───── Гарах ─────
-  function exit() { close(); running = false; show('home'); }
+  function exit() { if (duel && !confirm('Тулааны дундуур гарвал ялагдана. Гарах уу?')) return; close(); running = false; hideDuel(); show('home'); }
   $('#ar-exit').addEventListener('click', exit);
   document.addEventListener('click', (e) => {
     if (e.target.id === 'ar-retry') { const n = store.get('soril-name'), c = store.get('soril-class'); setStatus('🔌 Холбогдож байна…'); connect(n, c); }
