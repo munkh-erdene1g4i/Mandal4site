@@ -1025,10 +1025,12 @@ html, body { touch-action: manipulation; }
 @keyframes btnShine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
 
 /* Доод цэс: blur-гүй (гацалтын гол шалтгаан), өнгөт урсгалтай дээд зураас */
-.tabbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: hidden !important;
+.tabbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: visible !important;
   background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%), linear-gradient(120deg, #23165c 0%, #31197a 40%, #4c1d95 70%, #6b1a63 100%) !important; }
-.tabbar::before { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 300%; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g1), var(--g2), var(--g3), var(--g4), var(--g1)); animation: lineRun 6s linear infinite; pointer-events: none; }
-@keyframes lineRun { to { transform: translateX(-66.666%); } }
+.tabbar::before, .tabbar::after { content: ''; position: absolute; left: 28px; right: 28px; top: 0; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--g1), var(--g2), var(--g3), var(--g4), transparent); }
+.tabbar::after { background: linear-gradient(90deg, transparent, var(--g4), var(--g3), var(--g2), var(--g1), transparent); animation: lineFade 3s ease-in-out infinite alternate; }
+@keyframes lineFade { from { opacity: 0; } to { opacity: 1; } }
 .tabbar .tab-play i { background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3)); box-shadow: 0 0 16px rgba(124,92,255,.7); }
 
 /* Хүснэгт сонголтын карт */
@@ -1175,3 +1177,4 @@ html, body { touch-action: manipulation; }
 .lb-cats, .lb-stats { flex: none; }
 .rt b { min-width: 0; } .rt small { flex: none; }
 @media (max-width: 400px) { .rank-table { grid-template-columns: 1fr; } .rt b { white-space: nowrap; } }
+.tabbar::before, .tabbar::after { z-index: 0; } .tabbar > button { position: relative; z-index: 1; }
