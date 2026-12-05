@@ -1,4 +1,4 @@
-// ⚔️ ХАЛЗ ТУЛААН — лобби, хүсэлт, 4 оронтой код, 20 асуултын тулаан, эможи
+// ⚔️ ХАЛЗ ТУЛААН — лобби, хүсэлт, 20 асуултын тулаан, эможи, 8 цол
 (() => {
   'use strict';
   const A = window.SorilAPI;
@@ -6,6 +6,7 @@
   const { rpc, rpcOnce, decode, drawText, show, toast, Sound, esc, store, $, $$, catStyle, vibrate, fmt, sleep, animateIn, burst } = A;
 
   const P = A.Presence;
+  const { rankOf, rankBadge, rankUp } = A;
   let G = null;               // идэвхтэй тулаан
   let lobbyOn = false, searchStart = 0;
   const initial = (n) => (n || '?').trim().charAt(0).toUpperCase();
@@ -24,6 +25,7 @@
     $('#d-me-av').textContent = initial(P.me.name);
     $('#d-me-name').textContent = P.me.name;
     $('#d-me-class').textContent = P.me.class + ' анги';
+    meRank(P.last && P.last.myPts != null ? P.last.myPts : P.me.pts);
     $('#d-out').hidden = true;
     searchStart = Date.now();
     lobbyOn = true;
@@ -34,14 +36,22 @@
 
   P.on((r) => { if (lobbyOn && $('#duel').classList.contains('active')) renderLobby(r); else if (lobbyOn && !$('#duel').classList.contains('active')) leaveLobby(); });
 
+  // Лобби дээрх миний цол + дараагийн цол хүртэлх явц
+  function meRank(pts) {
+    const el = $('#d-me-rank'); if (!el || pts == null) return;
+    const r = rankOf(pts);
+    el.style.setProperty('--r1', r.c1); el.style.setProperty('--r2', r.c2);
+    el.innerHTML = `<span class="mr-ic">${r.ic}</span><span class="mr-t"><b>${esc(r.name)}</b><small>${r.pts} оноо${r.next ? ` · ${r.next.ic} ${esc(r.next.name)} хүртэл ${r.next.min - r.pts}` : ' · Дээд цол'}</small><span class="mr-bar"><i style="transform:scaleX(${r.frac.toFixed(3)})"></i></span></span>`;
+  }
   function renderLobby(r) {
+    if (r.myPts != null) meRank(r.myPts);
     const list = r.online || [];
     const idle = list.filter((p) => p.mode === 'idle');
     $('#d-count').textContent = list.length;
     $('#d-list').innerHTML = list.map((p) => {
       const playing = p.mode !== 'idle';
       return `<div class="d-row${playing ? ' playing' : ''}"><span class="av">${esc(initial(p.name))}</span>
-        <span class="nm"><b>${esc(p.name)}</b><small>${esc(p.class)} анги · ${playing ? '🎯 Тоглож байна' : '🟢 Онлайн'}</small></span>
+        <span class="nm"><b>${esc(p.name)}</b><small>${rankBadge(p.pts, true)} ${esc(p.class)} анги · ${playing ? '🎯 Тоглож байна' : '🟢 Онлайн'}</small></span>
         ${playing ? '<span class="d-busy">🎯</span>' : `<button class="btn primary small" data-inv="${esc(p.id)}" type="button">⚔️ Хүсэлт</button>`}</div>`;
     }).join('') || '<p class="muted small d-empty">Одоогоор өөр хэн ч онлайн алга.</p>';
     const st = $('#d-status');
@@ -137,6 +147,8 @@
     $('#dg-me-av').textContent = initial(s.myName); $('#dg-me-name').textContent = s.myName; $('#dg-me-class').textContent = s.myClass;
     $('#dg-op-av').textContent = initial(s.opp.name); $('#dg-op-name').textContent = s.opp.name; $('#dg-op-class').textContent = s.opp.class;
     $('#dg-me-score').textContent = s.s[mi]; $('#dg-op-score').textContent = s.s[oi];
+    if (s.myPts != null && G.myRk !== s.myPts) { G.myRk = s.myPts; $('#dg-me-rank').innerHTML = rankBadge(s.myPts, true); }
+    if (s.opp && s.opp.pts != null && G.opRk !== s.opp.pts) { G.opRk = s.opp.pts; $('#dg-op-rank').innerHTML = rankBadge(s.opp.pts, true); }
     $('#dg-qno').textContent = `${Math.min(s.cur + 1, s.n)}/${s.n}`;
     paintMarks($('#dg-marks-me'), s.marks[mi], s.cur, s.phase, false);
     paintMarks($('#dg-marks-op'), s.marks[oi], s.cur, s.phase, true);
@@ -337,8 +349,22 @@
     $('#dr-me-sum').textContent = sum(s.marks[mi]); $('#dr-op-sum').textContent = sum(s.marks[oi]);
     const big = (m) => m.map((x, i) => `<i class="${markCls[x] || 'm'}">${i + 1}</i>`).join('');
     $('#dr-marks-me').innerHTML = big(s.marks[mi]); $('#dr-marks-op').innerHTML = big(s.marks[oi]);
+    // Цол: өмнө → одоо
+    const res = s.res, box = $('#dr-rank');
+    let up = false;
+    if (res && res.after != null) {
+      const a = rankOf(res.before), b = rankOf(res.after), d = res.after - res.before;
+      const why = { early: 'тулаан 10-р асуултаас өмнө тасарсан', limit: 'нэг хүнтэй өдөрт 3-аас олон тулсан', invalid: 'тооцох боломжгүй тулаан' }[res.why] || '';
+      box.hidden = false;
+      box.style.setProperty('--r1', b.c1); box.style.setProperty('--r2', b.c2);
+      box.innerHTML = `<span class="mr-ic">${b.ic}</span><span class="mr-t"><b>${esc(b.name)} <em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '±0'}</em></b>`
+        + `<small>${res.counted ? `${b.pts} оноо${b.next ? ` · ${b.next.ic} ${esc(b.next.name)} хүртэл ${b.next.min - b.pts}` : ' · Дээд цол'}` : `⚠️ Цолд тооцогдсонгүй: ${why}`}</small>`
+        + `<span class="mr-bar"><i style="transform:scaleX(${b.frac.toFixed(3)})"></i></span></span>`;
+      up = res.counted && b.i > a.i;
+      if (up) setTimeout(() => rankUp(res.before, res.after), 1400);
+    } else box.hidden = true;
     show('duel-result');
-    if (win) { Sound.fanfare(); confetti(); } else if (tie) Sound.correct(); else Sound.gameOver();
+    if (win) { if (!up) Sound.fanfare(); confetti(); } else if (tie) Sound.correct(); else Sound.gameOver();
   }
   function confetti() {
     const box = $('#d-confetti'); box.innerHTML = '';

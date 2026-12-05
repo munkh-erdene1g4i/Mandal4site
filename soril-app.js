@@ -97,6 +97,11 @@
         };
         play(); this._amb = setInterval(play, 4800);
       },
+      rankUp() { if (!ctx) return; const t = ctx.currentTime + 0.15;
+        tone(110, t, 1.2, 'sawtooth', 0.25, sfx, 220);
+        [[55, 0], [60, 0.22], [64, 0.44], [67, 0.66], [72, 0.9]].forEach(([m, d]) => { tone(mtof(m + 12), t + d, 0.32, 'square', 0.28); tone(mtof(m), t + d, 0.32, 'triangle', 0.3); });
+        [72, 76, 79, 84].forEach((m) => tone(mtof(m), t + 1.2, 1.4, 'triangle', 0.22));
+        [96, 100, 103, 108].forEach((m, i) => tone(mtof(m), t + 1.3 + i * 0.08, 0.5, 'sine', 0.12)); },
       emoji() { if (!ctx) return; const t = ctx.currentTime; tone(880, t, 0.08, 'sine', 0.25); tone(1320, t + 0.06, 0.12, 'sine', 0.2); },
       toggle() { on = !on; try { localStorage.setItem('soril-sound', on ? 'on' : 'off'); } catch {} this.unlock(); if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05); return on; },
       get on() { return on; },
@@ -107,6 +112,15 @@
     const d = Object.getOwnPropertyDescriptor(Sound, k);
     if (d && typeof d.value === 'function') { const f = d.value; Sound[k] = function (...a) { try { return f.apply(Sound, a); } catch (e) { /* дуу алдаа гаргасан ч тоглоом үргэлжилнэ */ } }; }
   }
+
+  // ───── Хувилбар ─────
+  const APP_VERSION = 'v19', APP_DATE = '2026.12.05';
+  // Сул утас/компьютер дээр хүнд эффектүүдийг унтраана (гацахгүй)
+  try {
+    const lowCpu = (navigator.hardwareConcurrency || 8) <= 4, lowMem = (navigator.deviceMemory || 8) <= 3;
+    const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (lowCpu || lowMem || rm) document.documentElement.classList.add('lite');
+  } catch {}
 
   // ───── Тохиргоо, туслахууд ─────
   const $ = (s) => document.querySelector(s);
@@ -138,6 +152,47 @@
     'Ёс зүй': ['🤝', '#8b5cf6'],
   };
   const catStyle = (c) => CAT_STYLE[c] || ['📘', '#7c5cff'];
+
+  // Халз тулааны цол: оноо = ялалт×3 + тэнцээ − ялагдал
+  const RANKS = [
+    { min: 0,   ic: '🌱', name: 'Шавь',          c1: '#94a3b8', c2: '#64748b' },
+    { min: 5,   ic: '🏹', name: 'Харваач',       c1: '#4ade80', c2: '#16a34a' },
+    { min: 12,  ic: '🐎', name: 'Морьтон',       c1: '#38bdf8', c2: '#2563eb' },
+    { min: 22,  ic: '🛡️', name: 'Баатар',        c1: '#a78bfa', c2: '#7c3aed' },
+    { min: 35,  ic: '⚔️', name: 'Аравтын ноён',  c1: '#f472b6', c2: '#db2777' },
+    { min: 55,  ic: '🦅', name: 'Зуутын ноён',   c1: '#fb923c', c2: '#ea580c' },
+    { min: 80,  ic: '🐺', name: 'Мянгатын ноён', c1: '#f87171', c2: '#b91c1c' },
+    { min: 120, ic: '👑', name: 'Түмэний ноён',  c1: '#fde047', c2: '#f59e0b' },
+  ];
+  function rankOf(pts) {
+    pts = Math.max(0, Number(pts) || 0);
+    let i = 0; while (i < RANKS.length - 1 && pts >= RANKS[i + 1].min) i++;
+    const r = RANKS[i], nx = RANKS[i + 1];
+    return { ...r, i, lvl: i + 1, pts, next: nx || null, frac: nx ? (pts - r.min) / (nx.min - r.min) : 1 };
+  }
+  const rankBadge = (pts, full) => { if (pts == null) return ''; const r = rankOf(pts); return `<span class="rk" style="--r1:${r.c1};--r2:${r.c2}" title="${esc(r.name)} · ${r.pts} оноо">${r.ic}${full ? `<b>${esc(r.name)}</b>` : ''}</span>`; };
+
+  // Цол ахих сүртэй интро
+  function rankUp(from, to) {
+    const a = rankOf(from), b = rankOf(to);
+    const ov = document.createElement('div');
+    ov.className = 'rankup'; ov.style.setProperty('--r1', b.c1); ov.style.setProperty('--r2', b.c2);
+    ov.innerHTML = `<div class="ru-rays"></div><div class="ru-ring"></div><div class="ru-conf"></div>
+      <div class="ru-box"><small class="ru-top">⚔️ ХАЛЗ ТУЛААН</small><p class="ru-h">ЦОЛ АХИЛАА!</p>
+      <div class="ru-old">${a.ic} ${esc(a.name)}</div><div class="ru-arrow">▼</div>
+      <div class="ru-badge"><span>${b.ic}</span></div><p class="ru-name">${esc(b.name)}</p>
+      <p class="ru-sub">${b.lvl}-р цол · ${b.pts} оноо${b.next ? ` · Дараагийнх: ${b.next.ic} ${esc(b.next.name)} (${b.next.min})` : ' · Хамгийн дээд цол!'}</p>
+      <button class="btn primary ru-ok" type="button">Гайхалтай! 🎉</button></div>`;
+    const cols = [b.c1, b.c2, '#fff', '#fde047', '#22d3ee'], conf = ov.querySelector('.ru-conf');
+    for (let i = 0; i < 46; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length];
+      c.style.animationDuration = 2.2 + Math.random() * 1.8 + 's'; c.style.animationDelay = 0.6 + Math.random() * 0.8 + 's'; conf.appendChild(c); }
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('on'));
+    Sound.unlock(); Sound.rankUp(); vibrate([40, 60, 40, 60, 120]);
+    const close = () => { ov.classList.remove('on'); ov.classList.add('off'); setTimeout(() => ov.remove(), 400); };
+    ov.querySelector('.ru-ok').addEventListener('click', close);
+    setTimeout(() => { if (ov.isConnected) close(); }, 7000);
+  }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // Давтан дуудахад аюулгүй функцууд (төлөв өөрчлөхгүй) — сүлжээ тасарвал автоматаар дахин оролдоно
@@ -220,9 +275,9 @@
   // Онлайн тоглогчдын нэрс
   function renderOnline(r) {
     const me = Presence.me; if (!me) return;
-    const list = [{ name: me.name, class: me.class, mode: 'me' }].concat((r && r.online) || []);
+    const list = [{ name: me.name, class: me.class, mode: 'me', pts: r && r.myPts != null ? r.myPts : me.pts }].concat((r && r.online) || []);
     $('#on-count').textContent = list.length;
-    $('#on-list').innerHTML = list.map((p) => `<div class="on-row${p.mode === 'me' ? ' me' : ''}"><span class="dot ${p.mode === 'idle' || p.mode === 'me' ? 'g' : 'y'}"></span><b>${esc(p.name)}</b><small>${esc(p.class)}</small>${p.mode === 'me' ? '<em>та</em>' : p.mode !== 'idle' ? '<em>🎯</em>' : ''}</div>`).join('');
+    $('#on-list').innerHTML = list.map((p) => `<div class="on-row${p.mode === 'me' ? ' me' : ''}"><span class="dot ${p.mode === 'idle' || p.mode === 'me' ? 'g' : 'y'}"></span><b>${esc(p.name)}</b><small>${esc(p.class)}</small>${rankBadge(p.pts)}${p.mode === 'me' ? '<em>та</em>' : p.mode !== 'idle' ? '<em>🎯</em>' : ''}</div>`).join('');
   }
   function openOnline() {
     if (!Presence.me) return openProfile(true);
@@ -233,6 +288,16 @@
   $('#online-sheet').addEventListener('click', (e) => { if (e.target.id === 'online-sheet') closeOnline(); });
   $('#on-close').addEventListener('click', closeOnline);
   $('#mode-solo').addEventListener('click', () => { closeSheet(); startGame(); });
+  $('#mode-cat').addEventListener('click', () => { closeSheet(); setTimeout(openCats, 120); });
+  function openCats() { const sh = $('#cat-sheet'); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('open')); }
+  function closeCats() { const sh = $('#cat-sheet'); if (sh.hidden) return; sh.classList.remove('open'); setTimeout(() => (sh.hidden = true), 250); }
+  $('#cat-sheet').addEventListener('click', (e) => {
+    if (e.target.id === 'cat-sheet' || e.target.closest('#cat-close')) return closeCats();
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    Sound.click(); closeCats(); startGame(b.dataset.cat);
+  });
+  // Нүүрний цагираг дээрх хичээл дээр дарвал тэр хичээлээр шууд тоглоно
+  $('#cat-ring').addEventListener('click', (e) => { const c = e.target.closest('[data-cat]'); if (c) { Sound.unlock(); Sound.click(); startGame(c.dataset.cat); } });
   $('#mode-duel').addEventListener('click', () => { closeSheet(); if (window.SorilDuel) window.SorilDuel.open(); });
 
   // ───── Canvas дээр текст зурах (хуулах боломжгүй) ─────
@@ -289,7 +354,7 @@
   }
 
   // ───── Нүүр, ранк ─────
-  let board = [];
+  let board = [], CATS = [];
   function renderBest() {
     const b = Number(store.get('soril-best', '0'));
     const el = $('#my-best');
@@ -303,29 +368,79 @@
       $('#cats-count').textContent = `${meta.categories.length} төрөл · ${meta.total} асуулт`;
       // 3D цагираг: карт бүр цилиндр дээр байрлаж, цагираг бүхэлдээ эргэнэ
       const cats = meta.categories, n = cats.length;
+      CATS = cats.map((c) => c.name);
+      $('#cat-grid').innerHTML = cats.map((c, i) => { const [ic, col] = catStyle(c.name);
+        return `<button class="cg" type="button" data-cat="${esc(c.name)}" style="--c:${col};--i:${i}"><i>${ic}</i><b>${esc(c.name)}</b><small>${c.count} асуулт</small></button>`; }).join('');
+      renderLbCats();
       const cardW = 96, gap = 10;
       const radius = Math.round((cardW + gap) / 2 / Math.tan(Math.PI / n));
       $('#cat-ring').style.setProperty('--r', radius + 'px');
       $('#cat-ring').innerHTML = cats.map((c, i) => {
         const [ic, col] = catStyle(c.name);
-        return `<div class="c3" style="--c:${col};--a:${(360 / n) * i}deg"><i class="shine" style="--d:${(i * 0.37) % 3}s">${ic}</i><b>${esc(c.name)}</b><small>${c.count} асуулт</small></div>`;
+        return `<div class="c3" data-cat="${esc(c.name)}" style="--c:${col};--a:${(360 / n) * i}deg"><i class="shine" style="--d:${(i * 0.37) % 3}s">${ic}</i><b>${esc(c.name)}</b><small>${c.count} асуулт</small></div>`;
       }).join('');
     } catch (e) { toast(e.message, true); }
   }
-  let lbSeason = 2;
+  let lbSeason = 2, lbCat = '';   // '' = ерөнхий, '__duel' = халз тулаан, бусад = хичээлийн нэр
+  function renderLbCats() {
+    const box = $('#lb-cats'); if (!box) return;
+    const chip = (v, ic, t) => `<button class="${lbCat === v ? 'on' : ''}" data-lbcat="${esc(v)}" type="button">${ic} ${esc(t)}</button>`;
+    box.innerHTML = chip('', '🌐', 'Ерөнхий') + chip('__duel', '⚔️', 'Тулаан') + CATS.map((c) => chip(c, catStyle(c)[0], c)).join('');
+    centerChip();
+  }
+  function centerChip() { const box = $('#lb-cats'), on = box && box.querySelector('.on'); if (on && box.clientWidth) box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2; }
+  $('#lb-cats').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lbcat]'); if (!b) return;
+    setLbCat(b.dataset.lbcat); Sound.click();
+  });
+  function setLbCat(v) {
+    lbCat = v; renderLbCats();
+    $('#season-tabs').hidden = !!lbCat;
+    $('#lb-title').textContent = lbCat === '__duel' ? '⚔️ Тулаан' : lbCat ? '📚 Топ 100' : '🏆 Топ 100';
+    $('#podium').innerHTML = ''; $('#lb-list').innerHTML = ''; $('#lb-stats').innerHTML = ''; $('#lb-empty').hidden = true;
+    loadLeaderboard();
+  }
+  let lbReq = 0;
   async function loadLeaderboard() {
+    const cur = (document.querySelector('.screen.active') || {}).id;
+    if (cur === 'home') {   // нүүрний топ 3 нь үргэлж ерөнхий ранк
+      const st = rpc('get_stats').catch(() => null);
+      try { const b = await rpc('get_leaderboard'); renderHomeTop3(b); } catch {}
+      renderStats(await st); return;
+    }
+    const my = ++lbReq;
+    requestAnimationFrame(centerChip);
+    if (lbCat) {
+      let list; try { list = await rpc(lbCat === '__duel' ? 'get_duel_top' : 'get_leaderboard_cat', lbCat === '__duel' ? {} : { p_category: lbCat }); } catch { return; }
+      if (my !== lbReq) return;
+      board = list;
+      const ls = $('#lb-stats');
+      if (lbCat === '__duel') {
+        renderDuelBoard();
+        ls.innerHTML = `<span>⚔️ Цол: ялалт <b>+3</b> · тэнцээ <b>+1</b> · ялагдал <b>−1</b></span>`;
+        $('#lb-empty').textContent = 'Тулааны цол авсан хүн алга. Анхных нь болоорой! ⚔️';
+      } else {
+        renderBoard();
+        ls.innerHTML = `<span>${catStyle(lbCat)[0]} <b>${esc(lbCat)}</b></span><span>👥 <b>${fmt(list.length)}</b> оролцогч</span>`;
+        $('#lb-empty').textContent = 'Энэ хичээлээр хэн ч тоглоогүй байна. Анхны байрыг эзлээрэй! 🚀';
+      }
+      $('#lb-empty').hidden = list.length > 0;
+      return;
+    }
     if (lbSeason === 1) {
       const info = rpc('get_season_info').catch(() => null);
-      try { board = await rpc('get_leaderboard_s1'); } catch { return; }
-      renderBoard();
+      let b; try { b = await rpc('get_leaderboard_s1'); } catch { return; }
+      if (my !== lbReq) return;
+      board = b; renderBoard();
       const i = await info;
       const ls = $('#lb-stats');
       if (ls && i) ls.innerHTML = `<span>📜 1-р улирал · <b>${fmt(i.s1_games)}</b> тоглолт</span><span>👥 <b>${fmt(i.s1_players)}</b> оролцогч</span>`;
       return;
     }
     const st = rpc('get_stats').catch(() => null);
-    try { board = await rpc('get_leaderboard'); } catch { return; }
-    renderHomeTop3();
+    let b; try { b = await rpc('get_leaderboard'); } catch { return; }
+    if (my !== lbReq) return;
+    board = b;
     renderBoard();
     renderStats(await st);
   }
@@ -334,6 +449,7 @@
     if (!b) return;
     lbSeason = Number(b.dataset.season);
     $$('#season-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    $('#lb-empty').hidden = true;
     $('#lb-empty').textContent = lbSeason === 1 ? '1-р улиралд оролцогч бүртгэгдээгүй.' : '2-р улирал дөнгөж эхэллээ. Анхны байрыг эзлээрэй! 🚀';
     $('#podium').innerHTML = ''; $('#lb-list').innerHTML = ''; $('#lb-stats').innerHTML = '';
     loadLeaderboard();
@@ -347,7 +463,7 @@
   }
   const isMe = (e) => e.name.toLowerCase() === store.get('soril-name').toLowerCase() && (e.class || '').toLowerCase() === store.get('soril-class').toLowerCase();
   const clsBadge = (c) => (c ? `<span class="cls-badge">${esc(c)}</span>` : '');
-  function renderHomeTop3() {
+  function renderHomeTop3(board) {
     const row = $('#top3-row');
     if (!row) return;
     // Тавцан шиг: 2-р — 1-р — 3-р
@@ -372,6 +488,19 @@
       `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${e.correct} зөв · ⏱ ${(e.avgMs / 1000).toFixed(1)}с · 🔁 ${e.attempts || 1} оролдлого</small></span><span class="sc">${fmt(e.score)}</span></li>`
     ).join('');
   }
+  function renderDuelBoard() {
+    const list = board.map((e, i) => ({ ...e, rank: i + 1 }));
+    const medals = ['🥇', '🥈', '🥉'];
+    const top = [list[1], list[0], list[2]];
+    const wl = (e) => `✅ ${e.wins} · ❌ ${e.losses}${e.draws ? ` · 🤝 ${e.draws}` : ''}`;
+    $('#podium').innerHTML = list.length ? top.map((e, i) => {
+      const p = [2, 1, 3][i];
+      return e ? `<div class="pod p${p}"><span class="medal">${medals[p - 1]}</span><span class="n">${esc(e.name)}</span><span class="c">${esc(e.class || '')}</span>${rankBadge(e.pts, true)}<span class="s">${fmt(e.pts)}</span><span class="pq">${wl(e)}</span></div>` : '<div></div>';
+    }).join('') : '';
+    $('#lb-list').innerHTML = list.slice(3).map((e) =>
+      `<li class="${isMe(e) ? 'me' : ''}"><span class="r">${e.rank}</span><span class="nm"><span class="t">${esc(e.name)}${clsBadge(e.class)}</span><small>${rankBadge(e.pts, true)} ${wl(e)}</small></span><span class="sc">${fmt(e.pts)}</span></li>`
+    ).join('');
+  }
   $('#lb-refresh').addEventListener('click', loadLeaderboard);
 
   function deviceId() {
@@ -391,7 +520,7 @@
     const mode = () => { const c = document.querySelector('.screen.active'); return c && (c.id === 'game' || c.id === 'duel-game') ? 'solo' : 'idle'; };
     async function join(name, cls) {
       hash = null; list = [];
-      const r = await rpc('duel_join', { p_name: name, p_class: cls });
+      const r = await rpc('duel_join', { p_name: name, p_class: cls, p_device: deviceId() });
       me = r; store.set('soril-name', r.name); store.set('soril-class', r.class);
       restart(); return r;
     }
@@ -428,6 +557,7 @@
   Presence.on((r) => {
     if (r.lite) return;
     $('#who-name').textContent = `${r.me.name} · ${r.me.class}`;
+    if (r.myPts != null) { const rk = rankOf(r.myPts), el = $('#who-rank'); el.hidden = false; el.innerHTML = `${rk.ic} <b>${esc(rk.name)}</b>`; el.style.setProperty('--r1', rk.c1); el.style.setProperty('--r2', rk.c2); }
     $('#who-count').textContent = (r.online || []).length + 1;
   });
   // Ирсэн хүсэлт: тоглолтын үеэс бусад үед л харуулна
@@ -526,7 +656,9 @@
   let state = null;
   let starting = false;
 
-  async function startGame() {
+  let lastCat = null;   // "Дахин тоглох" нь ижил горимоор
+  async function startGame(category) {
+    category = typeof category === 'string' && category ? category : null;
     if (starting) return;
     starting = true;
     $('#start-error').textContent = '';
@@ -534,10 +666,14 @@
     try {
       await document.fonts.load('800 28px Nunito').catch(() => {});
       const t0 = performance.now();
-      const s = await rpc('start_game', {});
+      const s = await rpc('start_game', category ? { p_category: category } : {});
+      lastCat = category;
       if (s.first) s.first.__srv = t0 + (performance.now() - t0) / 2;   // сервер асуултыг олгосон агшин (ойролцоогоор)
-      state = { id: s.sessionId, active: false, locked: false, raf: null, correct: 0, level: 1, score: 0, endReason: null };
+      state = { id: s.sessionId, active: false, locked: false, raf: null, correct: 0, level: 1, score: 0, endReason: null, category };
       resetGameUI();
+      const hc = $('#hud-mode');
+      if (category) { hc.innerHTML = `${catStyle(category)[0]} <b>${esc(category)}</b>`; hc.className = 'hud-mode cat'; }
+      else { hc.innerHTML = '🌐 <b>Бүх хичээл</b>'; hc.className = 'hud-mode'; }
       show('game');
       Sound.start();
       Sound.startMusic();
@@ -871,6 +1007,8 @@
   async function finish(offline) {
     if (!state) return;
     const id = state.id, reason = state.endReason, local = state;
+    if (local.category) { lbCat = local.category; renderLbCats(); $('#season-tabs').hidden = true; $('#lb-title').textContent = '📚 Топ 100'; }
+    else if (lbCat && lbCat !== '__duel') setLbCatQuiet('');
     state = null;
     Sound.stopMusic();
     $('#cover').hidden = true;
@@ -891,7 +1029,10 @@
     } catch {}
   }
 
+  function setLbCatQuiet(v) { lbCat = v; renderLbCats(); $('#season-tabs').hidden = !!v; $('#lb-title').textContent = '🏆 Топ 100'; }
   function renderResult(r, reason) {
+    const rc = $('#res-cat');
+    if (lastCat) { rc.hidden = false; rc.innerHTML = `${catStyle(lastCat)[0]} ${esc(lastCat)}`; } else rc.hidden = true;
 
     $('#res-reason').textContent = reason ? `${reason} · ${r.reached}-р асуулт` : '';
     animateNum($('#res-score'), r.score);
@@ -922,8 +1063,9 @@
     box.innerHTML = '⏳ Ранкд хадгалж байна…';
     try {
       const r = await rpc('finish_game', { p_session: result.id, p_name: name, p_class: cls, p_device: deviceId() });
+      const where = r.category ? `<b>${esc(r.category)}</b> хичээлийн ранкд` : 'Ранкд';
       box.innerHTML = r.improved
-        ? `✅ Ранкд автоматаар хадгалагдлаа! Та <b>${r.rank}</b>-р байрт байна.${r.rank <= 100 ? ' 🎉' : ''}<small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`
+        ? `✅ ${where} автоматаар хадгалагдлаа! Та <b>${r.rank}</b>-р байрт байна.${r.rank <= 100 ? ' 🎉' : ''}<small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`
         : `✅ Таны өмнөх оноо (${fmt(r.best)}) илүү өндөр тул хэвээр. Байр: <b>${r.rank}</b><small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`;
       if (r.improved && r.rank <= 100) { confetti(); Sound.fanfare(); }
       result = null;
@@ -997,7 +1139,7 @@
   }
 
   // ───── Бусад үйлдлүүд ─────
-  $('#again').addEventListener('click', startGame);
+  $('#again').addEventListener('click', () => startGame(lastCat));
   $('#quit').addEventListener('click', () => {
     if (!confirm('Тоглолтоос гарах уу? Оноо хадгалагдахгүй.')) return;
     if (state) cancelAnimationFrame(state.raf);
@@ -1032,7 +1174,10 @@
   if (logo.complete && !logo.naturalWidth) logoFail();
   if (CFG.SCHOOL_NAME) { const sn = $('#school-name'); sn.textContent = CFG.SCHOOL_NAME; sn.hidden = false; }
 
-  window.SorilAPI = { rpc, rpcOnce, decode, drawText, show, toast, Sound, esc, store, $, $$, catStyle, vibrate, fmt, sleep, animateIn, burst, openSheet, Presence, openProfile };
+  $$('.app-ver').forEach((el) => (el.textContent = `${APP_VERSION} · ${APP_DATE}`));
+  $('#rank-table').innerHTML = RANKS.map((r, i) => `<div class="rt" style="--r1:${r.c1};--r2:${r.c2}"><span class="rt-n">${i + 1}</span><span class="rt-ic">${r.ic}</span><b>${esc(r.name)}</b><small>${r.min}+</small></div>`).join('');
+
+  window.SorilAPI = { rankOf, rankBadge, rankUp, RANKS, rpc, rpcOnce, decode, drawText, show, toast, Sound, esc, store, $, $$, catStyle, vibrate, fmt, sleep, animateIn, burst, openSheet, Presence, openProfile };
 
   if (!configured) toast('config.js дотор Supabase-ийн URL болон түлхүүрээ оруулна уу.', true);
   renderBest();

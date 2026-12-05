@@ -992,3 +992,186 @@ html, body { touch-action: manipulation; }
 #game.slow-net .q-card::after { content: '⏳ Сүлжээ удаан байна…'; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 2; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,.45); white-space: nowrap; animation: pop .25s ease; }
 #game.slow-net .opt.pending .key { animation: spinKey .9s linear infinite; }
 @keyframes spinKey { to { transform: rotate(360deg); } }
+
+/* ═════════════════════ v19 — Хөдөлгөөнт градиент загвар ═════════════════════
+   Зөвхөн transform/opacity хөдөлгөөн ашиглана (GPU) — дэлгэц дахин зурагдахгүй тул гацахгүй. */
+:root { --g1: #22d3ee; --g2: #7c5cff; --g3: #ff4fa3; --g4: #fbbf24; --panel: rgba(20,14,52,.78); }
+
+/* ── Дэвсгэр: аажуу урсах өнгөт туяа ── */
+.bg { background: linear-gradient(160deg, #0d0a2e 0%, #120a35 40%, #0a1a3a 100%); }
+.blob { display: none; }
+.aurora { position: absolute; inset: -20%; }
+.aurora i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; opacity: .5; will-change: transform; }
+.aurora .a1 { left: -35vmax; top: -40vmax; background: radial-gradient(circle, rgba(124,92,255,.75) 0%, rgba(124,92,255,.25) 35%, transparent 65%); animation: au1 22s ease-in-out infinite alternate; }
+.aurora .a2 { right: -40vmax; top: 10vmax; background: radial-gradient(circle, rgba(255,79,163,.55) 0%, rgba(255,79,163,.18) 35%, transparent 65%); animation: au2 26s ease-in-out infinite alternate; opacity: .4; }
+.aurora .a3 { left: -20vmax; bottom: -50vmax; background: radial-gradient(circle, rgba(34,211,238,.6) 0%, rgba(34,211,238,.18) 35%, transparent 65%); animation: au3 30s ease-in-out infinite alternate; opacity: .38; }
+@keyframes au1 { to { transform: translate(28vmax, 22vmax) scale(1.15); } }
+@keyframes au2 { to { transform: translate(-30vmax, 18vmax) scale(.9); } }
+@keyframes au3 { to { transform: translate(34vmax, -26vmax) scale(1.2); } }
+
+/* ── Өнгөт хүрээтэй картууд (градиент хүрээ, хөдөлгөөнгүй тул хөнгөн) ── */
+.card:not(.saved-box), .rule, .news-card, .pod {
+  background: linear-gradient(160deg, rgba(36,26,86,.82), rgba(18,12,48,.82)) padding-box,
+              linear-gradient(135deg, rgba(34,211,238,.55), rgba(124,92,255,.35) 45%, rgba(255,79,163,.5)) border-box !important;
+  border: 1px solid transparent !important;
+}
+.pod.p1 { background: linear-gradient(180deg, rgba(120,80,10,.55), rgba(30,20,60,.85)) padding-box, linear-gradient(135deg, #fde68a, #f59e0b, #fb7185) border-box !important; }
+.rule i { background: linear-gradient(135deg, rgba(34,211,238,.28), rgba(124,92,255,.32), rgba(255,79,163,.28)); }
+.res-title:not(.win):not(.lose) { background: linear-gradient(90deg, #fff, #a5f3fc 40%, #c4b5fd 70%, #fbcfe8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Товчлуур: градиент + гэрэл гүйх (transform) */
+.btn.primary { position: relative; overflow: hidden; background: linear-gradient(120deg, #06b6d4, #7c5cff 40%, #c026d3 75%, #ff4fa3); box-shadow: 0 10px 28px rgba(124,92,255,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn.primary::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(0) skewX(-18deg); animation: btnShine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes btnShine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+
+/* Доод цэс: blur-гүй (гацалтын гол шалтгаан), өнгөт урсгалтай дээд зураас */
+.tabbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: hidden !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%), linear-gradient(120deg, #23165c 0%, #31197a 40%, #4c1d95 70%, #6b1a63 100%) !important; }
+.tabbar::before { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 300%; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g1), var(--g2), var(--g3), var(--g4), var(--g1)); animation: lineRun 6s linear infinite; pointer-events: none; }
+@keyframes lineRun { to { transform: translateX(-66.666%); } }
+.tabbar .tab-play i { background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3)); box-shadow: 0 0 16px rgba(124,92,255,.7); }
+
+/* Хүснэгт сонголтын карт */
+.sheet-panel { background: linear-gradient(170deg, #2a1870, #1a1046 55%, #120a30) !important; }
+.mode-card { position: relative; overflow: hidden; }
+.mode-card::after { content: ''; position: absolute; top: 0; bottom: 0; left: -50%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg); animation: btnShine 4s ease-in-out infinite; pointer-events: none; }
+.mode-card.duel::after { animation-delay: 1.3s; } .mode-card.cat::after { animation-delay: .65s; }
+.mode-card.cat { background: linear-gradient(135deg, #10b981, #0d9488 45%, #2563eb); }
+
+/* 3D цагираг: background-position биш transform-оор гялалзана */
+.c3 { overflow: hidden; cursor: pointer; }
+.c3::after { width: 60%; left: -70%; right: auto; inset: 0 auto 0 -70%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.3), transparent) !important; background-size: auto !important; animation: c3shine 3.6s ease-in-out infinite !important; }
+@keyframes c3shine { 0%, 40% { transform: translateX(0); } 100% { transform: translateX(330%); } }
+.c3:active { filter: brightness(1.3); }
+
+/* ── Цахилгаанжсан жижиг ном ── */
+.hero { min-height: 130px; }
+.hero::before { inset: 14% 18%; }
+.book { width: min(66%, 240px) !important; max-height: calc(100% - 26px) !important; filter: none !important; }
+.bk-flow path, .bk-sparks circle, .bk-glyphs text { filter: none !important; }
+.bk-rays path { filter: none; stroke-width: 9; stroke: rgba(125,211,252,.12); }
+.bk-cover { filter: none; }
+.bk-aura ellipse { fill: none; stroke: #67e8f9; stroke-width: 1.6; stroke-dasharray: 3 9 14 9; opacity: .55; animation: auraRun 3s linear infinite; }
+.bk-aura ellipse:nth-child(2) { stroke: #c4b5fd; stroke-dasharray: 2 12 22 6; animation-duration: 4.4s; animation-direction: reverse; opacity: .45; }
+@keyframes auraRun { to { stroke-dashoffset: -140; } }
+.bk-bolts path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bk-bolts .gl { stroke: rgba(103,232,249,.35); stroke-width: 7; }
+.bk-bolts .co { stroke: #f0fdff; stroke-width: 2; }
+.bt { opacity: 0; animation: zap 2.6s steps(1, end) infinite; }
+.bt.b2 { animation-duration: 3.1s; animation-delay: .5s; } .bt.b3 { animation-duration: 2.9s; animation-delay: 1.2s; }
+.bt.b4 { animation-duration: 3.7s; animation-delay: .9s; } .bt.b5 { animation-duration: 3.3s; animation-delay: 1.9s; }
+.bt.b6 { animation-duration: 4.1s; animation-delay: 1.5s; } .bt.b7 { animation-duration: 3.9s; animation-delay: 2.4s; }
+.bt.b2 .co, .bt.b4 .co, .bt.b6 .co { stroke: #ede9fe; } .bt.b2 .gl, .bt.b4 .gl, .bt.b6 .gl { stroke: rgba(196,181,253,.4); }
+@keyframes zap { 0% { opacity: 0; } 4% { opacity: 1; } 7% { opacity: .2; } 10% { opacity: 1; } 15% { opacity: 0; } 100% { opacity: 0; } }
+.book .bk-halo { animation: zapHalo 2.6s ease-in-out infinite; }
+@keyframes zapHalo { 0%, 100% { opacity: .75; transform: scale(1); } 5% { opacity: 1; transform: scale(1.05); } 20% { opacity: .8; } }
+.hero-ver { position: relative; margin-top: 2px; }
+.app-ver { display: inline-block; font-family: 'Unbounded', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .6px; color: rgba(226,232,255,.6); padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.dev-credit .app-ver { margin-top: 6px; }
+
+/* ── Цол ── */
+.rk { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 5px; border-radius: 999px; font-size: 11px; font-weight: 900; line-height: 1.5; color: #fff; white-space: nowrap; vertical-align: 1px;
+  background: linear-gradient(135deg, var(--r1), var(--r2)); box-shadow: 0 0 10px color-mix(in srgb, var(--r1) 50%, transparent), inset 0 1px 0 rgba(255,255,255,.35); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.rk b { font-size: 10.5px; }
+.on-row .rk { flex: none; }
+.pod .rk { margin: 3px auto 2px; }
+.lb-list .nm small .rk { margin-right: 2px; }
+.who-rank { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, var(--r1, #94a3b8), var(--r2, #64748b)); box-shadow: 0 0 14px color-mix(in srgb, var(--r1, #94a3b8) 45%, transparent); }
+.my-rank { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin: 0 0 12px; border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--r1, #7c5cff) 30%, #1a1046), #1a1046 70%) padding-box, linear-gradient(135deg, var(--r1, #7c5cff), var(--r2, #db2777)) border-box; border: 1.5px solid transparent; }
+.my-rank:empty { display: none; }
+.mr-ic { font-size: 30px; width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), var(--r1) 45%, var(--r2)); box-shadow: 0 0 18px color-mix(in srgb, var(--r1) 60%, transparent); }
+.mr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.mr-t b { font-family: 'Unbounded', sans-serif; font-size: 15px; }
+.mr-t b em { font-style: normal; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 900; padding: 1px 8px; margin-left: 6px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.mr-t b em.up { background: rgba(34,197,94,.3); color: #bbf7d0; } .mr-t b em.down { background: rgba(239,68,68,.3); color: #fecaca; }
+.mr-t small { color: #d6d1f5; font-size: 12px; font-weight: 700; }
+.mr-bar { display: block; height: 6px; border-radius: 3px; background: rgba(0,0,0,.35); overflow: hidden; margin-top: 3px; }
+.mr-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--r1), var(--r2)); transform-origin: left; }
+.res-rank { width: 100%; max-width: 420px; margin: 10px auto; }
+.pl-rk { flex: none; min-width: 0; } .pl-rk .rk { font-size: 10px; padding: 0 6px 0 4px; } .pl-rk .rk b { font-size: 9.5px; }
+@media (max-width: 380px) { .pl-rk .rk b { display: none; } }
+.rank-table { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.rt { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; min-width: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--r1) 28%, transparent), rgba(255,255,255,.03)); border: 1px solid color-mix(in srgb, var(--r1) 45%, transparent); }
+.rt-n { font-size: 10px; font-weight: 900; color: var(--muted); width: 12px; } .rt-ic { font-size: 17px; }
+.rt b { font-size: 12.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rt small { font-size: 11px; font-weight: 900; color: #fde68a; }
+
+/* ── Цол ахих интро ── */
+.rankup { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow: hidden; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r1) 45%, #140b3a) 0%, #0b0820 70%); }
+.rankup.on { opacity: 1; } .rankup.off { opacity: 0; }
+.ru-rays { position: absolute; left: 50%; top: 45%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; opacity: .35;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--r1) 80%, #fff) 0deg 5deg, transparent 5deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 45%); mask-image: radial-gradient(circle, #000 0%, transparent 45%); animation: ruSpin 14s linear infinite; }
+@keyframes ruSpin { to { transform: rotate(360deg); } }
+.ru-ring { position: absolute; left: 50%; top: 45%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; border: 3px solid var(--r1); opacity: 0; animation: ruRing 1.6s .9s ease-out infinite; }
+@keyframes ruRing { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.ru-conf { position: absolute; inset: 0; pointer-events: none; }
+.ru-conf i { position: absolute; top: -14px; width: 8px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+.ru-box { position: relative; text-align: center; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+.ru-top { font-weight: 900; letter-spacing: 3px; font-size: 12px; color: rgba(255,255,255,.7); animation: rise .5s .1s both; }
+.ru-h { margin: 6px 0 10px; font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: clamp(30px, 10vw, 46px); line-height: 1;
+  background: linear-gradient(90deg, #fff, var(--r1), #fff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: ruPop .7s .2s cubic-bezier(.2,1.6,.4,1) both; }
+.ru-old { font-weight: 800; color: rgba(255,255,255,.55); text-decoration: line-through; animation: rise .4s .45s both; }
+.ru-arrow { color: var(--r1); font-size: 14px; margin: 2px 0; animation: rise .4s .6s both; }
+.ru-badge { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; font-size: 78px;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.7), var(--r1) 40%, var(--r2) 85%);
+  box-shadow: 0 0 0 6px rgba(255,255,255,.15), 0 0 60px 10px color-mix(in srgb, var(--r1) 70%, transparent), inset 0 -10px 24px rgba(0,0,0,.3);
+  animation: ruBadge 1s .75s cubic-bezier(.2,1.5,.35,1) both; }
+.ru-badge span { animation: ruBob 2.4s 1.8s ease-in-out infinite; display: block; }
+@keyframes ruBadge { from { transform: scale(0) rotate(-200deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ruBob { 50% { transform: translateY(-6px) scale(1.06); } }
+@keyframes ruPop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.ru-name { margin: 14px 0 2px; font-family: 'Unbounded', sans-serif; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 0 20px var(--r1); animation: ruPop .6s 1.4s cubic-bezier(.2,1.6,.4,1) both; }
+.ru-sub { margin: 4px 0 18px; font-weight: 800; font-size: 13.5px; color: #e9e4ff; max-width: 320px; animation: rise .5s 1.7s both; }
+.ru-ok { min-width: 200px; animation: rise .5s 2s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ── Хичээл сонгох ── */
+.cat-panel { max-height: 82dvh; display: flex; flex-direction: column; }
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow-y: auto; padding: 2px 2px 6px; }
+.cg { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px 10px; border-radius: 18px; cursor: pointer; color: #fff; min-width: 0;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 60%, #1e1650), color-mix(in srgb, var(--c) 18%, #120b33)); border: 1px solid color-mix(in srgb, var(--c) 65%, transparent);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 30%, #0a0620), inset 0 1px 0 rgba(255,255,255,.3); animation: rise .35s calc(var(--i) * 30ms) both; }
+.cg:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 30%, #0a0620); }
+.cg i { font-style: normal; font-size: 26px; line-height: 1.1; }
+.cg b { font-size: 12px; line-height: 1.15; text-align: center; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cg small { font-size: 10.5px; font-weight: 700; opacity: .8; }
+@media (max-width: 340px) { .cat-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ── Ранкийн хичээл/тулааны чип ── */
+.lb-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 8px; padding: 2px 16px 4px; }
+.lb-cats::-webkit-scrollbar { display: none; }
+.lb-cats button { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--card-b); background: rgba(255,255,255,.06); font-weight: 800; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.lb-cats button.on { background: linear-gradient(135deg, #06b6d4, #7c5cff 50%, #db2777); border-color: transparent; box-shadow: 0 4px 14px rgba(124,92,255,.45); }
+
+/* ── Тоглолтын HUD: хичээл ── */
+.hud-mid { flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.hud-mode { max-width: 100%; font-size: 11px; font-weight: 800; color: #c7d2fe; padding: 1px 9px; border-radius: 999px; background: rgba(255,255,255,.08); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-mode.cat { background: linear-gradient(135deg, rgba(16,185,129,.4), rgba(37,99,235,.4)); color: #fff; }
+.hud-mode:empty { display: none; }
+.res-cat { display: inline-block; margin-top: 46px; padding: 4px 12px; border-radius: 999px; font-weight: 900; font-size: 13px; background: linear-gradient(135deg, rgba(16,185,129,.45), rgba(37,99,235,.45)); }
+.res-cat:not([hidden]) + .res-title { margin-top: 6px !important; }
+
+/* Тоглолтын туяа: blur шүүлтүүргүй (гацалт үүсгэдэг байсан) */
+#game::before, #game::after { filter: none !important; opacity: .42; }
+#game::before { background: radial-gradient(circle, color-mix(in srgb, var(--cat, #7c5cff) 70%, transparent) 0%, color-mix(in srgb, var(--cat, #7c5cff) 22%, transparent) 35%, transparent 65%); }
+#game::after { background: radial-gradient(circle, rgba(59,130,246,.6) 0%, rgba(59,130,246,.18) 35%, transparent 65%); }
+
+/* ── Сул төхөөрөмж / хөдөлгөөн багасгах ── */
+.lite .aurora i, .lite .hero-streams i, .lite .bk-flow path, .lite .bk-scan path, .lite .bk-glyphs text, .lite .bk-aura ellipse,
+.lite .c3::after, .lite .mode-card::after, .lite .btn.primary::after, .lite #game .timebar::after, .lite #game::before, .lite #game::after { animation: none !important; }
+.lite .hero-streams, .lite .c3::after, .lite .btn.primary::after, .lite .mode-card::after { display: none; }
+.lite .bt { animation-duration: 5s !important; }
+@media (prefers-reduced-motion: reduce) { .rankup *, .bt { animation-duration: .01s !important; } .bt { opacity: .9; } }
+/* v19 засвар */
+.pod .rk { display: flex; width: max-content; max-width: 100%; margin: 3px auto 2px; }
+.rt b { white-space: normal; overflow: visible; line-height: 1.15; font-size: 12px; }
+.lb-cats { position: relative; }
+.ru-old, .ru-arrow { position: relative; z-index: 2; }
+.ru-badge { margin-top: 18px; position: relative; z-index: 1; }
+.lb-cats, .lb-stats { flex: none; }
+.rt b { min-width: 0; } .rt small { flex: none; }
+@media (max-width: 400px) { .rank-table { grid-template-columns: 1fr; } .rt b { white-space: nowrap; } }
