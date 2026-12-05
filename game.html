@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Unbounded:wght@600;800&display=swap&subset=cyrillic" rel="stylesheet" />
-  <link rel="stylesheet" href="soril-style.css?v=19.1" />
+  <link rel="stylesheet" href="soril-style.css?v=20" />
 </head>
 <body>
   <div class="bg" aria-hidden="true"><div class="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><div class="grid"></div></div>
@@ -77,7 +77,7 @@
             <g class="bk-sparks"><circle cx="86" cy="14" r="3.5"/><circle cx="232" cy="10" r="3.5"/><circle cx="160" cy="2" r="4"/><circle cx="48" cy="52" r="3"/><circle cx="274" cy="52" r="3"/><circle cx="70" cy="96" r="2.6"/><circle cx="252" cy="96" r="2.6"/><circle cx="160" cy="104" r="5"/></g>
             <g class="bk-glyphs"><text x="96" y="70">А</text><text x="206" y="62">∑</text><text x="128" y="40">π</text><text x="190" y="30">⚛</text><text x="64" y="84">♪</text><text x="244" y="84">Ω</text></g>
           </svg>
-          <span class="app-ver hero-ver">v19</span>
+          <span class="app-ver hero-ver">v20</span>
         </button>
 
         <div class="cats">
@@ -124,16 +124,34 @@
           <div class="rule"><i class="shine">🧩</i><div><b>Сэтгэх даалгавар</b><p>10 асуулт тутамд тоглолт бүрт шинээр зохиогддог бодлого гарна. Цээжилж болохгүй — бодож хариулна!</p></div></div>
           <div class="rule"><i class="shine">🔀</i><div><b>Давтагдахгүй</b><p>Асуултууд тоглолт бүрт санамсаргүй холилдоно. Нэг тоглолтод нэг асуулт дахин гарахгүй.</p></div></div>
           <div class="rule"><i class="shine">🛟</i><div><b>Тусламж</b><p>Ганцаарчилсан тоглолт бүрт ✂️ 50/50 (2 буруу хариултыг арилгана) болон ⏱ +15 секунд тус бүр нэг удаа ашиглана.</p></div></div>
-          <div class="rule"><i class="shine">⚔️</i><div><b>Халз тулаан</b><p>Онлайн байгаа тоглогч руу хүсэлт илгээж 1:1 тулална. 20 асуулт, асуулт бүрт 15 секунд. Түрүүлж зөв = 🟩 10 оноо, хоцорч зөв = 🟨 5, буруу = 🟥 0. Их оноотой нь ялна.</p></div></div>
+          <div class="rule"><i class="shine">🐍</i><div><b>Онлайн талбар</b><p>Могой болж 5 бөөрөнхийтэй эхэлнэ. Хуруугаараа чиглэлээ зааж, замдаа дусал цуглуулж уртасна (10 дусал = 1 бөөрөнхий). Хамгийн урт могойн рекорд «🏆 Топ 100 → 🐍 Могой»-д хадгалагдана.</p></div></div>
+          <div class="rule" hidden><i class="shine">⚔️</i><div><b>Халз тулаан</b><p>Онлайн байгаа тоглогч руу хүсэлт илгээж 1:1 тулална. 20 асуулт, асуулт бүрт 15 секунд. Түрүүлж зөв = 🟩 10 оноо, хоцорч зөв = 🟨 5, буруу = 🟥 0. Их оноотой нь ялна.</p></div></div>
           <div class="rule"><i class="shine">📚</i><div><b>Хичээлээр тоглох</b><p>Нүүрний хичээл дээр дарах эсвэл «▶ Тоглох → 📚 Хичээлээр»-ийг сонгоод нэг хичээлийн асуултаар тогло. Хичээл бүр тусдаа Топ 100-тай.</p></div></div>
-          <div class="rule rank-rule"><i class="shine">🎖️</i><div><b>Тулааны 8 цол</b><p>Ялалт <b>+3</b>, тэнцээ <b>+1</b>, ялагдал <b>−1</b> оноо. Нэг хүнтэй өдөрт 3 удаа л тооцогдоно, 10-р асуултаас өмнө тасарсан тулаан тооцогдохгүй.</p><div class="rank-table" id="rank-table"></div></div></div>
+          <div class="rule rank-rule" hidden><i class="shine">🎖️</i><div><b>Тулааны 8 цол</b><p>Ялалт <b>+3</b>, тэнцээ <b>+1</b>, ялагдал <b>−1</b> оноо. Нэг хүнтэй өдөрт 3 удаа л тооцогдоно, 10-р асуултаас өмнө тасарсан тулаан тооцогдохгүй.</p><div class="rank-table" id="rank-table"></div></div></div>
           <div class="rule"><i class="shine">🚫</i><div><b>Шударга тогло</b><p>Өөр апп, таб руу шилжвэл тоглоом дуусна. Зөв хариултын дундаж хугацаа 11 секундээс удаан бол ранкд орохгүй.</p></div></div>
         </div>
-        <p class="dev-credit">Хөгжүүлэгч: Мэдээлэл зүйн багш <b>Э.Мөнхэрдэнэ</b><br/><span class="app-ver">v19</span></p>
+        <p class="dev-credit">Хөгжүүлэгч: Мэдээлэл зүйн багш <b>Э.Мөнхэрдэнэ</b><br/><span class="app-ver">v20</span></p>
       </div>
     </section>
 
-    <!-- ═════════ ХАЛЗ ТУЛААН: ЛОББИ ═════════ -->
+    <!-- ═════════ ОНЛАЙН ТАЛБАР ═════════ -->
+    <section id="arena" class="screen">
+      <canvas id="ar-canvas" class="ar-canvas" aria-label="Онлайн талбар"></canvas>
+      <div class="ar-hud">
+        <button class="ar-x" id="ar-exit" type="button" aria-label="Гарах">✕</button>
+        <div class="ar-chips">
+          <span class="ar-chip on">🟢 <b id="ar-count">0</b> тоглогч</span>
+          <span class="ar-chip">🐍 <b id="ar-len">5</b></span>
+          <span class="ar-chip gold">🏆 <b id="ar-best">0</b></span>
+        </div>
+      </div>
+      <div class="ar-top" id="ar-top"></div>
+      <canvas class="ar-mini" id="ar-mini" width="180" height="180"></canvas>
+      <p class="ar-help">👆 Хуруугаараа чиглэлээ заа · Дусал цуглуулж уртас</p>
+      <div class="ar-status" id="ar-status" hidden></div>
+    </section>
+
+    <!-- ═════════ ХАЛЗ ТУЛААН: ЛОББИ (хуучин) ═════════ -->
     <section id="duel" class="screen">
       <div class="page duel-page">
         <div class="page-head"><h1>⚔️ Халз тулаан</h1><button class="icon-btn" id="duel-exit" aria-label="Гарах">✕</button></div>
@@ -308,7 +326,7 @@
       <div id="intro-book" class="intro-book"></div>
       <h1 class="intro-title">Мэдлэгийн <span class="grad">Сорил</span></h1>
       <span class="season">✦ УЛИРАЛ 2 ✦</span>
-      <span class="app-ver">v19</span>
+      <span class="app-ver">v20</span>
     </div>
     <form id="profile-form" class="card profile-card" autocomplete="off">
       <p class="pf-head">👋 Тавтай морил! Нэр, ангиа бичээд эхлээрэй</p>
@@ -336,7 +354,7 @@
       <h2>Тоглох төрлөө сонго</h2>
       <button class="mode-card solo" id="mode-solo" type="button"><i>🎯</i><span><b>Ганцаарчилсан</b><small>Алдахгүй л бол дээшээ · Топ 100 ранк</small></span></button>
       <button class="mode-card cat" id="mode-cat" type="button"><i>📚</i><span><b>Хичээлээр</b><small>Нэг хичээл сонгоод тогло · Хичээлийн ранк</small></span></button>
-      <button class="mode-card duel" id="mode-duel" type="button"><i>⚔️</i><span><b>Халз тулаан</b><small>Онлайн тоглогчтой 1:1 · 20 асуулт</small></span></button>
+      <button class="mode-card duel" id="mode-duel" type="button"><i>🐍</i><span><b>Онлайн талбар</b><small id="mode-arena-sub">Могой болж бусадтай нэг талбарт тогло</small></span></button>
       <p id="start-error" class="error" role="alert"></p>
     </div>
   </div>
@@ -361,9 +379,9 @@
   <a id="site-home" class="site-home" href="index.html" aria-label="Сайтын нүүр хуудас руу буцах" title="Нүүр хуудас">🏠</a>
   <button id="sound-btn" class="sound-btn" aria-label="Дуу">🔊</button>
   <div id="toast" class="toast" role="status"></div>
-  <script src="soril-config.js?v=19.1"></script>
-  <script src="soril-news.js?v=19.1"></script>
-  <script src="soril-app.js?v=19.1"></script>
-  <script src="soril-duel.js?v=19.1"></script>
+  <script src="soril-config.js?v=20"></script>
+  <script src="soril-news.js?v=20"></script>
+  <script src="soril-app.js?v=20"></script>
+  <script src="soril-arena.js?v=20"></script>
 </body>
 </html>

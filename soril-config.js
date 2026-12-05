@@ -6,3 +6,5 @@ window.SORIL_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_n9ULf7pe25zGXr85Yi9Abw_yprNc7Aj',
   SCHOOL_NAME: '',   // ← Сургуулийнхаа нэрийг энд бичнэ, жишээ нь: '1-р сургууль'
 };
+// 🐍 Онлайн талбарын сервер (Cloudflare). Хоосон бол талбар хаалттай.
+window.SORIL_CONFIG.ARENA_URL = 'https://soril-arena.muromoog.workers.dev';
