@@ -112,6 +112,12 @@
       for (const [id, x, y, a, len, f] of m.p) {
         const s = snakes.get(id); if (!s) continue;
         s.tx = x; s.ty = y; s.ta = a / 100; s.f = f || 0; s.tt = performance.now();
+        if (id === me && s.hist && s.hist.length) {
+          // Өөрийн могой: серверийн байрлалыг өөрийн өнгөрсөн замтай харьцуулж, зөрүүг л засна (эргэлтэд гацахгүй)
+          let bd = 1e9, bi = 0;
+          for (let i = 0; i < s.hist.length; i++) { const h = s.hist[i], d = (h[1] - x) ** 2 + (h[2] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+          s.ox = x - s.hist[bi][1]; s.oy = y - s.hist[bi][2];
+        }
         if (s.len !== len) { if (id === me && len > s.len) grew(len); s.len = len; }
       }
       if (m.da) for (const [id, x, y, v, c] of m.da) dots.set(id, { x, y, v, c, born: performance.now() });
@@ -277,20 +283,31 @@
     for (const s of snakes.values()) {
       const frozen = s.f & 65;   // тулаан эсвэл хайрцагны асуулт
       if (frozen) {
-        s.x += (s.tx - s.x) * Math.min(1, dt * 8); s.y += (s.ty - s.y) * Math.min(1, dt * 8);
+        s.x += (s.tx - s.x) * Math.min(1, dt * 8); s.y += (s.ty - s.y) * Math.min(1, dt * 8); s.hist = null; s.ox = s.oy = 0;
       } else {
         const sp = s.f & 8 ? BOOST_SPEED : SPEED;
         // Эргэлт: өөрийн могой хурууны зүг рүү шууд, бусад нь серверийн өнцөг рүү
-        const want = s.id === me && target !== null ? target : s.ta;
+        const mineS = s.id === me;
+        const want = mineS && target !== null ? target : s.ta;
         let d = want - s.a; d = Math.atan2(Math.sin(d), Math.cos(d));
         const mx = TURN * dt * (s.id === me ? 1 : 1.6);
         s.a += Math.max(-mx, Math.min(mx, d));
         s.x += Math.cos(s.a) * sp * dt; s.y += Math.sin(s.a) * sp * dt;
-        // Серверийн байрлалыг одоо хүртэл урагшлуулж тооцоод зөрүүг засна
-        const age = Math.min(0.25, (now - s.tt) / 1000);
-        const ex = s.tx + Math.cos(s.ta) * sp * age - s.x, ey = s.ty + Math.sin(s.ta) * sp * age - s.y, err = Math.hypot(ex, ey);
-        if (err > 140) { s.x += ex; s.y += ey; }
-        else { const c = Math.min(1, dt * (err > 40 ? 6 : 3)); s.x += ex * c; s.y += ey * c; }
+        if (mineS) {
+          const ox = s.ox || 0, oy = s.oy || 0, err = Math.hypot(ox, oy);
+          const c = err > 160 ? 1 : Math.min(1, dt * (err > 50 ? 5 : 2.5)), dx = ox * c, dy = oy * c;
+          s.x += dx; s.y += dy; s.ox = ox - dx; s.oy = oy - dy;
+          if (!s.hist) s.hist = [];
+          for (const h of s.hist) { h[1] += dx; h[2] += dy; }
+          s.hist.push([now, s.x, s.y]);
+          while (s.hist.length && now - s.hist[0][0] > 700) s.hist.shift();
+        } else {
+          // Бусад могой: серверийн байрлалыг одоо хүртэл урагшлуулж тооцоод зөрүүг засна
+          const age = Math.min(0.25, (now - s.tt) / 1000);
+          const ex = s.tx + Math.cos(s.ta) * sp * age - s.x, ey = s.ty + Math.sin(s.ta) * sp * age - s.y, err = Math.hypot(ex, ey);
+          if (err > 140) { s.x += ex; s.y += ey; }
+          else { const c = Math.min(1, dt * (err > 40 ? 6 : 3)); s.x += ex * c; s.y += ey * c; }
+        }
         const dist = Math.hypot(s.x, s.y), rr = radiusOf(s.len);
         if (dist > R - rr) { s.x *= (R - rr) / dist; s.y *= (R - rr) / dist; }
       }
@@ -377,6 +394,16 @@
         for (let i = 2; i < body.length; i += 2) { const [x, y] = body[i]; g.globalAlpha = 0.25 * (1 - i / body.length); g.drawImage(glowSprite, x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2); }
         g.globalAlpha = 1;
       }
+      if (s.f & 4) {   // 🛡️ бамбай бүх биеийг бүрхэнэ (толгойноос сүүл хүртэл)
+        const w = r * 3.3 + Math.sin(now / 80) * 2;
+        g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(body[0][0], body[0][1]); for (let i = 1; i < body.length; i++) g.lineTo(body[i][0], body[i][1]);
+        if (body.length === 1) g.lineTo(body[0][0] + 0.1, body[0][1]);
+        g.strokeStyle = 'rgba(165,243,252,.95)'; g.lineWidth = w + 6; g.stroke();
+        g.strokeStyle = 'rgba(14,52,84,.92)'; g.lineWidth = w; g.stroke();
+        g.strokeStyle = 'rgba(103,232,249,.35)'; g.stroke();
+        g.restore();
+      }
       const hurt = s.hurt && now - s.hurt < 500;
       g.globalAlpha = s.f & 2 ? 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(now / 90)) : hurt ? 0.5 + 0.5 * Math.sin(now / 40) : 1;
       for (let i = body.length - 1; i >= 1; i--) {
@@ -398,11 +425,7 @@
         g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(ex + Math.cos(look) * hr * 0.13 - hr * 0.05, ey + Math.sin(look) * hr * 0.13 - hr * 0.06, hr * 0.05, 0, Math.PI * 2); g.fill();
       }
       g.restore();
-      if (s.f & 4) {   // 🛡️ бамбай
-        const br = hr * 2.1 + Math.sin(now / 80) * 1.5;
-        g.drawImage(glowSprite, hx - br * 1.3, hy - br * 1.3, br * 2.6, br * 2.6);
-        g.strokeStyle = 'rgba(165,243,252,.95)'; g.lineWidth = 3; g.beginPath(); g.arc(hx, hy, br, 0, Math.PI * 2); g.stroke();
-      }
+
       // Нэр (жижиг, бүдэг)
       g.font = `800 ${Math.max(11, 12 / Math.max(0.7, z))}px Nunito, sans-serif`; g.textAlign = 'center';
       g.fillStyle = s.id === me ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.5)';
@@ -561,14 +584,14 @@
       hud();
     }
   }
-  // ❓ Хайрцагны асуулт (ганцаараа, 3 асуулт)
+  // ❓ Хайрцагны асуулт (ганцаараа, 1 асуулт)
   function onBox(m) {
     const el = $('#ar-duel');
     if (m.t === 'bq') {
       duel = { box: true, n: m.n, s: [0, 0] };
       el.hidden = false; el.className = 'ar-duel in box';
       Sound.levelUp(); vibrate([40, 30, 40]);
-      el.innerHTML = `<div class="ad-card">${duelHead()}<p class="ad-title">${m.n} асуултад <b>бүгдийг нь</b> зөв хариулбал бэлэг эсвэл супер хүч авна!</p>
+      el.innerHTML = `<div class="ad-card">${duelHead()}<p class="ad-title">Асуултад <b>зөв</b> хариулбал бэлэг эсвэл супер хүч авна!</p>
         <div class="ad-gifts"><span>🎁 +3</span><span>👄 Залгих</span><span>🚀 Хурд</span><span>🧲 Соронз</span></div><div class="ad-wait"><span></span><span></span><span></span></div></div>`;
       return;
     }
@@ -577,7 +600,7 @@
     const r = m.reward && POWER_TXT[m.reward];
     el.querySelector('.ad-card').innerHTML = `<div class="ad-end ${m.ok ? 'win' : 'lose'}"><i>${m.ok ? r[0] : '📭'}</i>
       <b>${m.ok ? (m.reward === 'gift' ? 'Бэлэг: +3 бөөрөнхий!' : 'Супер хүч: ' + r[1] + '!') : m.why === 'error' ? 'Асуулт ачаалж чадсангүй' : 'Хайрцаг хоосон…'}</b>
-      <p>${m.ok ? ({ gift: 'Могой тань уртаслаа 🐍', swallow: '12 секундэд мөргөсөн хүнээ асуултгүйгээр залгина!', speed: '12 секунд маш хурдан явна!', magnet: '12 секунд ойрх дуслуудыг өөртөө татна!' })[m.reward] : 'Бүх асуултад зөв хариулж байж хайрцаг нээгдэнэ'}</p></div>`;
+      <p>${m.ok ? ({ gift: 'Могой тань уртаслаа 🐍', swallow: '12 секундэд мөргөсөн хүнээ асуултгүйгээр залгина!', speed: '12 секунд маш хурдан явна!', magnet: '12 секунд ойрх дуслуудыг өөртөө татна!' })[m.reward] : 'Зөв хариулж байж хайрцаг нээгдэнэ'}</p></div>`;
     if (m.ok) { Sound.fanfare(); vibrate([30, 40, 30, 40, 80]); if (m.reward !== 'gift') power = { k: m.reward, end: performance.now() + m.ms }; }
     else Sound.gameOver();
     setTimeout(() => { if (duel && duel.box) hideDuel(); }, 2200);

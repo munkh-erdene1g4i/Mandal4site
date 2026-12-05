@@ -114,7 +114,7 @@
   }
 
   // ───── Хувилбар ─────
-  const APP_VERSION = 'v22', APP_DATE = '2026.12.05';
+  const APP_VERSION = 'v22.1', APP_DATE = '2026.12.05';
   // Сул утас/компьютер дээр хүнд эффектүүдийг унтраана (гацахгүй)
   try {
     const lowCpu = (navigator.hardwareConcurrency || 8) <= 4, lowMem = (navigator.deviceMemory || 8) <= 3;
@@ -375,12 +375,13 @@
       $('#cat-grid').innerHTML = cats.map((c, i) => { const [ic, col] = catStyle(c.name);
         return `<button class="cg" type="button" data-cat="${esc(c.name)}" style="--c:${col};--i:${i}"><i>${ic}</i><b>${esc(c.name)}</b><small>${c.count} асуулт</small></button>`; }).join('');
       renderLbCats();
-      const cardW = 96, gap = 10;
-      const radius = Math.round((cardW + gap) / 2 / Math.tan(Math.PI / n));
-      $('#cat-ring').style.setProperty('--r', radius + 'px');
-      $('#cat-ring').innerHTML = cats.map((c, i) => {
-        const [ic, col] = catStyle(c.name);
-        return `<div class="c3" data-cat="${esc(c.name)}" style="--c:${col};--a:${(360 / n) * i}deg"><i class="shine" style="--d:${(i * 0.37) % 3}s">${ic}</i><b>${esc(c.name)}</b><small>${c.count} асуулт</small></div>`;
+      // Хичээлийн урсгал: 2 эгнээ эсрэг чиглэлд зөөлөн гүйнэ (зөвхөн transform — гацахгүй)
+      const pill = (c, i) => { const [ic, col] = catStyle(c.name);
+        return `<button class="cf" type="button" data-cat="${esc(c.name)}" style="--c:${col};--i:${i}"><i>${ic}</i><span><b>${esc(c.name)}</b><small>${c.count} асуулт</small></span></button>`; };
+      const half = Math.ceil(n / 2), rows = [cats.slice(0, half), cats.slice(half)];
+      $('#cat-ring').innerHTML = rows.map((r, k) => {
+        const items = r.map((c, i) => pill(c, i + k * half)).join('');
+        return `<div class="cf-row${k ? ' rev' : ''}" style="--dur:${Math.max(18, r.length * 5)}s"><div class="cf-track">${items}${items.replace(/class="cf"/g, 'class="cf" aria-hidden="true" tabindex="-1"')}</div></div>`;
       }).join('');
     } catch (e) { toast(e.message, true); }
   }
