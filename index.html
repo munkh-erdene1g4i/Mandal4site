@@ -768,38 +768,63 @@
 
 
     /* ---------- Ирц хадгалсны дараах талархал ---------- */
-    .att-ty { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, 0.45);
-      -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: atyFade 0.3s ease-out both; overflow: hidden; }
+    .att-ty { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(15, 23, 42, 0.5);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: atyFade 0.3s ease-out both; overflow: hidden; }
     .att-ty.out { animation: atyFadeOut 0.35s ease-in forwards; }
     @keyframes atyFade { from { opacity: 0; } } @keyframes atyFadeOut { to { opacity: 0; } }
-    .aty-card { position: relative; width: 100%; max-width: 340px; padding: 26px 22px 22px; border-radius: 28px; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
-      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45); animation: atyPop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
-    @keyframes atyPop { from { opacity: 0; transform: translateY(30px) scale(0.7); } }
-    .aty-art { position: relative; width: 150px; height: 150px; margin: -4px auto 6px; }
-    .aty-art svg { width: 100%; height: 100%; overflow: visible; }
-    .aty-board { transform-origin: 50% 100%; animation: atyBounce 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both; }
-    @keyframes atyBounce { from { transform: scale(0.3) rotate(-12deg); opacity: 0; } }
-    .aty-chk { stroke-dasharray: 60; stroke-dashoffset: 60; animation: atyDraw 0.55s ease-out 0.75s forwards; }
-    .aty-ln { stroke-dasharray: 34; stroke-dashoffset: 34; animation: atyDraw 0.35s ease-out forwards; }
-    .aty-ln.l1 { animation-delay: 0.45s; } .aty-ln.l2 { animation-delay: 0.55s; } .aty-ln.l3 { animation-delay: 0.65s; }
+    .aty-card { position: relative; width: 100%; max-width: 350px; border-radius: 30px; overflow: hidden; text-align: center; background: #fff;
+      box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.55); animation: atyPop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+    @keyframes atyPop { from { opacity: 0; transform: translateY(40px) scale(0.6) rotate(-4deg); } }
+    .aty-hero { position: relative; height: 196px; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, #fef9c3 0%, #bbf7d0 35%, #a5f3fc 65%, #c4b5fd 100%); }
+    .aty-rays { position: absolute; left: 50%; top: 58%; width: 520px; height: 520px; margin: -260px 0 0 -260px; opacity: 0.55;
+      background: repeating-conic-gradient(rgba(255, 255, 255, 0.85) 0deg 9deg, rgba(255, 255, 255, 0) 9deg 24deg); animation: atyRot 14s linear infinite;
+      -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 75%); mask: radial-gradient(closest-side, #000 25%, transparent 75%); }
+    @keyframes atyRot { to { transform: rotate(360deg); } }
+    .aty-hero svg { position: absolute; left: 50%; bottom: 6px; width: 172px; height: 172px; margin-left: -86px; overflow: visible; }
+    .aty-board { transform-box: fill-box; transform-origin: 50% 100%; animation: atyBounce 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both; }
+    @keyframes atyBounce { from { transform: translateY(40px) scale(0.4); opacity: 0; } }
+    .aty-ln { stroke-dasharray: 40; stroke-dashoffset: 40; animation: atyDraw 0.3s ease-out forwards; }
+    .aty-ln.l1 { animation-delay: 0.45s; } .aty-ln.l2 { animation-delay: 0.55s; } .aty-ln.l3 { animation-delay: 0.65s; } .aty-ln.l4 { animation-delay: 0.75s; }
+    .aty-tick { stroke-dasharray: 14; stroke-dashoffset: 14; animation: atyDraw 0.25s ease-out forwards; }
+    .aty-tick.t1 { animation-delay: 0.5s; } .aty-tick.t2 { animation-delay: 0.6s; } .aty-tick.t3 { animation-delay: 0.7s; } .aty-tick.t4 { animation-delay: 0.8s; }
     @keyframes atyDraw { to { stroke-dashoffset: 0; } }
-    .aty-face { animation: atyBlink 3s ease-in-out 1.6s infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-    @keyframes atyBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
-    .aty-heart { transform-box: fill-box; transform-origin: center; animation: atyHeart 1.2s ease-in-out 1.1s infinite both; }
-    @keyframes atyHeart { 0% { transform: scale(0); } 25% { transform: scale(1.25); } 45%, 100% { transform: scale(1); } }
-    .aty-sp { transform-box: fill-box; transform-origin: center; animation: atyTw 1.6s ease-in-out infinite both; }
-    .aty-sp.s2 { animation-delay: 0.5s; } .aty-sp.s3 { animation-delay: 1s; }
-    @keyframes atyTw { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
-    .aty-h { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 900; color: #065f46; line-height: 1.25; animation: atyUp 0.5s ease-out 0.9s both; }
-    .aty-t { margin-top: 6px; font-size: 16px; font-weight: 800; color: #be185d; animation: atyUp 0.5s ease-out 1.15s both; }
-    .aty-s { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; animation: atyUp 0.5s ease-out 1.35s both; }
-    .aty-s span { padding: 4px 10px; border-radius: 9999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 12px; font-weight: 800; }
-    @keyframes atyUp { from { opacity: 0; transform: translateY(10px); } }
-    .aty-ok { margin-top: 16px; min-height: 46px; padding: 0 28px; border-radius: 9999px; border: 0; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; font-family: inherit;
-      font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 22px -12px rgba(16, 185, 129, 0.9); animation: atyUp 0.5s ease-out 1.5s both; }
-    .aty-cf { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: atyFall var(--d, 2.6s) cubic-bezier(0.3, 0.5, 0.6, 1) var(--dl, 0s) forwards; }
-    @keyframes atyFall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0.9; transform: translate(var(--x, 0), 105vh) rotate(var(--r, 540deg)); } }
-    @media (prefers-reduced-motion: reduce) { .att-ty *, .att-ty { animation-duration: 0.01s !important; animation-delay: 0s !important; } .aty-cf { display: none; } .aty-chk, .aty-ln { stroke-dashoffset: 0; } }
+    .aty-medal { transform-box: fill-box; transform-origin: center; animation: atyStamp 0.55s cubic-bezier(0.25, 1.5, 0.5, 1) 1s both; }
+    @keyframes atyStamp { 0% { opacity: 0; transform: scale(2.6) rotate(-30deg); } 70% { opacity: 1; transform: scale(0.92) rotate(6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    .aty-shine { transform-box: fill-box; transform-origin: center; animation: atyShine 2.4s ease-in-out 1.6s infinite; }
+    @keyframes atyShine { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 1; } }
+    .aty-ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: atyRing 0.9s ease-out 1.1s; }
+    @keyframes atyRing { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.2); } }
+    .aty-eyes { transform-box: fill-box; transform-origin: center; animation: atyBlink 3.2s ease-in-out 1.8s infinite; }
+    @keyframes atyBlink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+    .aty-hearts i { position: absolute; bottom: -20px; font-style: normal; font-size: var(--s, 18px); opacity: 0; animation: atyRise var(--d, 3s) ease-out var(--dl, 0s) infinite; }
+    @keyframes atyRise { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x, 0), -210px) scale(1.1); } }
+    .aty-sp { transform-box: fill-box; transform-origin: center; animation: atyTw 1.8s ease-in-out infinite both; }
+    .aty-sp.s2 { animation-delay: 0.6s; } .aty-sp.s3 { animation-delay: 1.2s; }
+    @keyframes atyTw { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+    .aty-body { padding: 18px 20px 20px; }
+    .aty-h { font-family: 'Montserrat', sans-serif; font-size: 21px; font-weight: 900; line-height: 1.2; color: #064e3b; animation: atyUp 0.5s ease-out 1.05s both; }
+    .aty-t { margin-top: 6px; font-size: 16.5px; font-weight: 800; line-height: 1.35; animation: atyUp 0.5s ease-out 1.25s both;
+      background: linear-gradient(90deg, #db2777, #f97316, #db2777); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      animation: atyUp 0.5s ease-out 1.25s both, atyGrad 3s linear 1.8s infinite; }
+    @keyframes atyGrad { to { background-position: 200% 0; } }
+    .aty-nw { white-space: nowrap; }
+    .aty-hh { -webkit-text-fill-color: initial; display: inline-block; animation: atyBeat 1.2s ease-in-out 1.8s infinite; }
+    @keyframes atyBeat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.3); } 40% { transform: scale(0.95); } }
+    .aty-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .aty-stats div { padding: 9px 4px 8px; border-radius: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; animation: atyUp 0.5s ease-out both; }
+    .aty-stats div:nth-child(1) { animation-delay: 1.4s; } .aty-stats div:nth-child(2) { animation-delay: 1.5s; } .aty-stats div:nth-child(3) { animation-delay: 1.6s; background: linear-gradient(135deg, #ecfdf5, #e0f2fe); }
+    .aty-stats b { display: block; font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 900; color: #047857; font-variant-numeric: tabular-nums; }
+    .aty-stats span { display: block; margin-top: 1px; font-size: 11px; font-weight: 800; color: #64748b; }
+    .aty-shift { display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 9999px; background: #f1f5f9; color: #475569; font-size: 11.5px; font-weight: 800; animation: atyUp 0.5s ease-out 1.7s both; }
+    @keyframes atyUp { from { opacity: 0; transform: translateY(12px); } }
+    .aty-ok { display: block; width: 100%; margin-top: 14px; min-height: 50px; border-radius: 16px; border: 0; background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff; font-family: inherit;
+      font-size: 15.5px; font-weight: 800; cursor: pointer; box-shadow: 0 14px 26px -14px rgba(14, 165, 233, 0.9); animation: atyUp 0.5s ease-out 1.8s both; }
+    .aty-ok:active { transform: scale(0.98); }
+    .aty-cf { position: absolute; left: 50%; top: 32%; width: 9px; height: 13px; border-radius: 2px; opacity: 0; animation: atyBurst var(--d, 2.4s) cubic-bezier(0.15, 0.7, 0.4, 1) var(--dl, 0s) forwards; }
+    .aty-cf.c { border-radius: 9999px; width: 9px; height: 9px; }
+    @keyframes atyBurst { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 35% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.4)); }
+      100% { opacity: 0; transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 70vh)) rotate(var(--r)); } }
+    @media (prefers-reduced-motion: reduce) { .att-ty *, .att-ty { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } .aty-cf, .aty-hearts { display: none; } .aty-ln, .aty-tick { stroke-dashoffset: 0; } }
     /* ---------- Ирц: утсан дээр тогтмол хэсгүүдийг нягт болгож, гүйх зайг хамгийн их болгоно ---------- */
     @media (max-width: 639px) {
       #attendance-modal { padding: 0 !important; }
@@ -872,6 +897,19 @@
     .att-sb .s { display: none; }
     @media (max-width: 420px) { .att-sb button { min-width: 38px; padding: 0 4px; } .att-sb .f { display: none; } .att-sb .s { display: inline; } .att-sr .nm { font-size: 13px; } }
     .att-np-hint { font-size: 11.5px; font-weight: 700; color: #64748b; padding: 2px 4px 4px; }
+
+    /* нэрсээр тэмдэглэх popup */
+    .anp-head { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .att-shift-afternoon ~ .anp-modal .anp-head, body.anp-aft .anp-head { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .anp-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 10px 12px; border-bottom: 1px solid #eef0f5; background: #fafafa; }
+    .anp-sum div { padding: 5px 2px; border-radius: 12px; background: #fff; border: 1px solid #edf0f5; text-align: center; }
+    .anp-sum span { display: block; font-size: 10px; font-weight: 800; color: #64748b; }
+    .anp-sum b { display: block; font-size: 17px; font-weight: 900; line-height: 1.15; color: #0f172a; }
+    .anp-sum .k-present b { color: #059669; } .anp-sum .k-sick b { color: #e11d48; } .anp-sum .k-excused b { color: #d97706; } .anp-sum .k-absent b { color: #dc2626; } .anp-sum .k-remote b { color: #0891b2; }
+    .anp-list { gap: 5px; padding: 10px 12px; }
+    .anp-list .att-np-hint { display: none; }
+    .anp-foot span { font-size: 11.5px; }
+    @media (min-width: 640px) { .anp-box { max-width: 560px; } }
     .rst-modal { position: fixed; inset: 0; z-index: 56; display: none; align-items: flex-end; justify-content: center; background: rgba(2, 6, 23, 0.65); }
     .rst-modal.open { display: flex; }
     @media (min-width: 640px) { .rst-modal { align-items: center; padding: 16px; } }
@@ -5433,6 +5471,25 @@ service cloud.firestore {
        MODAL 5.2: STUDENT NAMES VIEWER POPUP
        ======================================================================== -->
 
+
+  <!-- Нэрсээр ирц тэмдэглэх цонх -->
+  <div id="att-np-modal" class="rst-modal anp-modal" role="dialog" aria-modal="true" aria-labelledby="anp-title" onclick="if(event.target===this)closeAttNames()">
+    <div class="rst-box anp-box">
+      <div class="rst-head anp-head">
+        <div class="min-w-0">
+          <b id="anp-title">Анги</b>
+          <span id="anp-sub"></span>
+        </div>
+        <button type="button" class="rst-x" onclick="closeAttNames()" aria-label="Хаах">✕</button>
+      </div>
+      <div id="anp-sum" class="anp-sum"></div>
+      <div id="anp-list" class="rst-body anp-list"></div>
+      <div class="rst-foot anp-foot">
+        <span>Тэмдэглээгүй сурагч "ирсэн" гэж тооцогдоно</span>
+        <button type="button" onclick="closeAttNames()">Болсон</button>
+      </div>
+    </div>
+  </div>
   <!-- Сурагчдын жагсаалт засах (⚙) -->
   <div id="att-roster-modal" class="rst-modal" role="dialog" aria-modal="true" aria-labelledby="rst-title" onclick="if(event.target===this)closeRosterEditor()">
     <div class="rst-box">
@@ -10551,8 +10608,7 @@ service cloud.firestore {
         </div>
 
         ${hasRoster ? `<div class="att-rchips">${ATT_ROSTER_KEYS.map(([k, full]) => `<div id="att-rc-${k}-${c.id}" class="att-rc k-${k}${Number(r[k] || 0) > 0 ? ' on' : ''}"><span>${full}</span><b>${Number(r[k] || 0)}</b></div>`).join('')}</div>
-        <button type="button" id="att-rt-${c.id}" class="att-rtoggle" onclick="toggleAttNames('${c.id}')" aria-expanded="false" aria-controls="att-np-${c.id}"><span>Нэрсээр тэмдэглэх · ${roster.length} сурагч</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div id="att-np-${c.id}" class="att-np hidden"></div>` : `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button type="button" id="att-rt-${c.id}" class="att-rtoggle" onclick="toggleAttNames('${c.id}')" aria-haspopup="dialog"><span>Нэрсээр тэмдэглэх · ${roster.length} сурагч</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></button>` : `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
           ${makeStepperControl(c.id, 'sick', 'Өвчтэй', r.sick, null, 50)}
           ${makeStepperControl(c.id, 'excused', 'Чөлөөтэй', r.excused, null, 50)}
           ${makeStepperControl(c.id, 'absent', 'Тасалсан', r.absent, null, 50)}
@@ -10749,14 +10805,31 @@ service cloud.firestore {
           `<button type="button" class="k-${k}${st === k ? ' on' : ''}" aria-pressed="${st === k}" aria-label="${escapeHtml(nm)} — ${full}" onclick="markAttStudent('${classId}', ${i}, '${k}')"><span class="f">${full === 'Чөлөөтэй' ? 'Чөлөө' : full}</span><span class="s">${short}</span></button>`).join('')}</div></div>`;
       }).join('');
     }
-    function toggleAttNames(classId) {
-      const panel = document.getElementById(`att-np-${classId}`), btn = document.getElementById(`att-rt-${classId}`);
-      if (!panel) return;
-      const open = panel.classList.contains('hidden');
-      if (open) panel.innerHTML = attNamesPanelHtml(classId);
-      panel.classList.toggle('hidden', !open);
-      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    let anpClass = '';
+    function anpSummary() {
+      const box = document.getElementById('anp-sum'); if (!box || !anpClass) return;
+      const r = attDraftDay[anpClass] || getEmptyClassRecord(anpClass, true);
+      box.innerHTML = `<div class="k-present"><span>Ирсэн</span><b>${calcPresentCount(r)}</b></div>` + ATT_ROSTER_KEYS.map(([k, full]) => `<div class="k-${k}"><span>${full === 'Чөлөөтэй' ? 'Чөлөө' : full}</span><b>${Number(r[k] || 0)}</b></div>`).join('');
     }
+    function toggleAttNames(classId) {
+      anpClass = classId;
+      const c = ATT_ALL_CLASSES.find((x) => x.id === classId) || { label: classId };
+      const morning = isMorningShiftClass(c);
+      document.getElementById('anp-title').textContent = `${c.label} анги — ирц`;
+      document.getElementById('anp-sub').textContent = `${(attRoster[classId] || []).length} сурагч · ${attCurrentDate}`;
+      document.querySelector('#att-np-modal .anp-head').style.background = morning ? 'linear-gradient(135deg, #f59e0b, #f97316)' : 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+      const list = document.getElementById('anp-list');
+      list.innerHTML = attNamesPanelHtml(classId); list.scrollTop = 0;
+      anpSummary();
+      document.getElementById('att-np-modal').classList.add('open');
+    }
+    function closeAttNames() {
+      document.getElementById('att-np-modal').classList.remove('open');
+      const card = anpClass && document.getElementById(`att-edit-card-${anpClass}`);
+      if (card && card.animate) card.animate([{ boxShadow: '0 0 0 3px rgba(16,185,129,.6)' }, { boxShadow: '0 0 0 0 rgba(16,185,129,0)' }], { duration: 900, easing: 'ease-out' });
+      anpClass = '';
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('att-np-modal')?.classList.contains('open')) closeAttNames(); });
     function markAttStudent(classId, idx, key) {
       const roster = attRoster[classId] || [], name = roster[idx]; if (!name) return;
       if (!attDraftDay[classId]) attDraftDay[classId] = getEmptyClassRecord(classId, true);
@@ -10771,6 +10844,7 @@ service cloud.firestore {
         const chip = document.getElementById(`att-rc-${k}-${classId}`);
         if (chip) { chip.classList.toggle('on', r.names[k].length > 0); chip.querySelector('b').textContent = r.names[k].length; }
       });
+      if (anpClass === classId) anpSummary();
       const row = document.getElementById(`att-sr-${classId}-${idx}`);
       if (row) {
         const st = attStudentStatus(r, name);
@@ -11051,7 +11125,8 @@ service cloud.firestore {
           const shiftCls = ATT_ALL_CLASSES.filter((c) => attEditShift === 'all' || (attEditShift === 'morning') === isMorningShiftClass(c));
           let n = 0, tot = 0, pres = 0;
           shiftCls.forEach((c) => { const r = cleanClasses[c.id]; if (r && r.recorded) { n++; tot += r.total; pres += calcPresentCount(r); } });
-          showAttendanceThanks({ shift: attEditShift === 'all' ? 'Бүх анги' : ATT_SHIFT_META[attEditShift].title, classes: n, pct: tot ? Math.round(pres / tot * 1000) / 10 : null });
+          const tch = attEditShift === 'all' ? '' : (cleanTeachers[attEditShift] || '');
+          showAttendanceThanks({ shift: attEditShift === 'all' ? 'Бүх анги' : ATT_SHIFT_META[attEditShift].title, date: attCurrentDate, classes: n, present: pres, pct: tot ? Math.round(pres / tot * 1000) / 10 : null, teacher: tch });
         }
       } catch (err) {
         showToast(`${attCurrentDate} өдрийн ирц дотоод санд хадгалагдлаа.`, 'info');
@@ -11063,44 +11138,75 @@ service cloud.firestore {
     /* ирц амжилттай хадгалагдсаны дараа багшид талархал (хөдөлгөөнт) */
     function showAttendanceThanks(info) {
       const old = document.getElementById('att-ty'); if (old) old.remove();
-      const cols = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#facc15'];
+      const cols = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#facc15', '#22d3ee'];
       let conf = '';
-      for (let i = 0; i < 34; i++) {
-        conf += `<i class="aty-cf" style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};--x:${((Math.random() - 0.5) * 160).toFixed(0)}px;--r:${(360 + Math.random() * 540).toFixed(0)}deg;--d:${(2.2 + Math.random() * 1.6).toFixed(2)}s;--dl:${(0.2 + Math.random() * 0.9).toFixed(2)}s"></i>`;
+      for (let i = 0; i < 46; i++) {
+        const ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 170;
+        conf += `<i class="aty-cf${i % 3 ? '' : ' c'}" style="background:${cols[i % cols.length]};--x:${(Math.cos(ang) * dist).toFixed(0)}px;--y:${(Math.sin(ang) * dist - 60).toFixed(0)}px;--r:${(Math.random() > 0.5 ? 1 : -1) * (300 + Math.random() * 500).toFixed(0)}deg;--d:${(2 + Math.random() * 1.4).toFixed(2)}s;--dl:${(0.95 + Math.random() * 0.25).toFixed(2)}s"></i>`;
       }
+      let hearts = '';
+      ['💛', '💚', '💙', '💜', '🧡', '✨', '💖'].forEach((h, i) => { hearts += `<i style="left:${8 + i * 13}%;--s:${14 + (i % 3) * 5}px;--x:${(i % 2 ? 1 : -1) * (10 + i * 3)}px;--d:${(2.6 + (i % 3) * 0.5).toFixed(1)}s;--dl:${(1.2 + i * 0.35).toFixed(2)}s">${h}</i>`; });
+      const teacher = String(info.teacher || '').trim();
       const el = document.createElement('div');
       el.id = 'att-ty'; el.className = 'att-ty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Ирц амжилттай хадгалагдлаа');
-      el.innerHTML = `${conf}<div class="aty-card">
-          <div class="aty-art"><svg viewBox="0 0 150 150" aria-hidden="true">
-            <g class="aty-board">
-              <rect x="34" y="26" width="82" height="104" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="4"/>
-              <rect x="56" y="17" width="38" height="18" rx="7" fill="#f59e0b"/><circle cx="75" cy="26" r="4" fill="#fff7ed"/>
-              <path class="aty-ln l1" d="M50 52h28" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" fill="none"/>
-              <path class="aty-ln l2" d="M50 66h22" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" fill="none"/>
-              <path class="aty-ln l3" d="M50 80h26" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" fill="none"/>
-              <circle cx="98" cy="102" r="22" fill="#10b981"/>
-              <path class="aty-chk" d="M87 102l8 8 15-16" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <g class="aty-face"><circle cx="60" cy="104" r="3.4" fill="#92400e"/><circle cx="74" cy="104" r="3.4" fill="#92400e"/></g>
-              <path d="M60 113q7 6 14 0" stroke="#92400e" stroke-width="3" stroke-linecap="round" fill="none"/>
-              <circle cx="54" cy="111" r="3.5" fill="#fda4af" opacity=".8"/><circle cx="80" cy="111" r="3.5" fill="#fda4af" opacity=".8"/>
-            </g>
-            <path class="aty-heart" d="M124 30c-2.5-4.2-9.5-3.6-9.5 1.8 0 4.2 5.2 7.4 9.5 10.6 4.3-3.2 9.5-6.4 9.5-10.6 0-5.4-7-6-9.5-1.8z" fill="#f43f5e"/>
-            <path class="aty-sp" d="M22 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#facc15"/>
-            <path class="aty-sp s2" d="M132 76l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#a855f7"/>
-            <path class="aty-sp s3" d="M18 100l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z" fill="#38bdf8"/>
-          </svg></div>
-          <div class="aty-h">Ирцээ амжилттай тооллоо!</div>
-          <div class="aty-t">Багш танд баярлалаа 💛</div>
-          <div class="aty-s">${info.shift ? `<span>${escapeHtml(info.shift)}</span>` : ''}<span>${info.classes} анги</span>${info.pct != null ? `<span>Ирц ${info.pct}%</span>` : ''}</div>
-          <button type="button" class="aty-ok">За, баярлалаа</button>
-        </div>`;
+      el.innerHTML = `<div class="aty-card">
+          <div class="aty-hero"><span class="aty-rays" aria-hidden="true"></span><span class="aty-hearts" aria-hidden="true">${hearts}</span>
+            <svg viewBox="0 0 172 172" aria-hidden="true">
+              <ellipse cx="86" cy="164" rx="54" ry="7" fill="rgba(6,78,59,.18)"/>
+              <g class="aty-board">
+                <rect x="40" y="26" width="92" height="132" rx="16" fill="#ffffff" stroke="#0f766e" stroke-width="4"/>
+                <rect x="62" y="16" width="48" height="22" rx="9" fill="#14b8a6"/><circle cx="86" cy="27" r="4.5" fill="#ccfbf1"/>
+                <path class="aty-tick t1" d="M54 56l4 4 7-8" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path class="aty-ln l1" d="M73 56h40" stroke="#99f6e4" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <path class="aty-tick t2" d="M54 74l4 4 7-8" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path class="aty-ln l2" d="M73 74h32" stroke="#99f6e4" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <path class="aty-tick t3" d="M54 92l4 4 7-8" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path class="aty-ln l3" d="M73 92h38" stroke="#99f6e4" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <g class="aty-eyes"><circle cx="66" cy="124" r="3.6" fill="#134e4a"/><circle cx="82" cy="124" r="3.6" fill="#134e4a"/></g>
+                <path d="M66 133q8 7 16 0" stroke="#134e4a" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <circle cx="59" cy="131" r="4" fill="#fda4af" opacity=".85"/><circle cx="89" cy="131" r="4" fill="#fda4af" opacity=".85"/>
+              </g>
+              <circle class="aty-ring" cx="118" cy="122" r="26" fill="none" stroke="#fde047" stroke-width="5"/>
+              <g class="aty-medal">
+                <path d="M106 140l-8 22 11-5 6 10 6-24z M130 140l8 22-11-5-6 10-6-24z" fill="#f43f5e"/>
+                <circle cx="118" cy="122" r="24" fill="#facc15" stroke="#f59e0b" stroke-width="4"/>
+                <circle cx="118" cy="122" r="16" fill="#fde047"/>
+                <path d="M118 110l3.5 7.2 7.9 1.1-5.7 5.6 1.4 7.9-7.1-3.8-7.1 3.8 1.4-7.9-5.7-5.6 7.9-1.1z" fill="#f59e0b"/>
+                <path class="aty-shine" d="M104 112a18 18 0 0 1 10-8" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              </g>
+              <path class="aty-sp" d="M22 46l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff"/>
+              <path class="aty-sp s2" d="M150 50l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>
+              <path class="aty-sp s3" d="M18 110l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="aty-body">
+            <div class="aty-h">Ирцээ амжилттай тооллоо!</div>
+            <div class="aty-t">${teacher ? escapeHtml(teacher) + (/багш/i.test(teacher) ? '' : ' багш') : 'Багш'} танд <span class="aty-nw">баярлалаа <span class="aty-hh">💛</span></span></div>
+            <div class="aty-stats">
+              <div><b data-n="${info.classes}">0</b><span>анги</span></div>
+              <div><b data-n="${info.present || 0}">0</b><span>сурагч ирсэн</span></div>
+              <div><b data-n="${info.pct == null ? 0 : info.pct}" data-pct="1">0%</b><span>ирц</span></div>
+            </div>
+            ${info.shift ? `<span class="aty-shift">${escapeHtml(info.shift)} · ${escapeHtml(info.date || '')}</span>` : ''}
+            <button type="button" class="aty-ok">За, баярлалаа!</button>
+          </div>
+        </div>${conf}`;
       document.body.appendChild(el);
+      /* тоонууд 0-ээс тоологдож өсөнө */
+      setTimeout(() => {
+        el.querySelectorAll('.aty-stats b').forEach((b) => {
+          const target = Number(b.dataset.n || 0), pct = !!b.dataset.pct, t0 = performance.now(), dur = 1100;
+          const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = target * e;
+            b.textContent = pct ? (Math.round(v * 10) / 10).toFixed(target % 1 ? 1 : 0) + '%' : String(Math.round(v)); if (k < 1) requestAnimationFrame(step); };
+          requestAnimationFrame(step);
+        });
+      }, 1450);
       let closed = false;
       const close = () => { if (closed) return; closed = true; el.classList.add('out'); setTimeout(() => el.remove(), 380); };
       el.querySelector('.aty-ok').addEventListener('click', close);
       el.addEventListener('click', (e) => { if (e.target === el) close(); });
       setTimeout(() => { try { el.querySelector('.aty-ok').focus({ preventScroll: true }); } catch (e) {} }, 60);
-      setTimeout(close, 6500);
+      setTimeout(close, 8000);
     }
 
     function openAttendanceNamesModal(classId, reasonKey) {
@@ -12086,7 +12192,7 @@ ${bodyHtml}
       openScheduleLink, toggleMobileMenu, toggleGalleryDeck, updateFirebaseStorageMeter, handleSchoolPhotoFallback: window.handleSchoolPhotoFallback, handleImageError: window.handleImageError, clearSelectedCalendarDate, changeCalendarMonth, scrollEventsHorizontal, goCalendarToday, toggleAgendaAll, filterPosts, filterLessons, openLessonViewer, closeLessonViewer, handleSaveGoodLesson, startEditGoodLesson, cancelEditGoodLesson, deleteGoodLessonWithConfirm, refreshGoodLessonsFromFirestore, addEventCategory, removeEventCategory, addPostCategory, removePostCategory, handleFooterAdminClick, closePostReader, stepReaderImage, selectReaderImage, closeLightbox, navigateLightbox, setLightboxMediaMode, stepLightboxInnerPhoto, selectLightboxInnerPhoto, closeLoginModal, handleAdminLogin, togglePasswordVisibility, logoutAdmin, closeAdminDashboard, switchAdminTab, handleSaveScheduleUrl, testScheduleUrl, clearScheduleUrl, handleAddCalendarEvent, startEditEvent, cancelEditEvent, handleAddPost, startEditPost, cancelEditPost, handleMultipleMediaFiles, addMediaImageUrl, removePendingMediaImage, setPendingMediaCover, handleMediaVideoUrlChange, handleMediaVideoFile, clearPendingMediaVideo, handleAddGalleryPhoto, selectCalendarDate, openPostReader, openLightbox, deleteEventWithConfirm, deletePostWithConfirm, deletePhotoWithConfirm, copyFirestoreRules,
       renderAdminTreeWishes, deleteTreeWishWithConfirm, sendAdminPasswordReset,
       openFeedback, closeFeedback, restartFeedback, renderAdminFeedback, toggleFeedbackRead, deleteFeedbackWithConfirm,
-      toggleAttNames, markAttStudent, openRosterEditor, closeRosterEditor, switchRosterClass, addRosterStudent, removeRosterStudent, saveRosterClass, importRosterExcel
+      toggleAttNames, closeAttNames, markAttStudent, openRosterEditor, closeRosterEditor, switchRosterClass, addRosterStudent, removeRosterStudent, saveRosterClass, importRosterExcel
     });
 
     onAuthStateChanged(auth, async (user) => {
