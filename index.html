@@ -783,18 +783,69 @@
 
 
 
-    /* ---------- Ирц илгээх: хуудас эвхэгдэж цаасан онгоц болж нисэнэ ---------- */
-    .att-plane { position: fixed; inset: 0; z-index: 79; pointer-events: none; overflow: hidden; }
-    .att-plane .ap-sheet, .att-plane .ap-fly { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
-    .ap-sheet svg { display: block; width: 78px; height: 98px; filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.3)); }
-    .ap-fly svg { display: block; width: 92px; height: 74px; filter: drop-shadow(0 12px 14px rgba(15, 23, 42, 0.32)); }
-    .ap-dot { position: fixed; z-index: 79; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; pointer-events: none; background: #93c5fd;
-      box-shadow: 0 0 6px 2px rgba(147, 197, 253, 0.8); animation: apDot 0.9s ease-out forwards; }
-    .ap-dot.y { background: #fde68a; box-shadow: 0 0 6px 2px rgba(253, 230, 138, 0.9); }
-    @keyframes apDot { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.2) translateY(14px); } }
-    .ap-whoosh { position: fixed; z-index: 79; left: 50%; bottom: 120px; transform: translateX(-50%); padding: 8px 16px; border-radius: 9999px; background: rgba(15, 23, 42, 0.8); color: #fff;
-      font-size: 13px; font-weight: 800; pointer-events: none; animation: apWh 1.7s ease-out forwards; white-space: nowrap; }
-    @keyframes apWh { 0% { opacity: 0; transform: translate(-50%, 10px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+
+    /* ---------- Ээлжийн товчны хөдөлгөөнт дэвсгэр: өглөө — нар мандах, өдөр — нар жаргах ---------- */
+    .att-sbtn { position: relative; overflow: hidden; isolation: isolate; color: #fff !important; text-shadow: 0 1px 3px rgba(15, 23, 42, 0.55); border-color: rgba(255, 255, 255, 0.6) !important; }
+    .att-sbtn > span:not(.att-scene) { position: relative; z-index: 2; }
+    .att-sbtn .att-sico { display: none !important; }
+    .att-sbtn .att-chk { border-color: rgba(255, 255, 255, 0.9) !important; color: #fff; opacity: 0.9; }
+    .att-sbtn[aria-pressed="true"] .att-chk { background: rgba(255, 255, 255, 0.28) !important; }
+    .att-sbtn .opacity-80 { opacity: 0.95 !important; }
+    .att-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; background-size: 100% 260%; transition: filter 0.4s ease, opacity 0.4s ease; }
+    .att-sbtn[aria-pressed="false"] .att-scene { filter: saturate(0.55) brightness(1.05); opacity: 0.8; }
+    .att-sbtn[aria-pressed="false"] { box-shadow: none !important; }
+    .att-sbtn.m[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55), 0 14px 26px -16px rgba(180, 83, 9, 0.8) !important; }
+    .att-sbtn.a[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.55), 0 14px 26px -16px rgba(29, 78, 216, 0.8) !important; }
+    .att-scene i { position: absolute; display: block; }
+    /* өглөө: шөнө → үүр цайх → нар мандах */
+    .sc-m { background-image: linear-gradient(180deg, #c2410c 0%, #d97706 22%, #f59e0b 44%, #fbbf24 66%, #facc15 84%, #fde047 100%); background-position: 0 0; animation: scDawn 6s ease-out forwards; }
+    @keyframes scDawn { to { background-position: 0 100%; } }
+    .sc-m .sun { right: 16%; bottom: 0; width: 40px; height: 40px; border-radius: 9999px; z-index: 1;
+      background: radial-gradient(circle at 50% 50%, #fffbeb 0 28%, #fde047 52%, #fb923c 100%); box-shadow: 0 0 18px 8px rgba(253, 224, 71, 0.55), 0 0 44px 18px rgba(251, 146, 60, 0.35);
+      transform: translateY(110%); animation: scRise 5s cubic-bezier(0.2, 0.7, 0.25, 1) 0.4s forwards, scGlow 3.2s ease-in-out 5.4s infinite; }
+    @keyframes scRise { to { transform: translateY(-30%); } }
+    .sc-m .rays { right: calc(16% + 20px); bottom: 0; width: 220px; height: 220px; margin: 0 -110px -110px 0; border-radius: 9999px; opacity: 0;
+      background: repeating-conic-gradient(rgba(255, 247, 214, 0.55) 0deg 7deg, rgba(255, 247, 214, 0) 7deg 22deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 72%); mask: radial-gradient(closest-side, #000 20%, transparent 72%);
+      animation: scRaysIn 3s ease-out 2.6s forwards, scSpin 30s linear infinite; }
+    @keyframes scRaysIn { to { opacity: 0.85; } }
+    @keyframes scSpin { to { rotate: 360deg; } }
+    @keyframes scGlow { 50% { box-shadow: 0 0 24px 12px rgba(253, 224, 71, 0.7), 0 0 60px 26px rgba(251, 146, 60, 0.45); } }
+    .sc-m .hill { z-index: 2; border-radius: 50%; }
+    .sc-m .h1 { left: -12%; bottom: -62%; width: 72%; height: 100%; background: linear-gradient(180deg, #ca8a04, #854d0e); }
+    .sc-m .h2 { right: -18%; bottom: -70%; width: 80%; height: 100%; background: linear-gradient(180deg, #d97706, #92400e); }
+    .sc-m .cl { z-index: 1; height: 7px; border-radius: 9999px; background: rgba(254, 243, 199, 0.85); filter: blur(0.5px); opacity: 0; animation: scCloudIn 2s ease-out 2s forwards, scDrift 14s linear infinite; }
+    .sc-m .c1 { top: 22%; left: 8%; width: 36px; } .sc-m .c2 { top: 40%; left: 46%; width: 24px; animation-duration: 2s, 18s; }
+    @keyframes scCloudIn { to { opacity: 1; } }
+    @keyframes scDrift { from { translate: -20px 0; } to { translate: 40px 0; } }
+    .sc-m .bird { z-index: 1; width: 10px; height: 4px; border-top: 2px solid rgba(69, 26, 3, 0.7); border-radius: 50% 50% 0 0; opacity: 0; animation: scBird 9s linear 3s infinite; }
+    .sc-m .bird::after { content: ""; position: absolute; left: 8px; top: -2px; width: 10px; height: 4px; border-top: 2px solid rgba(69, 26, 3, 0.7); border-radius: 50% 50% 0 0; }
+    .sc-m .b1 { top: 30%; left: -10%; } .sc-m .b2 { top: 18%; left: -20%; animation-delay: 4.2s; transform: scale(0.75); }
+    @keyframes scBird { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; translate: 420px -14px; } }
+    /* өдөр: цэнхэр тэнгэр → нар жаргах */
+    .sc-a { background-image: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 20%, #0284c7 40%, #2563eb 60%, #1d4ed8 80%, #1e3a8a 100%); background-position: 0 0; animation: scDusk 7s ease-in-out 0.4s forwards; }
+    @keyframes scDusk { to { background-position: 0 100%; } }
+    .sc-a .sun { right: 40%; top: 8%; width: 38px; height: 38px; border-radius: 9999px; z-index: 1;
+      background: radial-gradient(circle, #fffbeb 0 30%, #fde047 58%, #f59e0b 100%); box-shadow: 0 0 18px 8px rgba(254, 240, 138, 0.6);
+      animation: scSet 7s cubic-bezier(0.45, 0, 0.55, 1) 0.4s forwards; }
+    @keyframes scSet { 60% { background: radial-gradient(circle, #fffbeb 0 28%, #fde68a 60%, #fbbf24 100%); box-shadow: 0 0 20px 10px rgba(253, 230, 138, 0.55); }
+      to { transform: translateY(75%); background: radial-gradient(circle, #fff7ed 0 24%, #fcd34d 58%, #f59e0b 100%); box-shadow: 0 0 24px 12px rgba(253, 224, 71, 0.5), 0 0 56px 22px rgba(147, 197, 253, 0.45); } }
+    .sc-a .rays { right: calc(40% + 19px); top: calc(8% + 19px); width: 200px; height: 200px; margin: -100px -100px 0 0; border-radius: 9999px; opacity: 0.6;
+      background: repeating-conic-gradient(rgba(255, 255, 255, 0.5) 0deg 6deg, rgba(255, 255, 255, 0) 6deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 18%, transparent 70%); mask: radial-gradient(closest-side, #000 18%, transparent 70%);
+      animation: scSpin 30s linear infinite, scRaysOut 7s ease-in 0.4s forwards; }
+    @keyframes scRaysOut { to { opacity: 0.15; translate: 0 70px; } }
+    .sc-a .hill { z-index: 2; border-radius: 50%; animation: scHillDusk 7s ease-in-out 0.4s forwards; }
+    .sc-a .h1 { left: -15%; bottom: -66%; width: 75%; height: 100%; background: #0f766e; }
+    .sc-a .h2 { right: -12%; bottom: -60%; width: 68%; height: 100%; background: #115e59; }
+    @keyframes scHillDusk { to { background: #172554; } }
+    .sc-a .cl { z-index: 1; height: 9px; border-radius: 9999px; background: rgba(255, 255, 255, 0.9); box-shadow: 8px -4px 0 1px rgba(255, 255, 255, 0.9); animation: scDrift 16s linear infinite alternate, scCloudDusk 7s ease-in-out 0.4s forwards; }
+    .sc-a .c1 { top: 18%; left: 6%; width: 30px; } .sc-a .c2 { top: 44%; left: 34%; width: 22px; animation-duration: 20s, 7s; } .sc-a .c3 { top: 12%; left: 52%; width: 18px; animation-duration: 12s, 7s; }
+    @keyframes scCloudDusk { to { background: rgba(191, 219, 254, 0.85); box-shadow: 8px -4px 0 1px rgba(191, 219, 254, 0.85); } }
+    @media (max-width: 639px) { .sc-m .sun, .sc-a .sun { width: 26px; height: 26px; } .sc-m .rays, .sc-a .rays { width: 150px; height: 150px; margin: 0 -75px -75px 0; } .sc-a .rays { margin: -75px -75px 0 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .att-scene, .att-scene i, .att-scene i::after { animation: none !important; }
+      .sc-m { background-position: 0 100%; } .sc-m .sun { transform: translateY(-30%); } .sc-m .rays { opacity: 0.8; }
+      .sc-a { background-position: 0 45%; } .sc-a .sun { transform: translateY(60%); }
+    }
     /* ---------- Ирц хадгалсны дараах талархал ---------- */
     .att-ty { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(15, 23, 42, 0.5);
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: atyFade 0.3s ease-out both; overflow: hidden; }
@@ -907,6 +958,16 @@
     .att-rc.on.k-remote { background: #ecfeff; border-color: #a5f3fc; } .att-rc.on.k-remote b { color: #0891b2; }
     .att-rtoggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #c7d2fe;
       background: #eef2ff; color: #3730a3; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .att-rtoggle .att-rtl { display: inline-flex; align-items: center; gap: 4px; }
+    .att-pen { flex: none; width: 34px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
+    .att-pen svg { width: 34px; height: 26px; overflow: visible; }
+    .att-pen .ln { stroke: currentColor; stroke-width: 2; opacity: 0.55; stroke-dasharray: 34; stroke-dashoffset: 34; animation: penLine 2.2s ease-in-out infinite; }
+    .att-pen .pc { transform-box: view-box; animation: penMove 2.2s ease-in-out infinite; }
+    @keyframes penLine { 0% { stroke-dashoffset: 34; opacity: 0.55; } 60% { stroke-dashoffset: 0; opacity: 0.55; } 85%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes penMove { 0% { transform: translate(-15px, 3px) rotate(-6deg); } 15% { transform: translate(-11px, 0) rotate(4deg); } 30% { transform: translate(-7px, 2px) rotate(-6deg); }
+      45% { transform: translate(-3px, -1px) rotate(4deg); } 60% { transform: translate(0, 0) rotate(0); } 85% { transform: translate(0, -3px) rotate(0); } 100% { transform: translate(-15px, 3px) rotate(-6deg); } }
+    .att-rtoggle:hover .att-pen .pc { animation-duration: 1.4s; } .att-rtoggle:hover .att-pen .ln { animation-duration: 1.4s; }
+    @media (prefers-reduced-motion: reduce) { .att-pen .ln, .att-pen .pc { animation: none; } .att-pen .ln { stroke-dashoffset: 0; } }
     .att-rtoggle .chev { transition: transform 0.2s ease; }
     .att-rtoggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
     .att-np { display: flex; flex-direction: column; gap: 4px; }
@@ -10636,7 +10697,7 @@ service cloud.firestore {
         </div>
 
         ${hasRoster ? `<div class="att-rchips">${ATT_ROSTER_KEYS.map(([k, full]) => `<div id="att-rc-${k}-${c.id}" class="att-rc k-${k}${Number(r[k] || 0) > 0 ? ' on' : ''}"><span>${full}</span><b>${Number(r[k] || 0)}</b></div>`).join('')}</div>
-        <button type="button" id="att-rt-${c.id}" class="att-rtoggle" onclick="toggleAttNames('${c.id}')" aria-haspopup="dialog"><span>Нэрсээр тэмдэглэх · ${roster.length} сурагч</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></button>` : `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button type="button" id="att-rt-${c.id}" class="att-rtoggle" onclick="toggleAttNames('${c.id}')" aria-haspopup="dialog"><span class="att-rtl">Нэрсээр тэмдэглэх · ${roster.length} сурагч<span class="att-pen" aria-hidden="true"><svg viewBox="0 0 32 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="ln" d="M3 20c3-3 5 1 8-2s5 1 8-2 4 0 6-1"/><g class="pc"><path d="M18 17l1.2-4.4L28.6 3.2a1.9 1.9 0 0 1 2.7 2.7l-9.4 9.4z" fill="#fde68a" stroke="currentColor" stroke-width="1.8"/><path d="M26.4 5.4l2.7 2.7" stroke="currentColor" stroke-width="1.8"/><path d="M18 17l1.2-4.4 3.2 3.2z" fill="currentColor"/></g></svg></span></span></button>` : `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
           ${makeStepperControl(c.id, 'sick', 'Өвчтэй', r.sick, null, 50)}
           ${makeStepperControl(c.id, 'excused', 'Чөлөөтэй', r.excused, null, 50)}
           ${makeStepperControl(c.id, 'absent', 'Тасалсан', r.absent, null, 50)}
@@ -10669,7 +10730,10 @@ service cloud.firestore {
         const meta = ATT_SHIFT_META[k];
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         btn.className = `att-sbtn ${meta.tone}`;
-        btn.innerHTML = `<span class="flex items-center gap-2.5">
+        const scene = k === 'morning'
+          ? '<span class="att-scene sc-m" aria-hidden="true"><i class="rays"></i><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="bird b1"></i><i class="bird b2"></i><i class="hill h1"></i><i class="hill h2"></i></span>'
+          : '<span class="att-scene sc-a" aria-hidden="true"><i class="rays"></i><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="hill h1"></i><i class="hill h2"></i></span>';
+        btn.innerHTML = scene + `<span class="flex items-center gap-2.5">
             <span class="att-sico">${meta.icon}</span>
             <span class="flex-1 min-w-0">
               <span class="block font-heading font-extrabold text-[15px] sm:text-lg leading-tight">${meta.title}</span>
@@ -11139,7 +11203,6 @@ service cloud.firestore {
       saveAttendanceLocalCache();
 
       const saveBtn = document.getElementById('att-save-btn'); if (saveBtn) saveBtn.disabled = true;
-      const flight = playPaperPlane(); // хадгалж байх зуур онгоц нисэнэ
       try {
         await setDoc(doc(db, 'attendance', attCurrentDate), {
           date: attCurrentDate,
@@ -11151,7 +11214,6 @@ service cloud.firestore {
           totals: attendanceClassTotals,
           updatedAt: serverTimestamp(),
         }, { merge: true });
-        await flight;
         {
           const shiftCls = ATT_ALL_CLASSES.filter((c) => attEditShift === 'all' || (attEditShift === 'morning') === isMorningShiftClass(c));
           let n = 0, tot = 0, pres = 0;
@@ -11160,65 +11222,12 @@ service cloud.firestore {
           showAttendanceThanks({ shift: attEditShift === 'all' ? 'Бүх анги' : ATT_SHIFT_META[attEditShift].title, date: attCurrentDate, classes: n, present: pres, pct: tot ? Math.round(pres / tot * 1000) / 10 : null, teacher: tch });
         }
       } catch (err) {
-        await flight;
         showToast(`${attCurrentDate} өдрийн ирц дотоод санд хадгалагдлаа.`, 'info');
       }
       if (saveBtn) saveBtn.disabled = false;
       exitAttendanceEditMode();
     }
 
-
-    /* ирц илгээх: хадгалах товчноос хуудас гарч ирээд эвхэгдэж, цаасан онгоц болон нисэнэ */
-    function playPaperPlane() {
-      return new Promise((resolve) => {
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce || !document.body.animate) { resolve(); return; }
-        const btn = document.getElementById('att-save-btn'), br = btn ? btn.getBoundingClientRect() : null;
-        const vw = window.innerWidth, vh = window.innerHeight;
-        const ox = br && br.width ? br.left + br.width / 2 : vw / 2, oy = br && br.height ? br.top : vh - 80;
-        const wrap = document.createElement('div'); wrap.className = 'att-plane'; wrap.setAttribute('aria-hidden', 'true');
-        wrap.innerHTML = `<div class="ap-sheet"><svg viewBox="0 0 78 98"><rect x="3" y="3" width="72" height="92" rx="9" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <rect x="3" y="3" width="72" height="16" rx="9" fill="#e0e7ff"/><path d="M14 32h44M14 44h36M14 56h44M14 68h28" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="58" cy="76" r="10" fill="#10b981"/><path d="M53 76l3.5 3.5 6.5-7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-          <div class="ap-fly" style="opacity:0"><svg viewBox="0 0 92 74"><path d="M2 36 L90 3 L56 70 L42 46 Z" fill="#ffffff" stroke="#64748b" stroke-width="2.4" stroke-linejoin="round"/>
-            <path d="M90 3 L42 46 L36 66 L50 52" fill="#e2e8f0" stroke="#64748b" stroke-width="2.4" stroke-linejoin="round"/><path d="M90 3 L42 46" stroke="#94a3b8" stroke-width="1.6"/>
-            <path d="M8 36 L84 8" stroke="#c7d2fe" stroke-width="2" stroke-linecap="round"/></svg></div>`;
-        document.body.appendChild(wrap);
-        const sheet = wrap.querySelector('.ap-sheet'), fly = wrap.querySelector('.ap-fly');
-        const sx = ox - 39, sy = oy - 98 - 24, cx = vw / 2 - 39, cy = Math.max(70, vh * 0.42 - 49);
-        /* 1) хуудас товчноос дээш гарч дэлгэцийн төв рүү ирнэ, 2) эвхэгдэнэ */
-        sheet.animate([
-          { transform: `translate(${sx}px, ${sy + 40}px) scale(0.3)`, opacity: 0 },
-          { transform: `translate(${cx}px, ${cy}px) scale(1) rotate(-4deg)`, opacity: 1, offset: 0.45 },
-          { transform: `translate(${cx}px, ${cy}px) scale(1) rotate(3deg)`, opacity: 1, offset: 0.62 },
-          { transform: `translate(${cx + 6}px, ${cy + 10}px) scale(0.55, 0.85) rotate(-28deg) skewX(-18deg)`, opacity: 1, offset: 0.88 },
-          { transform: `translate(${cx + 8}px, ${cy + 14}px) scale(0.2, 0.6) rotate(-40deg) skewX(-25deg)`, opacity: 0 }
-        ], { duration: 950, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)', fill: 'forwards' });
-        /* 3) онгоц болоод дугуй эргэж, баруун дээш нисэж одно */
-        const px = vw / 2 - 46, py = cy + 10;
-        setTimeout(() => {
-          const an = fly.animate([
-            { transform: `translate(${px}px, ${py}px) scale(0.5) rotate(10deg)`, opacity: 0 },
-            { transform: `translate(${px}px, ${py}px) scale(1) rotate(-8deg)`, opacity: 1, offset: 0.12 },
-            { transform: `translate(${px - vw * 0.22}px, ${py + 40}px) scale(0.95) rotate(-170deg)`, opacity: 1, offset: 0.38 },
-            { transform: `translate(${px - vw * 0.05}px, ${py - 70}px) scale(0.9) rotate(-300deg)`, opacity: 1, offset: 0.58 },
-            { transform: `translate(${px + vw * 0.28}px, ${py - vh * 0.22}px) scale(0.8) rotate(-375deg)`, opacity: 1, offset: 0.8 },
-            { transform: `translate(${vw + 80}px, ${-140}px) scale(0.5) rotate(-380deg)`, opacity: 1 }
-          ], { duration: 1500, easing: 'cubic-bezier(0.45, 0.05, 0.4, 1)', fill: 'forwards' });
-          let k = 0;
-          const trail = setInterval(() => {
-            const r = fly.getBoundingClientRect(); if (!r.width) return;
-            const d = document.createElement('i'); d.className = 'ap-dot' + (k++ % 3 ? '' : ' y');
-            d.style.left = (r.left + r.width * 0.25) + 'px'; d.style.top = (r.top + r.height * 0.55) + 'px';
-            document.body.appendChild(d); setTimeout(() => d.remove(), 950);
-          }, 45);
-          an.onfinish = () => { clearInterval(trail); wrap.remove(); resolve(); };
-        }, 820);
-        const wh = document.createElement('div'); wh.className = 'ap-whoosh'; wh.textContent = 'Ирц илгээгдэж байна…';
-        document.body.appendChild(wh); setTimeout(() => wh.remove(), 1800);
-        setTimeout(() => { if (wrap.isConnected) { wrap.remove(); resolve(); } }, 4000); // аюулгүйн нөөц
-      });
-    }
 
     /* ирц амжилттай хадгалагдсаны дараа багшид талархал (хөдөлгөөнт) */
     function showAttendanceThanks(info) {
