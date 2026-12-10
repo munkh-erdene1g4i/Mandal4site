@@ -718,7 +718,7 @@
     .evc-agenda::-webkit-scrollbar { display: none; }
     @media (hover: hover) and (pointer: fine) { .evc-agenda { cursor: grab; } .evc-agenda.evc-dragging { cursor: grabbing; user-select: none; } }
     .evc-set { display: flex; flex-direction: column; gap: 12px; }
-    .evc-group { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; }
+    .evc-group { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
     .evc-date { position: sticky; top: 0; align-self: start; text-align: center; padding-top: 2px; }
     .evc-date .dn { display: block; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 24px; line-height: 1; color: #0f172a; }
     .evc-date .mo { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 800; color: #64748b; }
@@ -762,11 +762,39 @@
     @media (hover: hover) and (pointer: fine) { .evc-agenda.evc-h { cursor: grab; } }
     @media (max-width: 400px) { .evc-h .evc-group { width: 236px; } }
 
-    @media (max-width: 400px) { .evc-group { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .evc-date .dn { font-size: 22px; } .evc-ev { padding: 11px 12px 11px 14px; gap: 10px; } .evc-time { min-width: 44px; font-size: 12.5px; } }
+
+    /* хуанлийн хуудас хэлбэрийн огноо: дээр нь сар, доор нь өдөр */
+    .evc-date .lf { display: flex; flex-direction: column; text-align: center; width: 50px; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.45); }
+    .evc-date .lf-m { display: block; padding: 2px 0 1px; background: #8b5cf6; color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+    .evc-date .lf-d { display: block; padding: 1px 0 3px; font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 900; line-height: 1.1; color: #0f172a; }
+    .evc-date .wd { display: block; margin-top: 4px; font-size: 11px; font-weight: 800; color: #64748b; }
+    .evc-group.is-today .evc-date .lf-m { background: #4f46e5; }
+    .evc-group.is-today .evc-date .lf { border-color: #a5b4fc; box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25); }
+    .evc-group.is-today .evc-date .lf-d { color: #4f46e5; }
+    .evc-past .evc-date .lf-m { background: #94a3b8; }
+    .evc-h .evc-date { display: flex; align-items: center; gap: 8px; }
+    .evc-h .evc-date .lf { width: 46px; margin: 0; }
+    .evc-h .evc-date .lf-d { font-size: 19px; }
+    .evc-h .evc-date .wd { display: inline; margin: 0; font-size: 13px; color: #334155; }
+    @media (max-width: 400px) { .evc-group { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; } .evc-date .dn { font-size: 22px; } .evc-ev { padding: 11px 12px 11px 14px; gap: 10px; } .evc-time { min-width: 44px; font-size: 12.5px; } }
 
 
 
 
+
+    /* ---------- Ирц илгээх: хуудас эвхэгдэж цаасан онгоц болж нисэнэ ---------- */
+    .att-plane { position: fixed; inset: 0; z-index: 79; pointer-events: none; overflow: hidden; }
+    .att-plane .ap-sheet, .att-plane .ap-fly { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+    .ap-sheet svg { display: block; width: 78px; height: 98px; filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.3)); }
+    .ap-fly svg { display: block; width: 92px; height: 74px; filter: drop-shadow(0 12px 14px rgba(15, 23, 42, 0.32)); }
+    .ap-dot { position: fixed; z-index: 79; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; pointer-events: none; background: #93c5fd;
+      box-shadow: 0 0 6px 2px rgba(147, 197, 253, 0.8); animation: apDot 0.9s ease-out forwards; }
+    .ap-dot.y { background: #fde68a; box-shadow: 0 0 6px 2px rgba(253, 230, 138, 0.9); }
+    @keyframes apDot { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.2) translateY(14px); } }
+    .ap-whoosh { position: fixed; z-index: 79; left: 50%; bottom: 120px; transform: translateX(-50%); padding: 8px 16px; border-radius: 9999px; background: rgba(15, 23, 42, 0.8); color: #fff;
+      font-size: 13px; font-weight: 800; pointer-events: none; animation: apWh 1.7s ease-out forwards; white-space: nowrap; }
+    @keyframes apWh { 0% { opacity: 0; transform: translate(-50%, 10px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
     /* ---------- Ирц хадгалсны дараах талархал ---------- */
     .att-ty { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(15, 23, 42, 0.5);
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: atyFade 0.3s ease-out both; overflow: hidden; }
@@ -8455,7 +8483,7 @@ service cloud.firestore {
             </article>`;
         }).join('');
         return `<div class="evc-group${isToday ? ' is-today' : ''}${isPast ? ' evc-past' : ''}">
-            <div class="evc-date"><span class="dn">${+p[2]}</span><span class="mo">${MONGOLIAN_SHORT_MONTHS[+p[1] - 1]}</span><span class="wd">${EVC_WD[dow]}</span></div>
+            <div class="evc-date" aria-label="${MONGOLIAN_MONTHS[+p[1] - 1]}ын ${+p[2]}, ${EVC_WD[dow]}"><span class="lf"><span class="lf-m">${MONGOLIAN_MONTHS[+p[1] - 1]}</span><span class="lf-d">${+p[2]}</span></span><span class="wd">${EVC_WD[dow]}</span></div>
             <div class="evc-list">${evcRel(g.date, todayIso) ? `<div class="evc-rel"><b>${evcRel(g.date, todayIso)}</b></div>` : ''}${evs}</div>
           </div>`;
       }).join('');
@@ -11110,6 +11138,8 @@ service cloud.firestore {
       attendanceTeachersByDate[attCurrentDate] = cleanTeachers;
       saveAttendanceLocalCache();
 
+      const saveBtn = document.getElementById('att-save-btn'); if (saveBtn) saveBtn.disabled = true;
+      const flight = playPaperPlane(); // хадгалж байх зуур онгоц нисэнэ
       try {
         await setDoc(doc(db, 'attendance', attCurrentDate), {
           date: attCurrentDate,
@@ -11121,6 +11151,7 @@ service cloud.firestore {
           totals: attendanceClassTotals,
           updatedAt: serverTimestamp(),
         }, { merge: true });
+        await flight;
         {
           const shiftCls = ATT_ALL_CLASSES.filter((c) => attEditShift === 'all' || (attEditShift === 'morning') === isMorningShiftClass(c));
           let n = 0, tot = 0, pres = 0;
@@ -11129,11 +11160,65 @@ service cloud.firestore {
           showAttendanceThanks({ shift: attEditShift === 'all' ? 'Бүх анги' : ATT_SHIFT_META[attEditShift].title, date: attCurrentDate, classes: n, present: pres, pct: tot ? Math.round(pres / tot * 1000) / 10 : null, teacher: tch });
         }
       } catch (err) {
+        await flight;
         showToast(`${attCurrentDate} өдрийн ирц дотоод санд хадгалагдлаа.`, 'info');
       }
+      if (saveBtn) saveBtn.disabled = false;
       exitAttendanceEditMode();
     }
 
+
+    /* ирц илгээх: хадгалах товчноос хуудас гарч ирээд эвхэгдэж, цаасан онгоц болон нисэнэ */
+    function playPaperPlane() {
+      return new Promise((resolve) => {
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !document.body.animate) { resolve(); return; }
+        const btn = document.getElementById('att-save-btn'), br = btn ? btn.getBoundingClientRect() : null;
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const ox = br && br.width ? br.left + br.width / 2 : vw / 2, oy = br && br.height ? br.top : vh - 80;
+        const wrap = document.createElement('div'); wrap.className = 'att-plane'; wrap.setAttribute('aria-hidden', 'true');
+        wrap.innerHTML = `<div class="ap-sheet"><svg viewBox="0 0 78 98"><rect x="3" y="3" width="72" height="92" rx="9" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+            <rect x="3" y="3" width="72" height="16" rx="9" fill="#e0e7ff"/><path d="M14 32h44M14 44h36M14 56h44M14 68h28" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="58" cy="76" r="10" fill="#10b981"/><path d="M53 76l3.5 3.5 6.5-7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          <div class="ap-fly" style="opacity:0"><svg viewBox="0 0 92 74"><path d="M2 36 L90 3 L56 70 L42 46 Z" fill="#ffffff" stroke="#64748b" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M90 3 L42 46 L36 66 L50 52" fill="#e2e8f0" stroke="#64748b" stroke-width="2.4" stroke-linejoin="round"/><path d="M90 3 L42 46" stroke="#94a3b8" stroke-width="1.6"/>
+            <path d="M8 36 L84 8" stroke="#c7d2fe" stroke-width="2" stroke-linecap="round"/></svg></div>`;
+        document.body.appendChild(wrap);
+        const sheet = wrap.querySelector('.ap-sheet'), fly = wrap.querySelector('.ap-fly');
+        const sx = ox - 39, sy = oy - 98 - 24, cx = vw / 2 - 39, cy = Math.max(70, vh * 0.42 - 49);
+        /* 1) хуудас товчноос дээш гарч дэлгэцийн төв рүү ирнэ, 2) эвхэгдэнэ */
+        sheet.animate([
+          { transform: `translate(${sx}px, ${sy + 40}px) scale(0.3)`, opacity: 0 },
+          { transform: `translate(${cx}px, ${cy}px) scale(1) rotate(-4deg)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${cx}px, ${cy}px) scale(1) rotate(3deg)`, opacity: 1, offset: 0.62 },
+          { transform: `translate(${cx + 6}px, ${cy + 10}px) scale(0.55, 0.85) rotate(-28deg) skewX(-18deg)`, opacity: 1, offset: 0.88 },
+          { transform: `translate(${cx + 8}px, ${cy + 14}px) scale(0.2, 0.6) rotate(-40deg) skewX(-25deg)`, opacity: 0 }
+        ], { duration: 950, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)', fill: 'forwards' });
+        /* 3) онгоц болоод дугуй эргэж, баруун дээш нисэж одно */
+        const px = vw / 2 - 46, py = cy + 10;
+        setTimeout(() => {
+          const an = fly.animate([
+            { transform: `translate(${px}px, ${py}px) scale(0.5) rotate(10deg)`, opacity: 0 },
+            { transform: `translate(${px}px, ${py}px) scale(1) rotate(-8deg)`, opacity: 1, offset: 0.12 },
+            { transform: `translate(${px - vw * 0.22}px, ${py + 40}px) scale(0.95) rotate(-170deg)`, opacity: 1, offset: 0.38 },
+            { transform: `translate(${px - vw * 0.05}px, ${py - 70}px) scale(0.9) rotate(-300deg)`, opacity: 1, offset: 0.58 },
+            { transform: `translate(${px + vw * 0.28}px, ${py - vh * 0.22}px) scale(0.8) rotate(-375deg)`, opacity: 1, offset: 0.8 },
+            { transform: `translate(${vw + 80}px, ${-140}px) scale(0.5) rotate(-380deg)`, opacity: 1 }
+          ], { duration: 1500, easing: 'cubic-bezier(0.45, 0.05, 0.4, 1)', fill: 'forwards' });
+          let k = 0;
+          const trail = setInterval(() => {
+            const r = fly.getBoundingClientRect(); if (!r.width) return;
+            const d = document.createElement('i'); d.className = 'ap-dot' + (k++ % 3 ? '' : ' y');
+            d.style.left = (r.left + r.width * 0.25) + 'px'; d.style.top = (r.top + r.height * 0.55) + 'px';
+            document.body.appendChild(d); setTimeout(() => d.remove(), 950);
+          }, 45);
+          an.onfinish = () => { clearInterval(trail); wrap.remove(); resolve(); };
+        }, 820);
+        const wh = document.createElement('div'); wh.className = 'ap-whoosh'; wh.textContent = 'Ирц илгээгдэж байна…';
+        document.body.appendChild(wh); setTimeout(() => wh.remove(), 1800);
+        setTimeout(() => { if (wrap.isConnected) { wrap.remove(); resolve(); } }, 4000); // аюулгүйн нөөц
+      });
+    }
 
     /* ирц амжилттай хадгалагдсаны дараа багшид талархал (хөдөлгөөнт) */
     function showAttendanceThanks(info) {
