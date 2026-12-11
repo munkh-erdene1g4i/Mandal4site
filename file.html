@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хичээлийн материалын сан · Мандал сумын 4-р сургууль</title>
+<link rel="icon" href="logo.png">
+
+<!-- =================================================================
+     ТОХИРГОО — зөвхөн энэ хэсгийг өөрчилнө
+     Supabase → Project Settings → API хэсгээс авна
+     ================================================================= -->
+<script>
+  window.APP_CONFIG = {
+    SUPABASE_URL: "https://vodheuvumjlsgpzykjgs.supabase.co",
+    SUPABASE_KEY: "sb_publishable_HBl3iutsiqfDwpTmWqtvmw_AbfAUvYH",
+    SCHOOL_NAME:  "Мандал сумын 4-р сургууль",
+    LOGO:         "logo.png",       // index.html-тэй нэг хавтсанд байрлуулна
+    LOGIN_DOMAIN: "mandal4.local"   // Админы нэвтрэх нэр "admin" → admin@mandal4.local
+  };
+</script>
+<!-- ================================================================= -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --text: #18181b; --muted: #64748b; --line: rgba(15,23,42,.10);
+    --card: rgba(255,255,255,.82); --card-solid: #fff;
+    --brand: #6d28d9; --brand-2: #5b21b6; --brand-soft: #ede9fe;
+    --pink: #ec4899; --cyan: #06b6d4;
+    --green: #047857; --green-soft: #d1fae5; --amber: #b45309; --amber-soft: #fef3c7;
+    --red: #be123c; --red-soft: #ffe4e6; --radius: 18px;
+    --glass-dark: rgba(255,255,255,.10); --glass-line: rgba(255,255,255,.22);
+  }
+  * { box-sizing: border-box; }
+  html { background: #eef2ff; }
+  body { margin: 0; min-height: 100vh; font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         color: var(--text); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---- хөдөлгөөнт gradient дэвсгэр ---- */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden;
+        background: linear-gradient(125deg, #ede9fe, #e0f2fe, #fce7f3, #dbeafe, #f5f3ff, #ccfbf1, #ede9fe);
+        background-size: 400% 400%; animation: bgmove 22s ease infinite; }
+  .bg span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5;
+             animation: float 26s ease-in-out infinite alternate; }
+  .bg span:nth-child(1) { width: 55vmax; height: 55vmax; background: #c4b5fd; top: -20vmax; left: -15vmax; }
+  .bg span:nth-child(2) { width: 45vmax; height: 45vmax; background: #a5f3fc; bottom: -18vmax; right: -10vmax; animation-duration: 30s; animation-delay: -8s; }
+  .bg span:nth-child(3) { width: 35vmax; height: 35vmax; background: #fbcfe8; top: 30%; left: 45%; animation-duration: 34s; animation-delay: -15s; opacity: .45; }
+  .bg::after { content: ""; position: absolute; inset: 0;
+               background: radial-gradient(ellipse at center, transparent 50%, rgba(255,255,255,.35)); }
+  @keyframes bgmove { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes float { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8vw, 6vh) scale(1.15); } 100% { transform: translate(-6vw, -4vh) scale(.92); } }
+
+  /* ---- header ---- */
+  header { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.55); border-bottom: 1px solid rgba(255,255,255,.8);
+           backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); color: #1e1b4b; }
+  .bar { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: -.01em; }
+  .logo small { display: block; font-weight: 500; color: #64748b; font-size: 12px; }
+  .logo-img { width: 42px; height: 42px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 6px rgba(80,60,160,.15)); }
+  .login .logo-img { width: 56px; height: 56px; }
+  .logo-mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px;
+               background: linear-gradient(135deg, #c4b5fd, #f9a8d4); box-shadow: 0 4px 14px rgba(167,139,250,.35); }
+  nav { display: flex; gap: 4px; margin-left: 12px; flex-wrap: wrap; }
+  nav button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; cursor: pointer; color: #475569; font-weight: 600; }
+  nav button:hover { background: rgba(255,255,255,.7); color: #1e1b4b; }
+  nav button.active { background: #fff; color: var(--brand); box-shadow: 0 2px 10px rgba(109,40,217,.12); }
+  .user { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #475569; }
+  header .btn { background: rgba(255,255,255,.75); border-color: rgba(255,255,255,.9); color: #4c1d95; }
+  header .btn:hover { background: #fff; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 70px; }
+  main > h1, .section-title { color: #1e1b4b; font-size: 24px; margin: 0 0 4px; letter-spacing: -.02em; }
+  main > .sub { color: #475569; margin: 0 0 22px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+
+  /* ---- hero + дугуй товч ---- */
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 0 40px; color: #1e1b4b; }
+  .hero h1 { font-size: clamp(26px, 4vw, 40px); margin: 0 0 8px; letter-spacing: -.03em; font-weight: 800;
+             background: linear-gradient(90deg, #7c3aed, #db2777, #0891b2, #7c3aed); background-size: 300% 100%;
+             -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 8s linear infinite; }
+  .hero p { margin: 0 auto 34px; max-width: 620px; color: #475569; }
+  @keyframes shine { to { background-position: 300% 0; } }
+
+  .orb { position: relative; width: 210px; height: 210px; border: 0; padding: 0; background: none; cursor: pointer;
+         border-radius: 50%; color: #6d28d9; transition: transform .35s cubic-bezier(.2,.9,.3,1.3); }
+  .orb:hover, .orb:focus-visible { transform: scale(1.06); outline: none; }
+  .orb:active { transform: scale(.97); }
+  .orb.drag { transform: scale(1.12); }
+  .orb-ring, .orb-glow { position: absolute; inset: 0; border-radius: 50%;
+         background: conic-gradient(from 0deg, #f9a8d4, #c4b5fd, #a5b4fc, #a5f3fc, #a7f3d0, #fde68a, #f9a8d4);
+         animation: spin 7s linear infinite; }
+  .orb-glow { filter: blur(30px); opacity: .6; inset: -10px; }
+  .orb-core { position: absolute; inset: 7px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+         background: radial-gradient(circle at 30% 25%, #ffffff, #f5f3ff 55%, #ede9fe);
+         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 -8px 24px rgba(167,139,250,.25), 0 10px 30px rgba(109,40,217,.15); }
+  .orb-core svg { width: 60px; height: 60px; animation: bob 2.6s ease-in-out infinite; }
+  .orb-core b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .orb-core small { font-size: 11.5px; opacity: .75; padding: 0 22px; line-height: 1.3; }
+  .orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(167,139,250,.55);
+         animation: ripple 2.8s ease-out infinite; pointer-events: none; }
+  @keyframes ripple { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.45); opacity: 0; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .hero-stats { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .chip { background: rgba(255,255,255,.65); border: 1px solid rgba(255,255,255,.9); color: #334155; padding: 6px 14px; border-radius: 999px; font-size: 13px;
+          backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+  /* ---- controls ---- */
+  .btn { border: 1px solid var(--line); background: var(--card-solid); padding: 8px 15px; border-radius: 999px; cursor: pointer;
+         font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all .15s; }
+  .btn:hover { background: #f4f4f5; }
+  .btn.primary { background: linear-gradient(135deg, #8b5cf6, #ec4899); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(139,92,246,.25); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.danger { color: var(--red); }
+  .btn.danger:hover { background: var(--red-soft); border-color: #fecdd3; }
+  .btn.sm { padding: 5px 12px; font-size: 13px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  input[type=text], input[type=email], input[type=password], select, textarea {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid rgba(124,58,237,.2); border-color: var(--brand); }
+  label.f { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; padding: 10px;
+             background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.85); border-radius: 20px;
+             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .toolbar input { flex: 1 1 240px; width: auto; }
+  .toolbar select { width: auto; min-width: 140px; flex: 0 1 auto; }
+  .toolbar input, .toolbar select { background: rgba(255,255,255,.95); border-color: rgba(15,23,42,.06); }
+
+  /* ---- cards ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid rgba(255,255,255,.6); border-radius: var(--radius); padding: 18px;
+          display: flex; flex-direction: column; gap: 10px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+          box-shadow: 0 8px 30px rgba(80,60,160,.10); transition: transform .2s, box-shadow .2s; animation: rise .45s ease both; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(80,60,160,.18); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card-top { display: flex; gap: 12px; align-items: flex-start; }
+  .ftype { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center;
+           font-size: 10.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #64748b, #334155); }
+  .ftype.pdf { background: linear-gradient(135deg, #f87171, #dc2626); } .ftype.ppt { background: linear-gradient(135deg, #fb923c, #ea580c); }
+  .ftype.doc { background: linear-gradient(135deg, #60a5fa, #2563eb); } .ftype.xls { background: linear-gradient(135deg, #4ade80, #16a34a); }
+  .ftype.img { background: linear-gradient(135deg, #c084fc, #9333ea); } .ftype.vid { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+  .card h3 { margin: 0; font-size: 15.5px; line-height: 1.35; word-break: break-word; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .desc { font-size: 13.5px; color: #3f3f46; margin: 0; white-space: pre-line;
+          display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: rgba(15,23,42,.06); color: #3f3f46; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; display: inline-flex; gap: 4px; align-items: center; }
+  .badge.public { background: var(--green-soft); color: var(--green); }
+  .badge.private { background: var(--amber-soft); color: var(--amber); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  .empty { text-align: center; padding: 50px 20px; color: #475569; background: rgba(255,255,255,.5);
+           border: 1.5px dashed #c4b5fd; border-radius: var(--radius); backdrop-filter: blur(10px); }
+
+  /* ---- table ---- */
+  .panel { background: var(--card); border: 1px solid rgba(255,255,255,.6); border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+           backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(80,60,160,.10); }
+  .panel h2 { font-size: 16px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .table-wrap { overflow-x: auto; }
+  @media (max-width: 640px) { nav { margin-left: 0; } .orb { width: 180px; height: 180px; }
+    .toolbar select { flex: 1 1 calc(50% - 5px); min-width: 0; } .toolbar input { flex-basis: 100%; } }
+
+  /* ---- visibility toggle ---- */
+  .vis-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vis-choice label { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; cursor: pointer; display: flex; gap: 10px; transition: all .15s; }
+  .vis-choice label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+  .vis-choice b { display: block; font-size: 14px; }
+  .vis-choice span { font-size: 12.5px; color: var(--muted); }
+
+  /* ---- modal ---- */
+  .modal-bg { position: fixed; inset: 0; background: rgba(76,29,149,.18); display: grid; place-items: center; padding: 16px; z-index: 20;
+              backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .2s ease; }
+  .modal { background: rgba(255,255,255,.96); border-radius: 22px; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; padding: 24px;
+           box-shadow: 0 30px 80px rgba(80,60,160,.25); animation: pop .25s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.95) translateY(8px); } }
+  .modal h2 { margin: 0 0 4px; font-size: 19px; }
+  .modal .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drop { display: block; border: 1.5px dashed #c4b5fd; border-radius: 14px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted);
+          background: #faf5ff; transition: all .15s; }
+  .drop.has { border-color: var(--brand); color: var(--text); background: var(--brand-soft); }
+
+  /* ---- файл харагч ---- */
+  .viewer { position: fixed; inset: 0; z-index: 30; background: #3b3652; display: flex; flex-direction: column; }
+  .viewer-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: linear-gradient(90deg, #5b21b6, #0e7490); color: #fff; }
+  .viewer-head .t { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .viewer-head .btn { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.25); }
+  .viewer-head .btn:hover { background: rgba(255,255,255,.22); }
+  .viewer-body { flex: 1; overflow: auto; padding: 20px; -webkit-user-select: none; user-select: none; }
+  .viewer-body.frame { padding: 0; overflow: hidden; }
+  .viewer-body iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  .viewer-body canvas { display: block; margin: 0 auto 16px; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.4); }
+  .viewer-body img, .viewer-body video { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 110px); }
+  .viewer-body audio { display: block; margin: 80px auto; width: min(600px, 100%); }
+  .viewer-body pre { background: #fff; padding: 24px; max-width: 900px; margin: 0 auto; white-space: pre-wrap; font-size: 14px; }
+  .viewer-body .docx-wrapper { background: transparent !important; padding: 0 !important; }
+  .viewer-body .docx-wrapper > section.docx { box-shadow: 0 2px 12px rgba(0,0,0,.4) !important; margin-bottom: 16px !important; }
+  .viewer-msg { color: #cbd5e1; text-align: center; padding: 60px 20px; }
+  @media print { body.viewing { display: none !important; } }
+
+  /* ---- бусад ---- */
+  .center { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .login { background: rgba(255,255,255,.94); border-radius: 22px; padding: 30px; width: 100%; max-width: 420px; box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+  .w100 { width: 100%; justify-content: center; padding: 10px; }
+  .msg { padding: 10px 12px; border-radius: 12px; font-size: 14px; margin-top: 14px; }
+  .msg.err { background: var(--red-soft); color: var(--red); }
+  .msg.ok { background: var(--green-soft); color: var(--green); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(24,18,43,.92); color: #fff;
+           padding: 11px 20px; border-radius: 999px; z-index: 50; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+           backdrop-filter: blur(10px); animation: pop .25s ease; }
+  .toast.err { background: var(--red); }
+  .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+             animation: spin .7s linear infinite; display: inline-block; vertical-align: -3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading { padding: 40px; text-align: center; color: #7c3aed; }
+  .panel .loading { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+<div id="app"><div class="center"><div class="loading"><span class="spinner"></span></div></div></div>
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const CFG = window.APP_CONFIG;
+const BUCKET = "materials";
+const MAX_SIZE = 50 * 1024 * 1024;
+const SUBJECTS = ["Монгол хэл", "Уран зохиол", "Математик", "Физик", "Хими", "Биологи", "Байгалийн ухаан",
+  "Газарзүй", "Түүх", "Нийгмийн ухаан", "Иргэний боловсрол", "Хүн ба орчин", "Хүн ба байгаль", "Англи хэл",
+  "Орос хэл", "Мэдээлэл зүй", "Дүрслэх урлаг", "Дизайн технологи", "Хөгжим", "Биеийн тамир", "Эрүүл мэнд",
+  "Анги удирдсан цаг", "Бусад"];
+const GRADES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "Бусад"];
+const NAME_KEY = "hs_author_name";
+
+const $app = document.getElementById("app");
+const $modal = document.getElementById("modal-root");
+
+// ---------- туслах ----------
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtSize = (b) => !b ? "" : b < 1024 * 1024 ? (b / 1024).toFixed(0) + " KB" : (b / 1024 / 1024).toFixed(1) + " MB";
+const fmtDate = (d) => { const x = new Date(d); return `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, "0")}.${String(x.getDate()).padStart(2, "0")}`; };
+const gradeLabel = (g) => !g ? "" : g === "Бусад" ? "Бусад анги" : `${g}-р анги`;
+const opts = (list, sel, empty) => (empty ? `<option value="">${empty}</option>` : "") +
+  list.map((v) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(v)}</option>`).join("");
+const gradeOpts = (sel, empty) => `<option value="">${empty}</option>` +
+  GRADES.map((g) => `<option value="${g}" ${g === sel ? "selected" : ""}>${esc(gradeLabel(g))}</option>`).join("");
+
+function ftype(name = "") {
+  const ext = name.split(".").pop().toLowerCase();
+  if (ext === "pdf") return ["pdf", "PDF"];
+  if (["ppt", "pptx", "odp", "key"].includes(ext)) return ["ppt", "PPT"];
+  if (["doc", "docx", "odt", "rtf", "txt"].includes(ext)) return ["doc", "DOC"];
+  if (["xls", "xlsx", "ods", "csv"].includes(ext)) return ["xls", "XLS"];
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return ["img", "ЗУРАГ"];
+  if (["mp4", "mov", "webm", "mp3", "wav", "m4a"].includes(ext)) return ["vid", "МЕДИА"];
+  return ["", (ext || "ФАЙЛ").slice(0, 4).toUpperCase()];
+}
+const logoHtml = () => CFG.LOGO
+  ? `<img class="logo-img" src="${esc(CFG.LOGO)}" alt="Лого" onerror="this.outerHTML='<div class=&quot;logo-mark&quot;>📚</div>'">`
+  : `<div class="logo-mark">📚</div>`;
+// Сайт дотор үзэх арга (файлын төрлөөр)
+function viewKind(m) {
+  const ext = (m.file_name || "").split(".").pop().toLowerCase();
+  if (ext === "docx") return "docx";
+  if (ext === "pdf") return "pdf";
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return "img";
+  if (["mp4", "webm", "mov", "m4v"].includes(ext)) return "video";
+  if (["mp3", "wav", "m4a", "ogg"].includes(ext)) return "audio";
+  if (["txt", "csv"].includes(ext)) return "text";
+  if (["doc", "rtf", "odt", "ppt", "pptx", "pps", "ppsx", "odp", "xls", "xlsx", "ods"].includes(ext)) return "office";
+  return null;
+}
+
+let toastTimer;
+function toast(text, isErr = false) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.className = "toast" + (isErr ? " err" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 3500);
+}
+
+function errText(e) {
+  const m = (e && (e.message || e.error_description || e.msg)) || String(e || "");
+  if (/Invalid login credentials/i.test(m)) return "Нэвтрэх нэр эсвэл нууц үг буруу байна.";
+  if (/Password should be at least/i.test(m)) return "Нууц үг дор хаяж 6 тэмдэгт байх ёстой.";
+  if (/same_password|should be different/i.test(m)) return "Шинэ нууц үг хуучнаасаа өөр байх ёстой.";
+  if (/author_name_check/.test(m)) return "Нэрээ бүтнээр нь бичнэ үү.";
+  if (/row-level security|violates|permission|not authorized|Unauthorized/i.test(m)) return "Танд энэ үйлдлийг хийх эрх алга.";
+  if (/rate limit|too many|security purposes/i.test(m)) return "Хэт олон оролдлого хийлээ. Түр хүлээгээд дахин оролдоно уу.";
+  if (/exceeded the maximum allowed size|Payload too large|too large/i.test(m)) return "Файл хэт том байна (дээд хэмжээ 50 MB).";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "Интернэт холболтоо шалгана уу.";
+  return m || "Алдаа гарлаа.";
+}
+
+// Админы нэвтрэх нэр → имэйл ("admin" → admin@mandal4.local)
+const DOMAIN = (CFG.LOGIN_DOMAIN || "mandal4.local").toLowerCase();
+const toEmail = (u) => { u = String(u || "").trim().toLowerCase(); return u.includes("@") ? u : `${u}@${DOMAIN}`; };
+
+// ---------- тохиргоо шалгах ----------
+if (!CFG || !CFG.SUPABASE_URL || CFG.SUPABASE_URL.includes("XXXXXXXX") || !CFG.SUPABASE_KEY || CFG.SUPABASE_KEY.startsWith("ЭНД")) {
+  $app.innerHTML = `<div class="center"><div class="login">
+    <h1>Тохиргоо дутуу байна</h1>
+    <p class="sub">index.html файлын дээд хэсэгт байгаа <b>APP_CONFIG</b> дотор Supabase-ийн
+    <b>Project URL</b> болон <b>Publishable key</b>-ийг оруулна уу.</p></div></div>`;
+  throw new Error("APP_CONFIG not set");
+}
+
+const sb = createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
+
+// ---------- төлөв ----------
+const S = {
+  session: null, isAdmin: false, tab: "all", list: [], loaded: false,
+  filter: { q: "", subject: "", grade: "", vis: "" },
+};
+const authorNames = () => [...new Set(S.list.map((m) => m.author_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "mn"));
+
+// =====================================================================
+//  ХҮРЭЭ
+// =====================================================================
+function renderShell() {
+  const tabs = [["all", "Бүх материал"]];
+  if (S.isAdmin) tabs.push(["admin", "Админ"]);
+  if (!S.isAdmin && S.tab === "admin") S.tab = "all";
+  $app.innerHTML = `
+    <header><div class="bar">
+      <div class="logo">${logoHtml()}<div>Хичээлийн материалын сан<small>${esc(CFG.SCHOOL_NAME || "")}</small></div></div>
+      <nav>${tabs.length > 1 ? tabs.map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? "active" : ""}">${t}</button>`).join("") : ""}</nav>
+      <div class="user">${S.isAdmin
+        ? `<span>Админ</span><button class="btn sm" id="logout">Гарах</button>`
+        : `<button class="btn sm" id="admin-login">Админ нэвтрэх</button>`}</div>
+    </div></header>
+    <main id="view"></main>`;
+  $app.querySelectorAll("nav button").forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; renderShell(); });
+  document.getElementById("admin-login")?.addEventListener("click", openLoginForm);
+  document.getElementById("logout")?.addEventListener("click", async () => { await sb.auth.signOut(); toast("Гарлаа"); });
+  renderView();
+}
+
+async function loadList() {
+  const { data, error } = await sb.from("materials").select("*").order("created_at", { ascending: false });
+  if (error) { toast(errText(error), true); return false; }
+  S.list = data; S.loaded = true; return true;
+}
+
+async function renderView() {
+  const v = document.getElementById("view");
+  if (!v) return;
+  if (S.tab === "admin" && S.isAdmin) return viewAdmin(v);
+  return viewAll(v);
+}
+
+// =====================================================================
+//  БҮХ МАТЕРИАЛ
+// =====================================================================
+function applyFilter(list) {
+  const q = S.filter.q.trim().toLowerCase();
+  return list.filter((m) =>
+    (!S.filter.subject || m.subject === S.filter.subject) &&
+    (!S.filter.grade || m.grade === S.filter.grade) &&
+    (!S.filter.vis || m.visibility === S.filter.vis) &&
+    (!q || [m.title, m.description, m.author_name, m.file_name].some((x) => (x || "").toLowerCase().includes(q))));
+}
+
+function card(m) {
+  const [cls, label] = ftype(m.file_name);
+  const canOpen = m.visibility === "public" || S.isAdmin;
+  const vis = m.visibility === "public"
+    ? `<span class="badge public">🔓 Нээлттэй</span>` : `<span class="badge private">🔒 Түгжээтэй</span>`;
+  // Багш нар зөвхөн сайт дотор үзнэ, татах эрх зөвхөн админд
+  let actions = !canOpen
+    ? `<button class="btn sm" disabled title="Түгжээтэй материалыг зөвхөн админ нээнэ">🔒 Түгжээтэй, нээх боломжгүй</button>`
+    : (viewKind(m) ? `<button class="btn sm" data-act="view" data-id="${m.id}">👁 Үзэх</button>`
+                   : (S.isAdmin ? "" : `<button class="btn sm" disabled>Энэ төрлийн файлыг үзэх боломжгүй</button>`)) +
+      (S.isAdmin ? `<button class="btn sm" data-act="dl" data-id="${m.id}">Татах</button>` : "");
+  if (S.isAdmin) {
+    actions += (m.visibility === "public"
+      ? `<button class="btn sm" data-act="lock" data-id="${m.id}">🔒 Түгжих</button>`
+      : `<button class="btn sm" data-act="unlock" data-id="${m.id}">🔓 Нээх</button>`) +
+      `<button class="btn sm" data-act="edit" data-id="${m.id}">Засах</button>
+       <button class="btn sm danger" data-act="del" data-id="${m.id}">Устгах</button>`;
+  }
+  return `<div class="card">
+    <div class="card-top"><div class="ftype ${cls}">${esc(label)}</div>
+      <div style="min-width:0"><h3>${esc(m.title)}</h3>
+      <div class="meta"><b style="color:#374151">${esc(m.author_name)}</b> · ${fmtDate(m.created_at)}${m.file_size ? " · " + fmtSize(m.file_size) : ""}</div></div></div>
+    ${m.description ? `<p class="desc">${esc(m.description)}</p>` : ""}
+    <div class="tags">${m.subject ? `<span class="tag">${esc(m.subject)}</span>` : ""}${m.grade ? `<span class="tag">${esc(gradeLabel(m.grade))}</span>` : ""}${vis}</div>
+    <div class="actions">${actions}</div>
+  </div>`;
+}
+
+function bindCards(root, list) {
+  root.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => {
+    const m = list.find((x) => x.id === b.dataset.id);
+    if (!m) return;
+    ({ view: () => openViewer(m), dl: () => downloadFile(m),
+       lock: () => setVisibility(m, "private"), unlock: () => setVisibility(m, "public"),
+       edit: () => openForm(m), del: () => deleteMaterial(m) })[b.dataset.act]();
+  });
+}
+
+async function viewAll(v, onlyList = false) {
+  if (!onlyList) {
+    v.innerHTML = `<section class="hero">
+        <h1>Хичээлийн материалын сан</h1>
+        <p>Хичээлийн төлөвлөгөө, үзүүлэн, даалгавраа хуваалцаарай. 🔓 Нээлттэй материалыг хэн ч сайт дотор үзнэ, 🔒 түгжээтэйг зөвхөн админ нээнэ.</p>
+        <button class="orb" id="add-btn" aria-label="Материал оруулах">
+          <span class="orb-glow"></span><span class="orb-ring"></span>
+          <span class="orb-core">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6.5 9.5 5.5-5.5 5.5 5.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <b>Энд оруулах</b>
+          </span>
+        </button>
+        <div class="hero-stats" id="stats"></div>
+      </section>
+      <div class="toolbar">
+        <input type="text" id="f-q" placeholder="Хайх: гарчиг, тайлбар, багшийн нэр…" value="${esc(S.filter.q)}">
+        <select id="f-subject">${opts(SUBJECTS, S.filter.subject, "Бүх хичээл")}</select>
+        <select id="f-grade">${gradeOpts(S.filter.grade, "Бүх анги")}</select>
+        <select id="f-vis"><option value="">Бүх төлөв</option>
+          <option value="public" ${S.filter.vis === "public" ? "selected" : ""}>🔓 Нээлттэй</option>
+          <option value="private" ${S.filter.vis === "private" ? "selected" : ""}>🔒 Түгжээтэй</option></select>
+      </div>
+      <div id="list"><div class="loading"><span class="spinner"></span></div></div>`;
+    const orb = document.getElementById("add-btn");
+    orb.onclick = () => openForm();
+    const re = () => viewAll(v, true);
+    document.getElementById("f-q").oninput = (e) => { S.filter.q = e.target.value; re(); };
+    document.getElementById("f-subject").onchange = (e) => { S.filter.subject = e.target.value; re(); };
+    document.getElementById("f-grade").onchange = (e) => { S.filter.grade = e.target.value; re(); };
+    document.getElementById("f-vis").onchange = (e) => { S.filter.vis = e.target.value; re(); };
+    if (!(await loadList())) return;
+  }
+  const list = applyFilter(S.list);
+  const el = document.getElementById("list");
+  if (!el) return;
+  const st = document.getElementById("stats");
+  if (st) st.innerHTML = `<span class="chip">📚 ${S.list.length} материал</span><span class="chip">👩‍🏫 ${authorNames().length} багш</span>
+    <span class="chip">🔓 ${S.list.filter((m) => m.visibility === "public").length} нээлттэй</span>`;
+  el.innerHTML = list.length ? `<div class="grid">${list.map(card).join("")}</div>`
+    : `<div class="empty">${S.list.length ? "Хайлтад тохирох материал олдсонгүй." : "Одоогоор материал алга. Дээрх дугуй товч дээр дарж эхнийхийг нь оруулаарай!"}</div>`;
+  bindCards(el, list);
+}
+
+// =====================================================================
+//  АДМИН
+// =====================================================================
+async function viewAdmin(v) {
+  v.innerHTML = `<h1>Админ</h1><p class="sub">Багш нарын нэрийг засах, бүх материалыг хянах.</p>
+    <div class="panel"><h2>Багш нарын нэр <span class="meta" id="n-count"></span></h2>
+      <p class="meta" style="margin-top:-6px">Нэрийг засахад тухайн нэрээр оруулсан бүх материал дээр зэрэг солигдоно.
+      Нэг багшийн нэр хоёр янзаар бичигдсэн бол нэгийг нь нөгөөтэй нь адил болгож нэгтгэнэ.</p>
+      <div class="table-wrap"><table><thead><tr><th>Багшийн нэр</th><th>Материал</th><th></th></tr></thead>
+      <tbody id="n-body"><tr><td colspan="3" class="loading"><span class="spinner"></span></td></tr></tbody></table></div>
+    </div>
+    <div class="panel"><h2>Бүх материал <span class="meta" id="a-count"></span></h2>
+      <div class="table-wrap"><table><thead><tr><th>Гарчиг</th><th>Багш</th><th>Хичээл / Анги</th><th>Төлөв</th><th>Огноо</th><th></th></tr></thead>
+      <tbody id="a-body"><tr><td colspan="6" class="loading"><span class="spinner"></span></td></tr></tbody></table></div>
+    </div>`;
+  if (!(await loadList())) return;
+
+  const counts = {};
+  S.list.forEach((m) => counts[m.author_name] = (counts[m.author_name] || 0) + 1);
+  const names = authorNames();
+  document.getElementById("n-count").textContent = `(${names.length})`;
+  document.getElementById("n-body").innerHTML = names.length ? names.map((n, i) => `<tr>
+      <td><b>${esc(n)}</b></td><td>${counts[n]}</td>
+      <td style="text-align:right"><button class="btn sm" data-rename="${i}">Нэр засах</button></td></tr>`).join("")
+    : `<tr><td colspan="3" class="meta">Одоогоор материал алга.</td></tr>`;
+  document.querySelectorAll("[data-rename]").forEach((b) => b.onclick = async () => {
+    const oldName = names[+b.dataset.rename];
+    const newName = (prompt(`«${oldName}» нэрийг юу болгох вэ?`, oldName) || "").trim();
+    if (!newName || newName === oldName) return;
+    if (newName.length < 2) return toast("Нэрээ бүтнээр нь бичнэ үү.", true);
+    const { error } = await sb.from("materials").update({ author_name: newName }).eq("author_name", oldName);
+    if (error) return toast(errText(error), true);
+    toast(`${counts[oldName]} материал дээр нэр солигдлоо`); viewAdmin(v);
+  });
+
+  document.getElementById("a-count").textContent = `(${S.list.length})`;
+  document.getElementById("a-body").innerHTML = S.list.length ? S.list.map((m) => `<tr>
+      <td><b>${esc(m.title)}</b><div class="meta">${esc(m.file_name || "")} ${fmtSize(m.file_size)}</div></td>
+      <td>${esc(m.author_name)}</td>
+      <td>${esc(m.subject || "—")}${m.grade ? `<div class="meta">${esc(gradeLabel(m.grade))}</div>` : ""}</td>
+      <td>${m.visibility === "public" ? `<span class="badge public">🔓 Нээлттэй</span>` : `<span class="badge private">🔒 Түгжээтэй</span>`}</td>
+      <td>${fmtDate(m.created_at)}</td>
+      <td style="text-align:right;white-space:nowrap">${viewKind(m) ? `<button class="btn sm" data-act="view" data-id="${m.id}">Үзэх</button>` : ""}
+        <button class="btn sm" data-act="dl" data-id="${m.id}">Татах</button>
+        <button class="btn sm" data-act="edit" data-id="${m.id}">Засах</button>
+        <button class="btn sm danger" data-act="del" data-id="${m.id}">Устгах</button></td>
+    </tr>`).join("") : `<tr><td colspan="6" class="meta">Материал алга.</td></tr>`;
+  bindCards(document.getElementById("a-body"), S.list);
+}
+
+// =====================================================================
+//  НЭВТРЭХ (зөвхөн админ)
+// =====================================================================
+function openLoginForm() {
+  $modal.innerHTML = `<div class="modal-bg"><form class="modal" id="login-form" style="max-width:400px">
+    <h2>Админ нэвтрэх</h2>
+    <p class="meta">Багш нар нэвтрэх шаардлагагүй.</p>
+    <label class="f" for="username">Нэвтрэх нэр</label>
+    <input type="text" id="username" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin">
+    <label class="f" for="password">Нууц үг</label>
+    <input type="password" id="password" required autocomplete="current-password">
+    <div id="login-msg"></div>
+    <div class="foot"><button type="button" class="btn" id="l-cancel">Болих</button>
+      <button class="btn primary" id="login-btn">Нэвтрэх</button></div>
+  </form></div>`;
+  document.getElementById("username").focus();
+  document.getElementById("l-cancel").onclick = () => $modal.innerHTML = "";
+  document.getElementById("login-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("login-btn");
+    const msg = (t) => document.getElementById("login-msg").innerHTML = `<div class="msg err">${esc(t)}</div>`;
+    btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>`;
+    const { error } = await sb.auth.signInWithPassword({
+      email: toEmail(document.getElementById("username").value),
+      password: document.getElementById("password").value,
+    });
+    if (error) { msg(errText(error)); btn.disabled = false; btn.textContent = "Нэвтрэх"; return; }
+    const { data: ok } = await sb.rpc("is_admin");
+    if (!ok) { await sb.auth.signOut(); msg("Энэ хэрэглэгч админ биш байна."); btn.disabled = false; btn.textContent = "Нэвтрэх"; return; }
+    $modal.innerHTML = ""; toast("Админаар нэвтэрлээ");
+  };
+}
+
+// =====================================================================
+//  ҮЙЛДЛҮҮД
+// =====================================================================
+// Татах: зөвхөн админ (түгжээтэй файлыг сервер ч мөн хамгаална)
+async function downloadFile(m) {
+  if (!S.isAdmin) return;
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(m.file_path, 300, { download: m.file_name || true });
+  if (error) return toast(errText(error), true);
+  location.href = data.signedUrl;
+}
+
+// ---------- Сайт доторх файл харагч ----------
+const LIB = {
+  jszip: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+  docx: "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js",
+  pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs",
+  pdfWorker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs",
+};
+const loadScript = (src) => new Promise((res, rej) => {
+  if (document.querySelector(`script[src="${src}"]`)) return res();
+  const el = document.createElement("script");
+  el.src = src; el.onload = res; el.onerror = () => rej(new Error("Харагчийг ачаалж чадсангүй. Интернэтээ шалгана уу."));
+  document.head.appendChild(el);
+});
+
+let viewerToken = 0, viewerCleanup = null;
+function closeViewer() {
+  viewerToken++;
+  try { viewerCleanup?.(); } catch {}
+  viewerCleanup = null;
+  document.getElementById("viewer")?.remove();
+  document.body.classList.remove("viewing");
+  document.removeEventListener("keydown", escClose);
+}
+function escClose(e) { if (e.key === "Escape") closeViewer(); }
+
+async function openViewer(m) {
+  closeViewer();
+  const token = ++viewerToken;
+  const kind = viewKind(m);
+  const wrap = document.createElement("div");
+  wrap.className = "viewer"; wrap.id = "viewer";
+  wrap.innerHTML = `<div class="viewer-head">
+      <div class="t">${esc(m.title)} <span style="font-weight:400;color:#94a3b8">· ${esc(m.author_name)}</span></div>
+      ${S.isAdmin ? `<button class="btn sm" id="v-dl">Татах</button>` : ""}
+      <button class="btn sm" id="v-close">✕ Хаах</button></div>
+    <div class="viewer-body${kind === "office" ? " frame" : ""}" id="v-body"><div class="viewer-msg"><span class="spinner"></span> Ачаалж байна…</div></div>`;
+  wrap.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.body.appendChild(wrap);
+  document.body.classList.add("viewing");
+  document.addEventListener("keydown", escClose);
+  document.getElementById("v-close").onclick = closeViewer;
+  document.getElementById("v-dl")?.addEventListener("click", () => downloadFile(m));
+  const body = document.getElementById("v-body");
+  const alive = () => token === viewerToken;
+  const fail = (t) => { if (alive()) body.innerHTML = `<div class="viewer-msg">${esc(t)}</div>`; };
+
+  try {
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(m.file_path, 600);
+    if (error) return fail(m.visibility === "private" ? "Түгжээтэй материалыг зөвхөн админ нээнэ." : errText(error));
+    const url = data.signedUrl;
+    if (!alive()) return;
+
+    if (kind === "office") {
+      body.innerHTML = `<iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}" title="${esc(m.title)}"></iframe>`;
+    } else if (kind === "img") {
+      body.innerHTML = `<img src="${esc(url)}" alt="${esc(m.title)}" draggable="false">`;
+    } else if (kind === "video") {
+      body.innerHTML = `<video src="${esc(url)}" controls controlslist="nodownload noplaybackrate" disablepictureinpicture></video>`;
+    } else if (kind === "audio") {
+      body.innerHTML = `<audio src="${esc(url)}" controls controlslist="nodownload"></audio>`;
+    } else if (kind === "text") {
+      const txt = await (await fetch(url)).text();
+      if (alive()) { body.innerHTML = "<pre></pre>"; body.firstChild.textContent = txt; }
+    } else if (kind === "docx") {
+      await loadScript(LIB.jszip); await loadScript(LIB.docx);
+      const blob = await (await fetch(url)).blob();
+      if (!alive()) return;
+      body.innerHTML = "";
+      await window.docx.renderAsync(blob, body, null, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true });
+    } else if (kind === "pdf") {
+      const pdfjs = await import(LIB.pdf);
+      pdfjs.GlobalWorkerOptions.workerSrc = LIB.pdfWorker;
+      const doc = await pdfjs.getDocument({ url }).promise;
+      viewerCleanup = () => doc.destroy();
+      if (!alive()) return doc.destroy();
+      body.innerHTML = "";
+      const width = Math.min(body.clientWidth - 40, 1000);
+      for (let n = 1; n <= doc.numPages && alive(); n++) {
+        const page = await doc.getPage(n);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: (width / base.width) * (window.devicePixelRatio || 1) });
+        const c = document.createElement("canvas");
+        c.width = vp.width; c.height = vp.height; c.style.width = width + "px";
+        body.appendChild(c);
+        await page.render({ canvas: c, canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      }
+    } else {
+      fail("Энэ төрлийн файлыг сайт дотор үзэх боломжгүй.");
+    }
+  } catch (err) {
+    console.error(err);
+    fail("Файлыг харуулж чадсангүй. " + errText(err));
+  }
+}
+
+async function setVisibility(m, visibility) {
+  const { error } = await sb.from("materials").update({ visibility }).eq("id", m.id);
+  if (error) return toast(errText(error), true);
+  toast(visibility === "public" ? "🔓 Нээгдлээ" : "🔒 Түгжигдлээ");
+  renderView();
+}
+
+async function deleteMaterial(m) {
+  if (!confirm(`«${m.title}» материалыг устгах уу? Энэ үйлдлийг буцаах боломжгүй.`)) return;
+  const { data, error } = await sb.from("materials").delete().eq("id", m.id).select("id");
+  if (error) return toast(errText(error), true);
+  if (!data?.length) return toast("Устгах эрх алга.", true);
+  await sb.storage.from(BUCKET).remove([m.file_path]);
+  toast("Устгагдлаа");
+  renderView();
+}
+
+function openForm(m = null, initialFile = null) {
+  const isEdit = !!m;
+  const vis = m?.visibility || "public";
+  const author = m ? m.author_name : (localStorage.getItem(NAME_KEY) || "");
+  $modal.innerHTML = `<div class="modal-bg"><form class="modal" id="mform">
+    <h2>${isEdit ? "Материал засах" : "Шинэ материал нэмэх"}</h2>
+    <p class="meta">${isEdit ? "Админ бүх талбарыг засах боломжтой." : "Хичээлийн төлөвлөгөө, үзүүлэн (PPT, PDF), даалгавар, зураг гэх мэт, 50 MB хүртэл."}</p>
+    <label class="f" for="m-author">Багшийн нэр</label>
+    <input type="text" id="m-author" required minlength="2" maxlength="100" list="author-list" value="${esc(author)}" placeholder="Жишээ нь: Б. Болд">
+    <datalist id="author-list">${authorNames().map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    ${isEdit ? "" : `<label class="f">Файл</label>
+      <label class="drop" id="drop"><input type="file" id="m-file" hidden>
+        <span id="drop-text">📎 Файл сонгох</span></label>`}
+    <label class="f" for="m-title">Гарчиг</label>
+    <input type="text" id="m-title" required maxlength="200" value="${esc(m?.title || "")}" placeholder="Жишээ нь: Бутархайн нэмэх үйлдэл (үзүүлэн)">
+    <div class="two">
+      <div><label class="f" for="m-subject">Хичээл</label><select id="m-subject">${opts(SUBJECTS, m?.subject, "Сонгох…")}</select></div>
+      <div><label class="f" for="m-grade">Анги</label><select id="m-grade">${gradeOpts(m?.grade, "Сонгох…")}</select></div>
+    </div>
+    <label class="f" for="m-desc">Тайлбар <span class="meta">(заавал биш)</span></label>
+    <textarea id="m-desc" rows="3" maxlength="3000" placeholder="Хичээлийн зорилго, хэрэглэх заавар…">${esc(m?.description || "")}</textarea>
+    <label class="f">Бусад хүмүүс нээж болох уу?</label>
+    <div class="vis-choice">
+      <label><input type="radio" name="vis" value="public" ${vis === "public" ? "checked" : ""}><div><b>🔓 Нээлттэй</b><span>Хэн ч сайт дотор үзнэ (татахгүй)</span></div></label>
+      <label><input type="radio" name="vis" value="private" ${vis === "private" ? "checked" : ""}><div><b>🔒 Түгжээтэй</b><span>Жагсаалтад харагдана, зөвхөн админ нээнэ</span></div></label>
+    </div>
+    ${isEdit ? "" : `<p class="meta" style="margin-top:12px">Оруулсны дараа засах эсвэл устгах бол админд хандана уу.</p>`}
+    <div id="m-msg"></div>
+    <div class="foot"><button type="button" class="btn" id="m-cancel">Болих</button>
+      <button class="btn primary" id="m-save">${isEdit ? "Хадгалах" : "Оруулах"}</button></div>
+  </form></div>`;
+
+  const close = () => $modal.innerHTML = "";
+  document.getElementById("m-cancel").onclick = close;
+  $modal.querySelector(".modal-bg").addEventListener("mousedown", (e) => { if (e.target.classList.contains("modal-bg")) close(); });
+
+  let file = null;
+  if (!isEdit) {
+    const input = document.getElementById("m-file"), drop = document.getElementById("drop");
+    const setFile = (f) => {
+      if (!f) return;
+      if (f.size > MAX_SIZE) { toast("Файл хэт том байна (дээд хэмжээ 50 MB).", true); return; }
+      file = f; drop.classList.add("has");
+      document.getElementById("drop-text").textContent = `${f.name} · ${fmtSize(f.size)}`;
+      const t = document.getElementById("m-title");
+      if (!t.value) t.value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+    };
+    input.onchange = () => setFile(input.files[0]);
+    drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("has"); };
+    drop.ondragleave = () => { if (!file) drop.classList.remove("has"); };
+    drop.ondrop = (e) => { e.preventDefault(); setFile(e.dataTransfer.files[0]); };
+    if (initialFile) setFile(initialFile);
+  }
+
+  document.getElementById("mform").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("m-save");
+    const fields = {
+      author_name: document.getElementById("m-author").value.trim().replace(/\s+/g, " "),
+      title: document.getElementById("m-title").value.trim(),
+      subject: document.getElementById("m-subject").value || null,
+      grade: document.getElementById("m-grade").value || null,
+      description: document.getElementById("m-desc").value.trim() || null,
+      visibility: $modal.querySelector("input[name=vis]:checked").value,
+    };
+    const showErr = (t) => document.getElementById("m-msg").innerHTML = `<div class="msg err">${esc(t)}</div>`;
+    if (fields.author_name.length < 2) return showErr("Багшийн нэрээ бичнэ үү.");
+    if (!isEdit && !file) return showErr("Файл сонгоно уу.");
+    btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> ${isEdit ? "Хадгалж" : "Оруулж"} байна…`;
+
+    try {
+      if (isEdit) {
+        const { data, error } = await sb.from("materials").update(fields).eq("id", m.id).select("id");
+        if (error) throw error;
+        if (!data?.length) throw new Error("permission");
+        toast("Хадгалагдлаа");
+      } else {
+        const ext = (file.name.includes(".") ? file.name.split(".").pop() : "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+        const path = `uploads/${crypto.randomUUID()}.${ext}`;
+        const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+        if (up.error) throw up.error;
+        const { error } = await sb.from("materials").insert({
+          ...fields, file_path: path, file_name: file.name, file_size: file.size, mime_type: file.type || null,
+        });
+        if (error) throw error;
+        localStorage.setItem(NAME_KEY, fields.author_name);
+        toast(fields.visibility === "public" ? "Оруулж, нээлттэй хадгаллаа 🔓" : "Оруулж, түгжээтэй хадгаллаа 🔒");
+      }
+      close(); renderView();
+    } catch (err) {
+      showErr(errText(err));
+      btn.disabled = false; btn.textContent = isEdit ? "Хадгалах" : "Оруулах";
+    }
+  };
+}
+
+// =====================================================================
+//  ЭХЛЭЛ
+// =====================================================================
+let lastKey = null;
+async function onSession(session) {
+  S.session = session;
+  let isAdmin = false;
+  if (session) {
+    const { data } = await sb.rpc("is_admin");
+    isAdmin = !!data;
+  }
+  const key = (session?.user.id || "") + isAdmin;
+  if (key === lastKey) return;          // токен шинэчлэгдсэн л бол дахин зурахгүй
+  lastKey = key; S.isAdmin = isAdmin;
+  renderShell();
+}
+
+sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => onSession(session), 0); });
+</script>
+</body>
+</html>
