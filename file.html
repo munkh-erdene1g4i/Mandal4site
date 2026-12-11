@@ -302,7 +302,8 @@ function errText(e) {
   if (/Password should be at least/i.test(m)) return "Нууц үг дор хаяж 6 тэмдэгт байх ёстой.";
   if (/same_password|should be different/i.test(m)) return "Шинэ нууц үг хуучнаасаа өөр байх ёстой.";
   if (/author_name_check/.test(m)) return "Нэрээ бүтнээр нь бичнэ үү.";
-  if (/row-level security|violates|permission|not authorized|Unauthorized/i.test(m)) return "Танд энэ үйлдлийг хийх эрх алга.";
+  if (/row-level security|violates|permission|not authorized|Unauthorized/i.test(m)) return "Танд энэ үйлдлийг хийх эрх алга. (" + m + ")";
+  if (/does not exist|schema cache|Could not find/i.test(m)) return "Өгөгдлийн сан бүрэн тохируулагдаагүй байна: schema.sql-ийг дахин Run хийнэ үү. (" + m + ")";
   if (/rate limit|too many|security purposes/i.test(m)) return "Хэт олон оролдлого хийлээ. Түр хүлээгээд дахин оролдоно уу.";
   if (/exceeded the maximum allowed size|Payload too large|too large/i.test(m)) return "Файл хэт том байна (дээд хэмжээ 50 MB).";
   if (/Failed to fetch|NetworkError/i.test(m)) return "Интернэт холболтоо шалгана уу.";
@@ -747,11 +748,11 @@ function openForm(m = null, initialFile = null) {
         const ext = (file.name.includes(".") ? file.name.split(".").pop() : "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
         const path = `uploads/${crypto.randomUUID()}.${ext}`;
         const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
-        if (up.error) throw up.error;
+        if (up.error) throw new Error("Файл хуулах үед: " + errText(up.error));
         const { error } = await sb.from("materials").insert({
           ...fields, file_path: path, file_name: file.name, file_size: file.size, mime_type: file.type || null,
         });
-        if (error) throw error;
+        if (error) throw new Error("Мэдээлэл хадгалах үед: " + errText(error));
         localStorage.setItem(NAME_KEY, fields.author_name);
         toast(fields.visibility === "public" ? "Оруулж, нээлттэй хадгаллаа 🔓" : "Оруулж, түгжээтэй хадгаллаа 🔒");
       }
