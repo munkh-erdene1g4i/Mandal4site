@@ -224,6 +224,36 @@
   .loading { padding: 40px; text-align: center; color: #7c3aed; }
   .panel .loading { color: var(--muted); }
 
+  /* ---- илгээх / амжилтын хөдөлгөөн ---- */
+  .modal.sending > :not(.send-stage) { display: none !important; }
+  .send-stage { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 8px 8px; animation: pop .3s ease; }
+  .send-orb { position: relative; width: 150px; height: 150px; margin: 8px 0 22px; }
+  .send-core { position: absolute; inset: 7px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+               background: radial-gradient(circle at 30% 25%, #fff, #f5f3ff 55%, #ede9fe); }
+  .send-doc { width: 54px; height: 54px; color: #7c3aed; animation: fly 1.3s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes fly { 0% { transform: translateY(46px) scale(.7); opacity: 0; } 25% { transform: translateY(0) scale(1); opacity: 1; }
+                   65% { transform: translateY(-6px) scale(1); opacity: 1; } 100% { transform: translateY(-80px) scale(.8) rotate(-10deg); opacity: 0; } }
+  .send-title { font-size: 20px; margin: 0 0 4px; }
+  .dots i { font-style: normal; animation: blink 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+  .ok-orb { width: 150px; height: 150px; margin: 8px 0 18px; border-radius: 50%; display: grid; place-items: center;
+            background: radial-gradient(circle at 30% 25%, #6ee7b7, #10b981 60%, #059669);
+            animation: okpop .65s cubic-bezier(.2,1.6,.4,1) both, okpulse 1.6s .6s ease-out 3; }
+  .ok-orb svg { width: 86px; height: 86px; }
+  .ok-circle { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 2; stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw .6s .25s ease forwards; }
+  .ok-check { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .45s .55s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes okpop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
+  @keyframes okpulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.45); } 100% { box-shadow: 0 0 0 34px rgba(16,185,129,0); } }
+  .ok-title { font-size: 25px; margin: 0 0 8px; font-weight: 800; letter-spacing: -.02em;
+              background: linear-gradient(90deg, #059669, #7c3aed, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent;
+              animation: rise .5s .45s both; }
+  .ok-text { font-size: 16px; color: #334155; margin: 0 0 8px; line-height: 1.6; animation: rise .5s .65s both; }
+  .send-stage .meta { animation: rise .5s .8s both; }
+  .send-stage .btn { margin-top: 18px; padding: 10px 30px; animation: rise .5s .95s both; }
+  .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   }
@@ -248,6 +278,9 @@ const SUBJECTS = ["Монгол хэл", "Уран зохиол", "Матема�
   "Анги удирдсан цаг", "Бусад"];
 const GRADES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "Бусад"];
 const NAME_KEY = "hs_author_name";
+// Давтагдашгүй нэр (хуучин хөтөч болон http хуудсанд ч ажиллана)
+const uid = () => (crypto.randomUUID ? crypto.randomUUID()
+  : Date.now().toString(36) + "-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""));
 
 const $app = document.getElementById("app");
 const $modal = document.getElementById("modal-root");
@@ -700,7 +733,8 @@ function openForm(m = null, initialFile = null) {
       <button class="btn primary" id="m-save">${isEdit ? "Хадгалах" : "Оруулах"}</button></div>
   </form></div>`;
 
-  const close = () => $modal.innerHTML = "";
+  let busy = false;
+  const close = () => { if (!busy) $modal.innerHTML = ""; };
   document.getElementById("m-cancel").onclick = close;
   $modal.querySelector(".modal-bg").addEventListener("mousedown", (e) => { if (e.target.classList.contains("modal-bg")) close(); });
 
@@ -744,24 +778,90 @@ function openForm(m = null, initialFile = null) {
         if (error) throw error;
         if (!data?.length) throw new Error("permission");
         toast("Хадгалагдлаа");
+        close(); renderView();
       } else {
-        const ext = (file.name.includes(".") ? file.name.split(".").pop() : "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
-        const path = `uploads/${crypto.randomUUID()}.${ext}`;
-        const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
-        if (up.error) throw new Error("Файл хуулах үед: " + errText(up.error));
-        const { error } = await sb.from("materials").insert({
-          ...fields, file_path: path, file_name: file.name, file_size: file.size, mime_type: file.type || null,
-        });
-        if (error) throw new Error("Мэдээлэл хадгалах үед: " + errText(error));
+        busy = true;
+        const stage = sendStage($modal.querySelector(".modal"), file.name);
+        const started = Date.now();
+        try {
+          const ext = (file.name.includes(".") ? file.name.split(".").pop() : "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+          const path = `uploads/${uid()}.${ext}`;
+          const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+          if (up.error) throw new Error("Файл хуулах үед: " + errText(up.error));
+          const { error } = await sb.from("materials").insert({
+            ...fields, file_path: path, file_name: file.name, file_size: file.size, mime_type: file.type || null,
+          });
+          if (error) throw new Error("Мэдээлэл хадгалах үед: " + errText(error));
+        } catch (err) { busy = false; stage.remove(); throw err; }
+        // Хөдөлгөөн харагдах хэмжээнд хүлээнэ
+        await new Promise((r) => setTimeout(r, Math.max(0, 1700 - (Date.now() - started))));
         localStorage.setItem(NAME_KEY, fields.author_name);
-        toast(fields.visibility === "public" ? "Оруулж, нээлттэй хадгаллаа 🔓" : "Оруулж, түгжээтэй хадгаллаа 🔒");
+        busy = false;
+        stage.success(fields.author_name, fields.visibility, close);
+        renderView();
       }
-      close(); renderView();
     } catch (err) {
       showErr(errText(err));
       btn.disabled = false; btn.textContent = isEdit ? "Хадгалах" : "Оруулах";
     }
   };
+}
+
+// ---------- Илгээх ба амжилтын хөдөлгөөн ----------
+function sendStage(modalEl, fileName) {
+  modalEl.classList.add("sending");
+  const st = document.createElement("div");
+  st.className = "send-stage";
+  st.innerHTML = `<div class="send-orb"><span class="orb-glow"></span><span class="orb-ring"></span>
+      <span class="send-core"><svg class="send-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg></span></div>
+    <h2 class="send-title">Илгээж байна<span class="dots"><i>.</i><i>.</i><i>.</i></span></h2>
+    <p class="meta">${esc(fileName)}</p>`;
+  modalEl.appendChild(st);
+  return {
+    remove() { st.remove(); modalEl.classList.remove("sending"); },
+    success(name, vis, close) {
+      st.innerHTML = `<div class="ok-orb"><svg viewBox="0 0 52 52"><circle class="ok-circle" cx="26" cy="26" r="24"/><path class="ok-check" d="M15 27.5l7.5 7.5L38 19"/></svg></div>
+        <h2 class="ok-title">Амжилттай илгээгдлээ! 🎉</h2>
+        <p class="ok-text">Баярлалаа, <b>${esc(name)}</b> багш!<br>Таны хичээл, ажилд амжилт хүсье 🌟</p>
+        <p class="meta">${vis === "public" ? "🔓 Нээлттэй: бусад нь сайт дотор үзэх боломжтой" : "🔒 Түгжээтэй: зөвхөн админ нээнэ"}</p>
+        <button type="button" class="btn primary" id="ok-close">Болсон</button>`;
+      document.getElementById("ok-close").onclick = close;
+      confetti();
+      setTimeout(() => { if (document.body.contains(st)) close(); }, 7000);
+    },
+  };
+}
+
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.className = "confetti"; document.body.appendChild(c);
+  const ctx = c.getContext("2d"), dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+  const colors = ["#a78bfa", "#f472b6", "#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#818cf8", "#facc15"];
+  const P = [];
+  const add = (x, y, vx, vy) => P.push({ x, y, vx, vy, r: Math.random() * 6, vr: (Math.random() - .5) * .35,
+    w: 6 + Math.random() * 6, h: 9 + Math.random() * 9, col: colors[P.length % colors.length], circle: Math.random() < .3 });
+  for (let i = 0; i < 80; i++) add(0, H * .8, 4 + Math.random() * 10, -(10 + Math.random() * 12));       // зүүн буланаас
+  for (let i = 0; i < 80; i++) add(W, H * .8, -(4 + Math.random() * 10), -(10 + Math.random() * 12));   // баруун буланаас
+  for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 9;    // төвөөс
+    add(W / 2, H * .35, Math.cos(a) * sp, Math.sin(a) * sp - 5); }
+  const DUR = 4500, t0 = performance.now();
+  const frame = (now) => {
+    const t = now - t0;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.vy += .3; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.globalAlpha = Math.max(0, 1 - t / DUR); ctx.fillStyle = p.col;
+      if (p.circle) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); }
+      else { ctx.scale(1, Math.cos(p.r * 2)); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      ctx.restore();
+    }
+    if (t < DUR) requestAnimationFrame(frame); else c.remove();
+  };
+  requestAnimationFrame(frame);
 }
 
 // =====================================================================
