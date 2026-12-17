@@ -5342,6 +5342,22 @@ service cloud.firestore {
       </div>
 
       <!-- Weekend Notice Banner -->
+      <div id="att-pending-banner" class="hidden mx-4 sm:mx-6 mt-3 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 flex flex-wrap items-center gap-3 shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-black">!</span>
+        <div class="min-w-0 flex-1">
+          <p class="font-heading font-extrabold text-sm">Илгээгдээгүй ирц байна</p>
+          <p id="att-pending-text" class="text-xs font-semibold text-rose-800/85"></p>
+        </div>
+        <button type="button" onclick="flushAttendancePending(true)" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer active:scale-95">Дахин илгээх</button>
+      </div>
+      <div id="att-empty-banner" class="hidden mx-4 sm:mx-6 mt-3 px-4 py-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 flex items-center gap-3 shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg></span>
+        <div class="min-w-0 flex-1">
+          <p id="att-empty-title" class="font-heading font-extrabold text-sm">Өнөөдрийн ирц хараахан бүртгэгдээгүй байна</p>
+          <p class="text-xs font-semibold text-sky-800/80">Багш ирцээ оруулж хадгалмагц энд гарч ирнэ.</p>
+        </div>
+        <button type="button" onclick="shiftAttendanceWorkday(-1)" class="shrink-0 px-3 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 text-xs font-extrabold cursor-pointer active:scale-95">‹ Өмнөх өдөр</button>
+      </div>
       <div id="att-weekend-banner" class="hidden mx-4 sm:mx-6 mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3">
           <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span>
@@ -10188,6 +10204,72 @@ service cloud.firestore {
       } catch (e) {}
     }
 
+    /* ---------- Илгээгдээгүй ирц: утсанд хадгалаад, холболт сэргэмэгц автоматаар дахин илгээх ---------- */
+    const ATT_PENDING_KEY = 'mandal4_attendance_pending_v1';
+    function attPendingGet() { try { return JSON.parse(localStorage.getItem(ATT_PENDING_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function attPendingSet(obj) { try { if (Object.keys(obj).length) localStorage.setItem(ATT_PENDING_KEY, JSON.stringify(obj)); else localStorage.removeItem(ATT_PENDING_KEY); } catch (e) {} }
+    function attPendingAdd(date, classes, teachers) {
+      const all = attPendingGet();
+      all[date] = { classes, teachers, at: Date.now() };
+      attPendingSet(all);
+    }
+    function attHasRecorded(classes) { return Boolean(classes && Object.values(classes).some((r) => r && r.recorded)); }
+    function attErrText(err) {
+      const code = String((err && err.code) || '');
+      if (code.includes('permission-denied')) return 'Firebase-ийн эрх (Rules) бичихийг зөвшөөрөхгүй байна';
+      if (code.includes('resource-exhausted')) return 'Firebase-ийн өдрийн хязгаар хэтэрсэн';
+      if (code.includes('unavailable') || code.includes('deadline') || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'Интернэт холболт тасарсан';
+      return 'Сервертэй холбогдож чадсангүй' + (code ? ` (${code})` : '');
+    }
+    // сервер дээрх хувилбартай нийлүүлэх: илгээгдээгүй ирцэд бүртгэгдсэн анги давамгайлна, бусад нь серверээс
+    function attMergeForUpload(date, pend) {
+      const server = attendanceByDate[date] && attServerDates.has(date) ? attendanceByDate[date] : {};
+      const classes = {};
+      ATT_ALL_CLASSES.forEach((c) => {
+        const p = pend.classes && pend.classes[c.id], sv = server[c.id];
+        classes[c.id] = (p && p.recorded) ? p : (sv || p || { total: 0, sick: 0, excused: 0, absent: 0, remote: 0, recorded: false, names: { sick: [], excused: [], absent: [], remote: [] } });
+      });
+      const st = (attServerDates.has(date) && attendanceTeachersByDate[date]) || {};
+      const pt = pend.teachers || {};
+      return { classes, teachers: { morning: String(pt.morning || st.morning || ''), afternoon: String(pt.afternoon || st.afternoon || '') } };
+    }
+    let attFlushing = false;
+    async function flushAttendancePending(manual) {
+      const all = attPendingGet();
+      const dates = Object.keys(all);
+      renderAttPendingBanner();
+      if (!dates.length || attFlushing) return;
+      if (!attServerLoaded && !manual) return; // серверийн мэдээлэл ирсний дараа нийлүүлж илгээнэ
+      attFlushing = true;
+      let ok = 0, lastErr = null;
+      for (const date of dates) {
+        try {
+          const m = attMergeForUpload(date, all[date]);
+          await setDoc(doc(db, 'attendance', date), { date, classes: m.classes, teachers: m.teachers, updatedAt: serverTimestamp() });
+          const tot = {};
+          Object.entries(m.classes).forEach(([cid, r]) => { if (r && r.recorded && Number(r.total) > 0) tot[cid] = Number(r.total); });
+          try { await setDoc(doc(db, 'settings', 'attendance_totals'), { totals: tot, updatedAt: serverTimestamp() }, { merge: true }); } catch (e) {}
+          const cur = attPendingGet(); delete cur[date]; attPendingSet(cur);
+          ok++;
+        } catch (e) { lastErr = e; }
+      }
+      attFlushing = false;
+      renderAttPendingBanner();
+      if (ok) showToast(`Өмнө илгээгдээгүй байсан ирц (${ok} өдөр) амжилттай илгээгдлээ ✅`, 'success');
+      else if (manual && lastErr) showToast(`Илгээж чадсангүй: ${attErrText(lastErr)}. Дараа дахин оролдоно уу.`, 'error');
+    }
+    function renderAttPendingBanner() {
+      const b = document.getElementById('att-pending-banner'); if (!b) return;
+      const dates = Object.keys(attPendingGet()).sort();
+      b.classList.toggle('hidden', !dates.length);
+      const t = document.getElementById('att-pending-text');
+      if (t && dates.length) t.textContent = `${dates.join(', ')} өдрийн ирц энэ утсанд хадгалагдсан ч сайт руу илгээгдээгүй байна.`;
+    }
+    let attServerLoaded = false;
+    const attServerDates = new Set();
+    window.addEventListener('online', () => flushAttendancePending());
+    setInterval(() => { if (Object.keys(attPendingGet()).length) flushAttendancePending(); }, 45000);
+
     let attListenersStarted = false;
     function initAttendanceFirestoreListeners() {
       if (attListenersStarted) return;
@@ -10204,7 +10286,18 @@ service cloud.firestore {
         });
 
         onSnapshot(collection(db, 'attendance'), (snapshot) => {
+          if (!attServerLoaded) {
+            // хуучин хувилбараар "дотоод санд" л үлдсэн өнөөдрийн ирцийг аварна
+            const today = getIsoDateFromDateObj(new Date());
+            const onServer = snapshot.docs.some((d) => d.id === today);
+            try { if (onServer) localStorage.setItem('mandal4_att_today_ok', today); } catch (e) {}
+            const pend = attPendingGet();
+            if (!onServer && !pend[today] && attHasRecorded(attendanceByDate[today])) {
+              attPendingAdd(today, attendanceByDate[today], attendanceTeachersByDate[today] || {});
+            }
+          }
           snapshot.forEach((docSnap) => {
+            attServerDates.add(docSnap.id);
             const d = docSnap.data();
             if (d && d.classes) {
               attendanceByDate[docSnap.id] = d.classes;
@@ -10217,6 +10310,9 @@ service cloud.firestore {
             }
           });
           saveAttendanceLocalCache();
+          const firstLoad = !attServerLoaded;
+          attServerLoaded = true;
+          if (firstLoad && Object.keys(attPendingGet()).length) flushAttendancePending();
           if (!document.getElementById('attendance-modal').classList.contains('hidden')) {
             if (!attIsEditMode) renderAttendanceContent();
           }
@@ -10423,6 +10519,7 @@ service cloud.firestore {
     }
 
     function renderAttendanceContent() {
+      renderAttPendingBanner();
       const weekdayEl = document.getElementById('att-date-weekday-label');
       const weekendBanner = document.getElementById('att-weekend-banner');
       const summaryStrip = document.getElementById('att-summary-strip');
@@ -10494,6 +10591,15 @@ service cloud.firestore {
         sumRemote += r.remote;
       });
       const pct = sumTotal > 0 ? Math.round((sumPresent / sumTotal) * 1000) / 10 : 0;
+      const emptyBanner = document.getElementById('att-empty-banner');
+      if (emptyBanner) {
+        const noData = !attIsEditMode && !weekend && sumTotal === 0 && !attPendingGet()[attCurrentDate];
+        emptyBanner.classList.toggle('hidden', !noData);
+        const et = document.getElementById('att-empty-title');
+        if (et && noData) et.textContent = attCurrentDate === getIsoDateFromDateObj(new Date())
+          ? 'Өнөөдрийн ирц хараахан бүртгэгдээгүй байна'
+          : `${attCurrentDate} өдрийн ирц бүртгэгдээгүй байна`;
+      }
       document.getElementById('att-sum-total').textContent = sumTotal;
       document.getElementById('att-sum-present').textContent = sumPresent;
       document.getElementById('att-sum-percent').textContent = `(${pct}%)`;
@@ -11210,10 +11316,13 @@ service cloud.firestore {
           teachers: cleanTeachers,
           updatedAt: serverTimestamp(),
         });
-        await setDoc(doc(db, 'settings', 'attendance_totals'), {
-          totals: attendanceClassTotals,
-          updatedAt: serverTimestamp(),
-        }, { merge: true });
+        { const cur = attPendingGet(); if (cur[attCurrentDate]) { delete cur[attCurrentDate]; attPendingSet(cur); } }
+        try {
+          await setDoc(doc(db, 'settings', 'attendance_totals'), {
+            totals: attendanceClassTotals,
+            updatedAt: serverTimestamp(),
+          }, { merge: true });
+        } catch (e) { console.warn('attendance_totals:', e); }
         {
           const shiftCls = ATT_ALL_CLASSES.filter((c) => attEditShift === 'all' || (attEditShift === 'morning') === isMorningShiftClass(c));
           let n = 0, tot = 0, pres = 0;
@@ -11222,10 +11331,13 @@ service cloud.firestore {
           showAttendanceThanks({ shift: attEditShift === 'all' ? 'Бүх анги' : ATT_SHIFT_META[attEditShift].title, date: attCurrentDate, classes: n, present: pres, pct: tot ? Math.round(pres / tot * 1000) / 10 : null, teacher: tch });
         }
       } catch (err) {
-        showToast(`${attCurrentDate} өдрийн ирц дотоод санд хадгалагдлаа.`, 'info');
+        console.error('Ирц хадгалах алдаа:', err);
+        attPendingAdd(attCurrentDate, cleanClasses, cleanTeachers);
+        showToast(`⚠️ Ирц сайт руу илгээгдсэнгүй: ${attErrText(err)}. Энэ утсанд хадгалсан, холболт сэргэмэгц автоматаар илгээнэ.`, 'error');
       }
       if (saveBtn) saveBtn.disabled = false;
       exitAttendanceEditMode();
+      renderAttPendingBanner();
     }
 
 
@@ -12280,6 +12392,7 @@ ${bodyHtml}
     });
 
     Object.assign(window, {
+      flushAttendancePending,
       openAttendanceModal, closeAttendanceModal, openAttendanceImageModal, closeAttendanceImageModal, downloadAttendanceImage, setAttendanceEditShift, jumpToEditGrade, stepDraftField, toggleTotalEditor, setAttendanceToToday, shiftAttendanceWorkday, handleAttendanceDateChange, renderAttendanceContent, openAttendanceCodePrompt, closeAttendanceCodePrompt, verifyAttendanceCode, exitAttendanceEditMode, saveCurrentAttendanceDay, updateDraftField, updateDraftStudentName, updateDraftTeacher, openAttendanceNamesModal, closeAttendanceNamesModal, openAttendancePrintModal, closeAttendancePrintModal, selectPrintReportType, executeAttendancePrint,
 
       openDirectorModal, closeDirectorModal, setActiveObjective, downloadEventsExcelTemplate, handleEventsExcelUpload,
@@ -12307,6 +12420,11 @@ ${bodyHtml}
       renderMiniCalendar(); renderHorizontalEvents(); initEventsSmoothFlow(); renderGallery();
       updateFooterAdminButton(); initShowcaseTilt(); initScrollAnimations();
       initFirebaseConnection(); loadAttendanceLocalCache();
+      try {
+        const tdy = getIsoDateFromDateObj(new Date());
+        let okDay = ''; try { okDay = localStorage.getItem('mandal4_att_today_ok') || ''; } catch (e) {}
+        if (Object.keys(attPendingGet()).length || (attHasRecorded(attendanceByDate[tdy]) && okDay !== tdy)) initAttendanceFirestoreListeners();
+      } catch (e) {}
     }
     if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initApp); else initApp();
   </script>
