@@ -114,7 +114,9 @@
   }
 
   // ───── Хувилбар ─────
-  const APP_VERSION = 'v22.1', APP_DATE = '2026.12.05';
+  const APP_VERSION = 'v23', APP_DATE = '2026.12.22';
+  // 🏁 2-р улирал дууссан: тоглох боломжтой, шинэ оноо ранкд орохгүй (сервер талд ч хаалттай)
+  const SEASON_CLOSED = true;
   // Сул утас/компьютер дээр хүнд эффектүүдийг унтраана (гацахгүй)
   try {
     const lowCpu = (navigator.hardwareConcurrency || 8) <= 4, lowMem = (navigator.deviceMemory || 8) <= 3;
@@ -421,7 +423,7 @@
       const ls = $('#lb-stats');
       if (lbCat === '__snake') {
         renderSnakeBoard();
-        ls.innerHTML = `<span>🐍 Онлайн талбарын хамгийн урт могой (бөөрөнхийн тоо)</span>`;
+        ls.innerHTML = SEASON_CLOSED ? `<span class="lb-final">🏁 2-р улирлын эцсийн дүн</span><span>🐍 Хамгийн урт могой (бөөрөнхий)</span>` : `<span>🐍 Онлайн талбарын хамгийн урт могой (бөөрөнхийн тоо)</span>`;
         $('#lb-empty').textContent = 'Одоогоор рекорд алга. Онлайн талбарт орж анхных нь болоорой! 🐍';
       } else {
         renderBoard();
@@ -454,7 +456,7 @@
     lbSeason = Number(b.dataset.season);
     $$('#season-tabs button').forEach((x) => x.classList.toggle('on', x === b));
     $('#lb-empty').hidden = true;
-    $('#lb-empty').textContent = lbSeason === 1 ? '1-р улиралд оролцогч бүртгэгдээгүй.' : '2-р улирал дөнгөж эхэллээ. Анхны байрыг эзлээрэй! 🚀';
+    $('#lb-empty').textContent = lbSeason === 1 ? '1-р улиралд оролцогч бүртгэгдээгүй.' : '2-р улиралд оролцогч бүртгэгдээгүй.';
     $('#podium').innerHTML = ''; $('#lb-list').innerHTML = ''; $('#lb-stats').innerHTML = '';
     loadLeaderboard();
   });
@@ -463,7 +465,7 @@
     const games = `🎮 ${fmt(st.games)} тоглолт`;
     const hs = $('#home-stats'); if (hs) hs.textContent = games;
     const ls = $('#lb-stats');
-    if (ls) ls.innerHTML = `<span>🎮 Нийт <b>${fmt(st.games)}</b> тоглолт</span><span>👥 Ранкд <b>${fmt(st.players)}</b> оролцогч</span>`;
+    if (ls) ls.innerHTML = (SEASON_CLOSED ? '<span class="lb-final">🏁 2-р улирлын эцсийн дүн</span>' : '') + `<span>🎮 Нийт <b>${fmt(st.games)}</b> тоглолт</span><span>👥 Ранкд <b>${fmt(st.players)}</b> оролцогч</span>`;
   }
   const isMe = (e) => e.name.toLowerCase() === store.get('soril-name').toLowerCase() && (e.class || '').toLowerCase() === store.get('soril-class').toLowerCase();
   const clsBadge = (c) => (c ? `<span class="cls-badge">${esc(c)}</span>` : '');
@@ -623,6 +625,7 @@
       if (!Presence.me) await Presence.join(name, cls);
       store.set('soril-name', name); store.set('soril-class', cls);
       const intro = $('#intro'); intro.classList.add('done'); setTimeout(() => (intro.hidden = true), 450);
+      seasonNotice();
       audioReady = true; Sound.unlock(); Sound.ambient(true);
     } catch (ex) { err.textContent = ex.message; }
   });
@@ -651,11 +654,17 @@
       </article>`).join('') : '<p class="muted center">Одоогоор шинэчлэл алга.</p>';
     const t3 = box.querySelector('[data-top3]');
     if (t3) rpc('get_season_info').then((i) => {
-      const m = ['🥇', '🥈', '🥉'];
-      t3.innerHTML = (i.s1_top3 || []).length
-        ? `<p class="nt-h">🏆 1-р улирлын аваргууд</p>` + i.s1_top3.map((e, k) => `<div class="nt-row r${k + 1}"><span>${m[k]}</span><b>${esc(e.name)}</b><em>${esc(e.class)}</em><strong>${fmt(e.score)}</strong></div>${e.correct ? `<div class="nt-q">✅ ${e.correct} асуултад зөв хариулсан</div>` : ''}`).join('')
-        : '<span class="muted small">1-р улирлын мэдээлэл алга.</span>';
+      const m = ['🥇', '🥈', '🥉'], s2 = t3.closest('article') === box.querySelector('article') && NEWS[0] && NEWS[0].top3 === 's2';
+      const list = (s2 ? i.s2_top3 : i.s1_top3) || [];
+      t3.innerHTML = list.length
+        ? `<p class="nt-h">🏆 ${s2 ? 2 : 1}-р улирлын аваргууд</p>` + list.map((e, k) => `<div class="nt-row r${k + 1}"><span>${m[k]}</span><b>${esc(e.name)}</b><em>${esc(e.class)}</em><strong>${fmt(e.score)}</strong></div>${e.correct ? `<div class="nt-q">✅ ${e.correct} асуултад зөв хариулсан</div>` : ''}`).join('')
+        : '<span class="muted small">Улирлын мэдээлэл алга.</span>';
     }).catch(() => { t3.innerHTML = ''; });
+    // 1-р улирлын хуучин мэдээнд мөн аваргуудыг харуулна
+    box.querySelectorAll('[data-top3]').forEach((el, k) => { if (k > 0) rpc('get_season_info').then((i) => {
+      const m = ['🥇', '🥈', '🥉'];
+      el.innerHTML = `<p class="nt-h">🏆 1-р улирлын аваргууд</p>` + (i.s1_top3 || []).map((e, j) => `<div class="nt-row r${j + 1}"><span>${m[j]}</span><b>${esc(e.name)}</b><em>${esc(e.class)}</em><strong>${fmt(e.score)}</strong></div>`).join('');
+    }).catch(() => { el.innerHTML = ''; }); });
   }
   function markNewsSeen() {
     if (NEWS[0]) store.set('soril-news-seen', NEWS[0].date);
@@ -665,6 +674,11 @@
     const dot = $('#news-dot');
     if (dot && NEWS[0] && store.get('soril-news-seen') !== NEWS[0].date) dot.hidden = false;
   })();
+  // 🏁 Улирал дууссан мэдэгдлийг хүн бүрт нэг удаа автоматаар нээнэ (эхлэх дэлгэцийн дараа)
+  function seasonNotice() {
+    if (!SEASON_CLOSED || store.get('soril-s2-end')) return;
+    setTimeout(() => { if (document.body.classList.contains('in-game')) return; store.set('soril-s2-end', '1'); show('news'); }, 700);
+  }
 
   // ───── Тоглолт ─────
   let state = null;
@@ -1038,7 +1052,7 @@
     try { renderResult(r, reason); } catch (e) { console.error(e); }
     show('result');
     try {
-      if (r.eligible && r.projectedRank <= 3) { confetti(); Sound.fanfare(); }
+      if (r.eligible && !r.closed && r.projectedRank <= 3) { confetti(); Sound.fanfare(); }
       else Sound.gameOver();
     } catch {}
   }
@@ -1074,9 +1088,15 @@
     const box = $('#saved-box');
     box.hidden = false; box.classList.remove('pending', 'bad');
     if (!name || !cls) { box.innerHTML = '⚠️ Нэр, анги бүртгэгдээгүй тул ранкд хадгалагдсангүй.'; return; }
-    box.innerHTML = '⏳ Ранкд хадгалж байна…';
+    box.innerHTML = SEASON_CLOSED ? '⏳ Шалгаж байна…' : '⏳ Ранкд хадгалж байна…';
     try {
       const r = await rpc('finish_game', { p_session: result.id, p_name: name, p_class: cls, p_device: deviceId() });
+      if (r.closed) {
+        box.classList.add('pending');
+        box.innerHTML = `🏁 2-р улирал дууссан тул энэ оноо ранкд бүртгэгдэхгүй — дасгал тоглолт.<small>Энэ оноогоор ${r.category ? esc(r.category) + ' хичээлийн ранкд' : 'ранкд'} <b>${r.rank}</b>-р байрт орох байсан 💪</small>`;
+        result = null;
+        return;
+      }
       const where = r.category ? `<b>${esc(r.category)}</b> хичээлийн ранкд` : 'Ранкд';
       box.innerHTML = r.improved
         ? `✅ ${where} автоматаар хадгалагдлаа! Та <b>${r.rank}</b>-р байрт байна.${r.rank <= 100 ? ' 🎉' : ''}<small>${esc(name)} · ${esc(cls)} анги · 🔁 ${r.attempts || 1} дахь оролдлого</small>`
@@ -1191,7 +1211,7 @@
   $$('.app-ver').forEach((el) => (el.textContent = `${APP_VERSION} · ${APP_DATE}`));
   $('#rank-table').innerHTML = RANKS.map((r, i) => `<div class="rt" style="--r1:${r.c1};--r2:${r.c2}"><span class="rt-n">${i + 1}</span><span class="rt-ic">${r.ic}</span><b>${esc(r.name)}</b><small>${r.min}+</small></div>`).join('');
 
-  window.SorilAPI = { rankOf, rankBadge, rankUp, RANKS, rpc, rpcOnce, decode, drawText, show, toast, Sound, esc, store, $, $$, catStyle, vibrate, fmt, sleep, animateIn, burst, openSheet, Presence, openProfile };
+  window.SorilAPI = { SEASON_CLOSED, rankOf, rankBadge, rankUp, RANKS, rpc, rpcOnce, decode, drawText, show, toast, Sound, esc, store, $, $$, catStyle, vibrate, fmt, sleep, animateIn, burst, openSheet, Presence, openProfile };
 
   if (!configured) toast('config.js дотор Supabase-ийн URL болон түлхүүрээ оруулна уу.', true);
   renderBest();

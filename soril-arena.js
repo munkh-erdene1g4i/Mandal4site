@@ -133,7 +133,7 @@
       setStatus('');
       running = true; lastFrame = performance.now();
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
-      if (!own) toast('Энэ нэрийн рекорд өөр төхөөрөмжид бүртгэлтэй тул рекорд хадгалагдахгүй.', true);
+      if (!own && !A.SEASON_CLOSED) toast('Энэ нэрийн рекорд өөр төхөөрөмжид бүртгэлтэй тул рекорд хадгалагдахгүй.', true);
       Sound.start();
       hud();
     } else if (m.t === 'j') { mkSnake(m.p); hud(); }
@@ -149,7 +149,7 @@
     if (len > best) {
       const wasRecord = best > 0 && len === best + 1;
       best = len;
-      if (wasRecord) { toast('🏆 Шинэ рекорд: ' + len); Sound.levelUp(); vibrate([20, 30, 20]); }
+      if (wasRecord && !A.SEASON_CLOSED) { toast('🏆 Шинэ рекорд: ' + len); Sound.levelUp(); vibrate([20, 30, 20]); }
     }
     Sound.click();
     const el = $('#ar-len'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');

@@ -1317,3 +1317,7 @@ body.in-game #sound-btn, body.in-game #site-home { z-index: 25; }
 .lite .catflow::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .cf-track { animation-duration: 120s; } }
 @media (max-height: 640px) { .cf { height: 40px; } .cf i { width: 30px; height: 30px; font-size: 17px; } .catflow { gap: 6px; } }
+
+/* ═══ v23: 2-р улирал дууссан ═══ */
+.season.ended { letter-spacing: 1.5px; background: linear-gradient(90deg, #e9d5ff, #f0abfc, #fde68a, #f0abfc, #e9d5ff); background-size: 200% 100%; box-shadow: 0 4px 22px rgba(240,171,252,.45); }
+.lb-final { color: #fde68a; font-weight: 900; }
