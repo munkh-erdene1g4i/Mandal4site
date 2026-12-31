@@ -640,49 +640,18 @@
     .ny-old .ny-in { color: #cbd5e1; text-shadow: 0 4px 0 #64748b, 0 10px 24px rgba(0,0,0,.45); }
     .ny-new .ny-in { background: linear-gradient(180deg, #fff7c2 0%, #fcd34d 45%, #f59e0b 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 4px 0 #b45309) drop-shadow(0 0 22px rgba(251, 191, 36, .55)); }
-    /* "0" дотор нүүр */
-    .ny-face { position: absolute; left: 50%; top: 52%; width: .34em; height: .5em; transform: translate(-50%, -50%); pointer-events: none; }
-    .ny-eye { position: absolute; top: 14%; width: .13em; height: .15em; border-radius: 50%; background: #fff; box-shadow: 0 .01em .02em rgba(0,0,0,.35); overflow: hidden; transition: height .15s, top .15s; }
-    .ny-eye.l { left: 0; } .ny-eye.r { right: 0; }
-    .ny-eye i { position: absolute; left: 50%; top: 50%; width: .065em; height: .07em; margin: -.035em 0 0 -.0325em; border-radius: 50%; background: #0f172a; transition: transform .25s; }
-    .ny-mouth { position: absolute; left: 50%; top: 62%; width: .12em; height: .05em; transform: translateX(-50%); border: .018em solid #0f172a; border-top: 0; border-radius: 0 0 .1em .1em; background: #ef4444; transition: all .15s; }
-    .ny-brow { position: absolute; top: 0; width: .12em; height: .02em; border-radius: .02em; background: #0f172a; opacity: 0; transition: opacity .15s, transform .15s; }
-    .ny-brow.l { left: .005em; transform: rotate(18deg); } .ny-brow.r { right: .005em; transform: rotate(-18deg); }
-    .ny-blush { position: absolute; top: 46%; width: .07em; height: .035em; border-radius: 50%; background: rgba(244, 63, 94, .55); opacity: 0; transition: opacity .2s; }
-    .ny-blush.l { left: -.02em; } .ny-blush.r { right: -.02em; }
-    .ny-yr.blink .ny-eye { height: .02em; top: 22%; }
-    .ny-yr.look-r .ny-eye i { transform: translateX(.025em); }
-    .ny-yr.look-l .ny-eye i { transform: translateX(-.025em); }
-    .ny-yr.mad .ny-brow { opacity: 1; }
-    .ny-yr.mad .ny-mouth { width: .1em; height: .012em; border-radius: 0; background: transparent; border-width: .018em 0 0 0; }
-    .ny-yr.shock .ny-eye { width: .15em; height: .18em; top: 8%; }
-    .ny-yr.shock .ny-eye i { transform: scale(.7); }
-    .ny-yr.shock .ny-mouth { width: .08em; height: .09em; border-radius: 50%; border: .018em solid #0f172a; background: #7f1d1d; }
-    .ny-yr.happy .ny-eye { height: .07em; top: 20%; background: transparent; box-shadow: none; border: .02em solid #0f172a; border-bottom: 0; border-radius: .1em .1em 0 0; overflow: visible; }
-    .ny-yr.happy .ny-eye i { display: none; }
-    .ny-yr.happy .ny-mouth { width: .16em; height: .08em; }
-    .ny-yr.happy .ny-blush { opacity: 1; }
-    .ny-sweat { position: absolute; right: -.08em; top: .05em; width: .06em; height: .09em; background: #7dd3fc; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: 0; }
-    .ny-yr.shock .ny-sweat { animation: nySweat .6s ease-in infinite; }
-    @keyframes nySweat { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(.12em); } }
-    /* 2027-ийн гар (түлхэх) */
-    .ny-arm { position: absolute; left: -.07em; top: 48%; width: .16em; height: .045em; border-radius: .03em; background: #f59e0b; box-shadow: inset 0 -.01em 0 #b45309; opacity: 0; transform-origin: 100% 50%; }
-    .ny-arm.a2 { top: 64%; }
-    .ny-yr.push .ny-arm { opacity: 1; animation: nyArm .22s ease-in-out infinite alternate; }
-    .ny-arm.a2 { animation-delay: -.11s !important; }
-    @keyframes nyArm { from { transform: translateX(0); } to { transform: translateX(-.025em); } }
     .ny-dust { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: rgba(226, 232, 240, .7); pointer-events: none; }
     .ny-speed { position: absolute; right: -.5em; top: 30%; width: .4em; height: .4em; opacity: 0; pointer-events: none;
       background: repeating-linear-gradient(180deg, rgba(255,255,255,.75) 0 .018em, transparent .018em .09em); -webkit-mask: linear-gradient(90deg, #000, transparent); mask: linear-gradient(90deg, #000, transparent); }
     .ny-yr.run .ny-speed { opacity: 1; }
-    .ny-hny { position: absolute; left: 50%; top: calc(30% + clamp(52px, 14vw, 118px)); transform: translate(-50%, 0) scale(.6); opacity: 0; white-space: nowrap;
+    .ny-hny { position: absolute; z-index: 2; left: 50%; top: calc(30% + clamp(52px, 14vw, 118px)); transform: translate(-50%, 0) scale(.6); opacity: 0; white-space: nowrap;
       font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(17px, 4.6vw, 30px); color: #fff; letter-spacing: .02em;
       padding: .35em 1em; border-radius: 9999px; background: linear-gradient(90deg, #e11d48, #f59e0b); box-shadow: 0 8px 24px rgba(225, 29, 72, .45); }
     .ny-hny.on { animation: nyHny .6s cubic-bezier(.34, 1.56, .64, 1) forwards; }
     @keyframes nyHny { to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
     .ny-cf { position: absolute; left: 50%; top: 30%; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; }
     .ny-fw { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; }
-    @media (prefers-reduced-motion: reduce) { .sn-stars, .sn-stars2, .ny-sweat, .ny-arm { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .sn-stars, .sn-stars2 { animation: none !important; } }
 
     #welcome-splash.splash-exit {
       opacity: 0;
@@ -2575,10 +2544,10 @@
       <div class="sn-stars" id="sn-stars"></div><div class="sn-stars2" id="sn-stars2"></div>
       <div class="ny-glow"></div>
       <div class="ny-stage" id="ny-stage">
-        <div class="ny-yr ny-old" id="ny-old"><div class="ny-in"><span class="ny-d">2</span><span class="ny-d">0<span class="ny-face"><span class="ny-brow l"></span><span class="ny-brow r"></span><span class="ny-eye l"><i></i></span><span class="ny-eye r"><i></i></span><span class="ny-blush l"></span><span class="ny-blush r"></span><span class="ny-mouth"></span></span></span><span class="ny-d">2</span><span class="ny-d">6</span></div><span class="ny-sweat"></span></div>
-        <div class="ny-yr ny-new" id="ny-new"><div class="ny-in"><span class="ny-arm"></span><span class="ny-arm a2"></span><span class="ny-speed"></span><span class="ny-d">2</span><span class="ny-d">0<span class="ny-face"><span class="ny-brow l"></span><span class="ny-brow r"></span><span class="ny-eye l"><i></i></span><span class="ny-eye r"><i></i></span><span class="ny-blush l"></span><span class="ny-blush r"></span><span class="ny-mouth"></span></span></span><span class="ny-d">2</span><span class="ny-d">7</span></div><span class="ny-sweat"></span></div>
+        <div class="ny-yr ny-old" id="ny-old"><div class="ny-in"><span class="ny-d">2</span><span class="ny-d">0</span><span class="ny-d">2</span><span class="ny-d">6</span></div></div>
+        <div class="ny-yr ny-new" id="ny-new"><div class="ny-in"><span class="ny-speed"></span><span class="ny-d">2</span><span class="ny-d">0</span><span class="ny-d">2</span><span class="ny-d">7</span></div></div>
       </div>
-      <div class="ny-hny" id="ny-hny">🎉 Шинэ оны мэнд хүргэе! 🎉</div>
+      <div class="ny-hny" id="ny-hny">Шинэ оны мэнд хүргэе!</div>
     </div>
 
     <div class="relative z-10 flex flex-col items-center text-center max-w-xl px-4">
@@ -10164,7 +10133,6 @@ ${bodyHtml}
       var timers = [];
       function at(ms, fn) { timers.push(setTimeout(function () { if (!splashDismissed) fn(); }, ms)); }
       function face(elm, cls) { elm.classList.remove('blink', 'look-r', 'look-l', 'mad', 'shock', 'happy', 'push', 'run'); if (cls) cls.split(' ').forEach(function (c) { elm.classList.add(c); }); }
-      function blink(elm) { elm.classList.add('blink'); setTimeout(function () { elm.classList.remove('blink'); }, 140); }
       function confetti(n, spread) {
         var cols = ['#f43f5e', '#f59e0b', '#fde047', '#22c55e', '#38bdf8', '#a78bfa', '#fb7185', '#ffffff'];
         var sky = el.querySelector('.sn-sky');
@@ -10209,7 +10177,6 @@ ${bodyHtml}
         var peek = vw / 2 + W * 0.12, touch = W * 1.02;
         /* 2026 гарч ирээд нүд ирмэнэ */
         oldY.animate([{ opacity: 0, transform: T(0, 30, 0, .3) }, { opacity: 1, transform: T(0, 0, 0, 1.12) , offset: .7 }, { opacity: 1, transform: T(0) }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
-        at(800, function () { blink(oldY); });
         /* 2027 хажуугаас шагайна */
         at(1000, function () {
           newY.style.opacity = '1';
@@ -10217,7 +10184,6 @@ ${bodyHtml}
           face(newY, 'look-l');
         });
         at(1300, function () { face(oldY, 'look-r'); });
-        at(1500, function () { blink(oldY); });
         at(1750, function () { face(newY, 'mad'); newY.animate([{ transform: T(peek) }, { transform: T(peek + 26) }], { duration: 260, easing: 'ease-out', fill: 'forwards' }); });
         /* 2027 гүйж ирээд мөргөнө */
         at(2050, function () {
